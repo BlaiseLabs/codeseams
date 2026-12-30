@@ -1,0 +1,5 @@
+exclude = ["typecheck.mjs"]
+runtime_imports_checked = ["typecheck.mjs"]
+
+[proof]
+test_command = "node typecheck.mjs"

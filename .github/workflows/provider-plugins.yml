@@ -1,0 +1,31 @@
+name: provider plugins
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Seams and the documented sample
+        run: python -m pip install . ./docs/plugins/sample_provider
+      - name: List and call the no-network sample
+        shell: bash
+        run: |
+          seams models list | grep 'provider sample'
+          python -c 'from codeseams.models import load; assert load({"provider": "sample"}).complete([]) == "sample provider reply"'

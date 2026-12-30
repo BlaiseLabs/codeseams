@@ -1,0 +1,15 @@
+{
+  // The shop reaches its files through the @/ alias.
+  "compilerOptions": {
+    "strict": true,
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2022"],
+    "types": [],
+    "noEmit": true,
+    "isolatedModules": true,
+    "paths": { "@/*": ["./src/*"] },
+  },
+  "include": ["src"],
+}

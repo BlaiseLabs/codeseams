@@ -1,0 +1,10 @@
+[project]
+name = "store"
+version = "0.1.0"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.seams.proof]
+test_command = "python -m pytest -q -p no:cacheprovider tests"
+output_commands = ['''python -c "import sys; sys.path[:0] = ['src']; from store import cli, report; print(cli.main(), report.daily(['Tea']))"''']

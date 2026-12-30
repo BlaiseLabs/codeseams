@@ -1,0 +1,13 @@
+{
+  "name": "codeseams-js-helper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads and moves JavaScript and TypeScript for Seams.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ts-morph": "^28.0.0"
+  }
+}

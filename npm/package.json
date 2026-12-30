@@ -1,0 +1,45 @@
+{
+  "name": "codeseams",
+  "version": "0.1.1",
+  "description": "Split the files that got too big, sort crowded folders, and check with your own tests that nothing broke.",
+  "license": "MIT",
+  "homepage": "https://github.com/BlaiseLabs/codeseams#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlaiseLabs/codeseams.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BlaiseLabs/codeseams/issues"
+  },
+  "keywords": [
+    "refactoring",
+    "code-structure",
+    "split-files",
+    "monorepo",
+    "typescript",
+    "javascript",
+    "cli"
+  ],
+  "bin": {
+    "codeseams": "bin/seams.js",
+    "seams": "bin/seams.js"
+  },
+  "files": [
+    "bin/",
+    "helper/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ts-morph": "^28.0.0"
+  },
+  "optionalDependencies": {
+    "codeseams-darwin-arm64": "0.1.0",
+    "codeseams-linux-arm64": "0.1.0",
+    "codeseams-linux-x64": "0.1.0",
+    "codeseams-windows-x64": "0.1.0"
+  }
+}

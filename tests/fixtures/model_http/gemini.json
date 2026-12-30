@@ -1,0 +1,1 @@
+{"model":"fixture","response":{"candidates":[{"content":{"role":"model","parts":[{"text":"{\"gemini\": true}"}]}}],"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":8}}}

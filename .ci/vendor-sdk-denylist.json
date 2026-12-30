@@ -1,0 +1,24 @@
+{
+  "python": [
+    "openai",
+    "anthropic",
+    "google.generativeai",
+    "google.genai",
+    "ollama",
+    "mistralai",
+    "cohere",
+    "litellm",
+    "langchain"
+  ],
+  "javascript": [
+    "openai",
+    "@anthropic-ai/sdk",
+    "@google/generative-ai",
+    "ollama",
+    "@mistralai/mistralai",
+    "cohere-ai",
+    "@google/genai",
+    "langchain",
+    "@langchain"
+  ]
+}

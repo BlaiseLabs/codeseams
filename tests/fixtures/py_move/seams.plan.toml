@@ -1,0 +1,27 @@
+version = 1
+seed = 0
+
+[[module]]
+name = "pricing"
+purpose = "Prices items with tax."
+members = ["src/store/catalog.py::TAX_RATE", "src/store/catalog.py::Item", "src/store/catalog.py::parse_price"]
+
+[[module]]
+name = "search"
+purpose = "Finds items by their name."
+members = ["src/store/catalog.py::find_item", "src/store/text.py::slug"]
+
+[[module]]
+name = "catalog"
+purpose = "Formats receipts and lists the public names."
+members = ["src/store/catalog.py::receipt", "src/store/__init__.py::__all__"]
+
+[[module]]
+name = "report"
+purpose = "Writes the daily report."
+members = ["src/store/report.py::daily"]
+
+[[module]]
+name = "cli"
+purpose = "Runs the store from the command line."
+members = ["src/store/cli.py::main"]

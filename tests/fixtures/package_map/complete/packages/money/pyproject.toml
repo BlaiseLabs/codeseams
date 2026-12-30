@@ -1,0 +1,5 @@
+[project]
+name = "money"
+version = "0.1.0"
+description = "Format and parse money amounts for display."
+dependencies = ["attrs>=23"]

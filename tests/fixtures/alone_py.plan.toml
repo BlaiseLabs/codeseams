@@ -1,0 +1,32 @@
+version = 1
+seed = 0
+
+[[module]]
+name = "tax"
+purpose = "Adds tax to prices."
+members = ["shop/prices.py::TAX_RATE", "shop/prices.py::with_tax"]
+
+[[module]]
+name = "prices"
+purpose = "Rounds prices to whole cents."
+members = ["shop/prices.py::round_cents"]
+
+[[module]]
+name = "money"
+purpose = "Writes amounts of money."
+members = ["shop/money.py::format_cents"]
+
+[[module]]
+name = "stock"
+purpose = "Keeps the items the shop sells."
+members = ["shop/stock.py::ITEMS", "shop/stock.py::find_item"]
+
+[[module]]
+name = "report"
+purpose = "Builds the till report."
+members = ["shop/report.py::report"]
+
+[[module]]
+name = "cli"
+purpose = "Runs the shop from the command line."
+members = ["shop/cli.py::main"]

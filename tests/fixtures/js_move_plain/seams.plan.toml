@@ -1,0 +1,22 @@
+version = 1
+seed = 0
+
+[[module]]
+name = "tax"
+purpose = "Adds tax to prices."
+members = ["lib/till.js::TAX", "lib/till.js::withTax"]
+
+[[module]]
+name = "till"
+purpose = "Rounds cents and takes discounts."
+members = ["lib/till.js::roundCents", "lib/till.js::discount"]
+
+[[module]]
+name = "money"
+purpose = "Writes amounts of money."
+members = ["lib/money.js::format"]
+
+[[module]]
+name = "report"
+purpose = "Builds the till report."
+members = ["lib/report.js::report"]

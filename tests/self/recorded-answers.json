@@ -1,0 +1,1402 @@
+{
+  "01468215bc2436c386aacd8d46d07e4b307343ce71b90c6a0e07a9c31f9aa8b9": {
+    "text": "{\"question\": \"What happens if I start a switch while I still have unsaved edits in my project?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "0191d8330913137960a904d121065ed26c942dd9b1abfc3099a614645510a1af": {
+    "text": "{\"question\": \"How long does a test run keep starting new runs before it stops?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "090139ae40de4b050ea685380063ea1998d8c8c73e29ea4e33472466773f8d8b": {
+    "text": "{\"question\": \"When a folder becomes an importable module, how does the tool pick which import statements to add so that code elsewhere can still reach each item?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "0a5c8a5cfc3d93abacf58f62a214e191aad2d007852d7ae6e05bf58f3d480f54": {
+    "text": "{\"question\": \"If I make a new bundle of code here, does it get sent somewhere or shared so others can download it?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "0c0ea061bffa0e0717220a67018b68efa70bc66e939ff5e785a20347f772b7f9": {
+    "text": "{\"question\": \"How does the tool find every project file and folder that counts as a unit?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "0cd12088e5fdf8b3be09112c4171df7bf8d00017f07d842a1d681d9cd9dc5c12": {
+    "text": "{\"question\": \"What does the notice say when a file is not in the local copy during a setup without internet?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "0d44b134027c895aabb950379b631244d16cea6ffe2be60e599342c038aaa2f1": {
+    "text": "{\"files\":[69,68,54,67,55,57]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "0de5ee9149dc6de4198fd53613b4647cca46902cff1a2995b30c5f4a933d4afa": {
+    "text": "Based on the one-line file descriptions, the cap applies only to **model calls**. `cost_cap.py` holds a run to its `--max-cost` limit by refusing any model call whose worst-case cost would push the run over it. When that happens, the run stops with exit code 3, per `AGENTS.md`.\n\nThings that appear to be stopped by the cap:\n\n- **Guessing runs**: `score.py` asks models where a newcomer would look.\n- **Untangle**: `untangle.py` asks the plan model to split a function.\n- **Module naming**: `plan_names.py` has the model name and describe planned modules.\n- **Model tests**: `models_cli.py` and `model_sample.py` run `seams models test` against the bundled sample.\n\nThings that appear to be outside the cap, since their descriptions say no model is involved:\n\n- `plan_check.py` (\"no model and no network\")\n- `vague_names.py` (\"with no model\")\n- `proof.py` (\"no model\")\n- `move_dry_run.py` (changes nothing)\n- The moving and packaging code, such as `apply.py` and `package_apply.py`, which doesn't mention models at all\n\nCost figures come from `prices.py` and are counted by `usage.py`. I can only see descriptions, not code, so I haven't confirmed which command passes each call through the cap or whether any path bypasses it. If you want that verified, I'd check `cost_cap.py` and the callers of its check. That would need file access, which I don't have in this session.",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "0f2db2637be311af234026bd17e4b68ee02aa9febfa445b8012ea598ec400f73": {
+    "text": "{\"question\": \"When the test finishes, whether it passes, fails, or runs out of time, what happens to the temporary copy it made?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "0f8f26f41c3f1d236eec3081af462e49b27d84191d5ea2bd80d2de3a584a3300": {
+    "text": "{\"question\": \"What happens if the tool finds a problem before the edit begins?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "10fbd42ef2bdfe13cc097ecd250bcf9107ab48807a70ae8a4952ad2b5edf98f0": {
+    "text": "{\"question\": \"If the saved results came from a different AI than the one set up now, what happens?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "1104c8ba3b4d1488d239052d08b60ca1106200256f8118123a6f8ad07e1f1596": {
+    "text": "{\"files\":[94,99,83,98]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "11bfabfef6a34ffaf10e7045bcb8017c24208e3fd5381105be490c64dc9b646e": {
+    "text": "{\"question\": \"How can I check which planned steps would break before any of my actual project files get touched?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "12a0cf9df84371299609be1d505c5f313a408896f72c688dc52efeabc3598c08": {
+    "text": "{\"questions\": [{\"question\": \"What happens if a project has no settings file at all?\", \"definition\": \"add_member\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "13e5b13be399857635b0661d04b47099a345ecab6acec81f2b26c6ffb1d48360": {
+    "text": "{\"question\": \"When a line that brings in another file gets deleted, what happens to the note written just above it?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "149924a4768fbbf9bf86ca8c3077f6812a3b501fe2d7c1fb35161512f3cf6278": {
+    "text": "{\"question\": \"How does the tool figure out which names a Python project makes available to other code?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "15827835cb69cd278a5048450e2962bf26f99e9caaab1a93e7e56925582431dc": {
+    "text": "{\"files\":[10,12,9,106]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "15d8a916e10f415f1a92ba9f2d1205a32ab204dfe360c18ec37c983e27cf812a": {
+    "text": "{\"question\": \"How many attempts does the tool get to make a split that passes all the tests?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "15ece892b048ee2896e6603e7648b872ec4df75ff5a85bf20cf4b397a4653f32": {
+    "text": "{\"question\": \"What happens if the tool that locks the versions of the dependencies fails or takes too long to finish?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "17cb2d02409cba85ec2a67ef286f1ce10a58f99c434263119db43bbd42cb30c3": {
+    "text": "{\"files\":[70,72,71,89,75,65]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "1a2d80f4718eb48cc17b84110c3877c502352123606934f27d914284d8a89f24": {
+    "text": "{\"question\": \"What happens when two items in one group would end up with identical labels, or when a special reserved word is involved?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "1a4bd01dad294533119fc3e35141aa2328da733500d395d438eae13cccd1e00f": {
+    "text": "{\"files\":[41,6,7,79,72]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "20e05c93cd0b20ef52d82639c60d04543aeaddeb2be96e356fa1c345db5f4a5f": {
+    "text": "{\"files\":[4,42,45,11,67,53,5]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "22c373974fdd7b3571eb76418db4be4b4ad9b90c484767e0c2b19a4f8079e4a5": {
+    "text": "{\"files\":[98,84,97,61,60]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "230037f8225ac75cb253f0feaeeb85d7dabc34e49e30f221a6eef048bf29a440": {
+    "text": "{\"questions\": [{\"question\": \"When a chat server sends back its reply, how does the tool work out the answer text, even if the reply comes as a list of pieces?\", \"definition\": \"_openai_text\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "23d663e85ba04140c7a8d33b05e9e9910b90f10d441bb94e8a983a297ed2361d": {
+    "text": "{\"files\":[50,47,45,80,11,56,59,49,46,42]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "24336f7190f12c15bd5b16676dfd30951670b030dccf75f6496b2135a2a9d958": {
+    "text": "{\"files\":[4,77,78,5,42,101]}\n\nI can't open files in this session, so this answer is inferred from the one-line purposes, not from the code. I'd check it in `apply.py` and `proof_commands.py` before relying on it.\n\n- **Before any moves:** `seams apply` starts by refusing an unsafe start (`apply.py`). The description doesn't say whether a failing test suite counts as unsafe. If it does, apply stops before changing anything.\n- **If apply proceeds:** `proof.py` runs five checks before and after the moves, and `proof_commands.py` runs the developer's proof commands and reports where their output differs. If the tests fail the same way before and after, the output may match, and the proof could pass even though the suite is red. A \"no change\" result would then mean \"no new failures,\" not \"all tests pass.\"\n- **Dry run:** `move_dry_run.py` tries each move on a scratch copy and lists blockers, so it should show a failing baseline in its results without touching your tree.\n\nTo settle it, look for the baseline-status check in `apply.py` and check whether `proof_commands.py` compares exit codes or only output diffs.",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "24a4d7b1f45a05777c9c0481414c2d5b897fc58d1d23f0702590a2d7784bc339": {
+    "text": "{\"questions\": [{\"question\": \"If the project's main settings file already lists a folder as a member, does adding that folder again create a duplicate entry?\", \"definition\": \"_add_workspace\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "25f1fd20ac0564c6316e9375e22cf2593d28d67a23c59ec41fe4ea60ef092d7b": {
+    "text": "{\"files\":[57,44,48,43,70,99]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "2c0d0a50de97a0540d956cbb75c856d79306553a767294dfe1cf630d0328c229": {
+    "text": "{\"files\":[99,92,94,95,104,68,107,90,43,57]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "2d27789072f340af68b61390f1d63e5d5d23a9ced6ecade0cc456dbb290877df": {
+    "text": "{\"files\":[93,28,18,9,76]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3151d6f2f5308db576f7d2263b35d00b63bd1e6445c9208abee3a6b4ef1cd668": {
+    "text": "{\"files\":[92,94,43,44,89,94]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3345e2e357b2c83a05a9be1192f578cd4b6e2c131d9eb8bffb623e37406c6ec3": {
+    "text": "{\"question\": \"What keeps a step from going ahead when something is wrong?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3377c145fc138756cfe639f3eded594a7fbf4fdc92d506a4d5547562f7877fe5": {
+    "text": "{\"question\": \"How does the tool figure out every item that other code can use from a module, including items that come in through other modules?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "35c7958f947d25558b2506108d2fec5891edf4dea9edca25a7ca6cf8d2ee2a08": {
+    "text": "{\"question\": \"What happens if a saved run was recorded with a different AI engine than the one currently selected?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3739c8738583a5ddc62e03a8be9a35bff4ab728faedf8598344be864664566c2": {
+    "text": "{\"files\":[93,28,23,24,29,39,18,9]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "38fefaa212a09b9df18411c8b0ef7f4821c18dee044d396d78d585303ed4c623": {
+    "text": "{\"question\": \"How does the tool tell whether two entries in a list point to the same thing, even when they are written differently?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3c1191db48685bb241a197f652c20a2e4b919bf0978426eeb76f70c3111722ee": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool work out every name that other code can borrow from a package, including names passed along from other files?\", \"definition\": \"js_exports\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3ce7dc7ababc2acbdd7b55485d3df78ef6186d91e700c3ff9453c7ba033822bd": {
+    "text": "I can't answer this from the file list. The one-line descriptions don't say how duplicate labels or reserved words are handled, and I have no tool here to open the code.\n\nThe likeliest places for the answer are:\n\n- **`plan_names.py`**: the model names and describes planned modules, so duplicate names would most likely be caught here.\n- **`vague_names.py`**: refuses vague module names and suggests clearer ones, so a suggested name that collides with another would need handling here.\n- **`plan_check.py`**: checks a hand-edited plan against the code, so it may flag duplicates in a saved plan.\n- **`move_paths.py`**: turns files into dotted module names, where a reserved word such as `class` or `import` would break an import.\n\nIf you want a definite answer, I can read those four files and trace the duplicate-label and reserved-word paths. That needs tool access I don't have in this session.",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3d223fe379e4af7c93348b85fdf23fcae22186b6d57f16b12d4f2ffae5d7cb07": {
+    "text": "{\"questions\": [{\"question\": \"What happens if the project already uses a different package manager, such as yarn or pnpm?\", \"definition\": \"_other_manager\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3f588d1ba7529aea51458bea8338e4ac7567c2db0cec7ebb3fff315ca6fcfffc": {
+    "text": "{\"questions\": [{\"question\": \"When a name moves to a new file, how does the tool fix the lines in other files that pointed at it, and which files does it report as changed?\", \"definition\": \"rewrite_importers\"}, {\"question\": \"If the tool cannot repoint some of those lines to the new file, what does it report, and does it leave every file as it was?\", \"definition\": \"importer_blockers\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3fa07bebfa445adaada45bfa5c12ff12557e3f8305b441d17130dce8a8d3098a": {
+    "text": "{\"question\": \"How does the tool figure out how much code a reader has to open before finding the answer?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "3fec6002cdc5fc831e0e6f6146e45386b816f0aae9cf738a6b85b47dd0d86caa": {
+    "text": "{\"questions\": [{\"question\": \"What stops a move from going ahead when something is wrong?\", \"definition\": \"move_blockers\"}, {\"question\": \"What happens when two things in the same group would end up with one name, or when a special reserved name is involved?\", \"definition\": \"_name_blockers\"}, {\"question\": \"What happens to a comment that sits above an import line that gets removed?\", \"definition\": \"_drop_imports\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "41d84c60fad992e9a20acf94527daa858f71bcc89a0247d3f44ddbba70dc5549": {
+    "text": "{\"questions\": [{\"question\": \"What happens if the tool that locks the package versions fails or takes too long to run?\", \"definition\": \"_lock\"}, {\"question\": \"How does the code rewrite the old import lines so they point at the new package name?\", \"definition\": \"_rename_imports\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "42c7e04fa2ec6390520fe9461947f88fd3bf344ed6c1f4df8585aa6351cf58ef": {
+    "text": "{\"files\":[4,49,50,47,51,45,46]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "438b4354cce09bffd95c8093166879e06f67a1bde791e63150dd905d458ce75d": {
+    "text": "{\"files\":[3,90,30,40,25,12]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "45b4e76af9f71d2d3fff8e0902437efac712ce6ceecf4a41d106605612fa5d3a": {
+    "text": "{\"question\": \"When a function is sent to a different place in the project, how does the tool update the code in other places that used to point to it, and which places does it list as changed?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "468cdb428a78e354ae2ff3b96bfcf5044c00a61db3de34bcd756e86295c15762": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide which lines of a file count as real code?\", \"definition\": \"code_lines\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "46f25d68d16a92e41959e725be48179cd064808d3cfadb8cef092475915cd166": {
+    "text": "{\"files\":[101,4,5]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "47bb9fb785ea415950d6edf7c14cae85fee7dc885f5377f1da4b60f13a234d97": {
+    "text": "{\"files\":[22,6,26,7,25,23]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "4d2ef8ef7f8e25c01bf544071eaa9556ded84b3d223aa5d4a0839581d9b46dae": {
+    "text": "{\"question\": \"When the tool rejects a label as too unclear, how does it pick a better one to suggest?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "4f2d76494717dfccca601859879f6095d23a9ca44ce723728f163a8982e35b8a": {
+    "text": "{\"questions\": [{\"question\": \"When someone gives only a bare name for the piece of code to split, how does the tool decide which one it means?\", \"definition\": \"find_target\"}, {\"question\": \"How does the tool check whether any of the project's tests already run a given piece of code?\", \"definition\": \"tests_mention\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "4f377fede3884571b6068efad1069bb0def2afa7980240820771fbd2d901375d": {
+    "text": "{\"question\": \"What happens when too many of the answers from the AI cannot be used?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "4fbef06de90b3d6a068d51185e6e7568ee6241873b6fe8e6fe0f22c2ca3f3faf": {
+    "text": "{\"question\": \"How does the tool show how many tests passed and which ones failed once it finishes checking your code?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "501a407005a3c2ed0373f7c763a7b7ef955825312b819f15f63670f9d5aa6bd7": {
+    "text": "{\"question\": \"What happens if a project has no config file at all?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "515f044ea57f7f0564e47d301e643c220d5d869b5e61b967f5307daa1562bda7": {
+    "text": "{\"question\": \"When someone types only a short label for the piece of code they want to split, how does the tool work out which piece they mean?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "52d1372eedcf7cb1263dbbdbe1aaae2bdfdd9dba95eab698e5dbf0902c5947db": {
+    "text": "{\"question\": \"How does the program figure out whether two requests are truly identical, so it can reuse a saved answer instead of asking again?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "535893788349eb42907ca09f96d9ee5569e370f58152af20f5760ee574da39c6": {
+    "text": "{\"question\": \"After the tool changes where a JavaScript or TypeScript function lives, how can I check that it still works the same way?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "53ccfe2445eef65f83db2660e0234c8fe1dee8582d8bae12dce9ed8f25f5f2e6": {
+    "text": "{\"files\":[33,32,29,39,38]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "547773c8da6a026460a3bb5da831ca07a915a10f9e59ad9407d61e9835e0158a": {
+    "text": "{\"questions\": [{\"question\": \"What happens when a check finds that its saved results came from a different AI model than the one set up now?\", \"definition\": \"gate\"}, {\"question\": \"How does the check decide whether two model records really name the same model?\", \"definition\": \"same\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "54b80b70f8697d5d2c6d134f8b5bea5e9452379ec99498ff856cebb229050489": {
+    "text": "{\"question\": \"If the scoring step already has saved answers made from exactly the same inputs as today, can it use those answers instead of asking the AI again?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "58221d25601e9e3a779226bb7dcc00eb390364d017b070b062455685632f9fa3": {
+    "text": "{\"questions\": [{\"question\": \"How many tries does the tool get to produce a split that passes every check?\", \"definition\": \"MAX_ATTEMPTS\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "582c051459da20a0312d15f961f4475b62252cc2ba4ca95d3abe7dbdcbf52e6a": {
+    "text": "{\"files\":[32,37,31,34,36,35,29,30,38]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "58915fddae5eb396e77e97be4cba88aa830e5bf68ec839f9f42eecb91866049d": {
+    "text": "{\"question\": \"How many items get held back to check at the end, and what is the fewest that can be held back?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "5944afded1a048e55766b378dc7d3050e6decdd2bb6086950e9888c53984c309": {
+    "text": "{\"question\": \"If a project's setup file already has a folder in it, does adding that same folder again create a copy?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "59f115829e0657085b17f33021ca0187cec10b9fd15cc28fe4cc04d1ab1e4928": {
+    "text": "{\"question\": \"How can I tell whether any of the project's tests already exercise a given piece of code?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "5a7f7f4d34b721b7228fdbd23b243fc7fbcfa07b0620a06fd44e85fc2d7afb3e": {
+    "text": "{\"files\":[99,100,91,92,73,70,14,108,88]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "5a9b5940f2431ef127a09320017d172c5018476630fcaa3de34489f41b2f5f84": {
+    "text": "{\"question\": \"When a piece of code gets relocated and still refers to something defined in another file, how does the tool recognize the old and new locations as the same thing?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "5d238205106ae6fe21786b5534fa7e3c6459c7ef71c280d457c875cf87e3d806": {
+    "text": "{\"questions\": [{\"question\": \"How does the check catch a package that pulls in code from elsewhere in the project?\", \"definition\": \"js_offending_imports\"}, {\"question\": \"What happens to the temporary copy the check makes, if the check passes, fails or runs out of time?\", \"definition\": \"_in_empty_project\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "5dc6499cb6b00d0ac6ae211e919d700d03d993ed077f800604f0891ccd55631e": {
+    "text": "{\"files\":[43,44,4,70,99,12]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "5f2b7922b8a29c22b016a4184b65db9320c8a905e468f1ca0663bd019c77e7ba": {
+    "text": "{\"questions\": [{\"question\": \"Which parts of my JavaScript and TypeScript code does the tool pick up, and in what order does it list them?\", \"definition\": \"js_definitions\"}, {\"question\": \"If the JavaScript runtime is not installed, how many warnings will I see during one run?\", \"definition\": \"_warn_once\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "5fba0d50c43a87384d735e53b4f7de69fb9a861b27439fb697dc2b7bfe3ee71b": {
+    "text": "{\"question\": \"How does the tool decide which lines of a file are real code?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "621282bd3610680c17f7f195633a2cbb1f27c9676e02909b5c100710906da9f6": {
+    "text": "{\"questions\": [{\"question\": \"When the command line finishes running, how does the program report back to whatever started it?\", \"definition\": \"main\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "628960af97cd8d40f002b760cbff9c0eb5ceaa0724154499866aa284d7c8281a": {
+    "text": "{\"question\": \"When you run this step on a folder, does it alter the folder you gave it, and where does the actual work take place?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "62a6bba83305c45f8480dcb5ea9154267a63e6070c7c51d7155eaf94be4e69f9": {
+    "text": "{\"questions\": [{\"question\": \"If the scoring run already has saved answers that match today's inputs exactly, can it reuse them instead of asking the model again?\", \"definition\": \"_saved_score_guesses\"}, {\"question\": \"What happens when too many of the model's answers cannot be used?\", \"definition\": \"guess_all\"}, {\"question\": \"How many questions get set aside to be tested at the end, and what is the smallest number that can be set aside?\", \"definition\": \"held_out_count\"}, {\"question\": \"How does the tool measure how much code a reader must open before reaching the answer?\", \"definition\": \"lines_read\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "639c2b7cac3e60395b3c1e666379d18283b46fe85f450daca2d3d93ec311bdb1": {
+    "text": "{\"question\": \"How can I check if a planned rearrangement of the code would make it easier for people to follow, before I change anything?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "63c4fde550533eb994c6f424139653b41313fcf11ee3e9d1237b937bdbf23d95": {
+    "text": "{\"question\": \"When several AI calls happen at once, how do the answers come back in the order they were asked?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "643ea1ad9c06c18fdcaeb35f50e58f48a3dd3b8a0cc4413455fe9e44be7fec91": {
+    "text": "{\"questions\": [{\"question\": \"Which levels of detail can the run's log be set to?\", \"definition\": \"LEVELS\"}, {\"question\": \"Can the log detail also be set outside the command line, through the environment?\", \"definition\": \"LEVEL_VARIABLE\"}, {\"question\": \"Which logger receives the messages the program writes during a run?\", \"definition\": \"LOG\"}, {\"question\": \"What happens when the log setting is not one of the allowed choices or the log file cannot be opened?\", \"definition\": \"LogSettingError\"}, {\"question\": \"How does the log make sure secret keys never appear in its text?\", \"definition\": \"_HidingFormatter\"}, {\"question\": \"How does the program decide which log level to use when the user gives no choice?\", \"definition\": \"chosen_level\"}, {\"question\": \"Where do the log messages go during a run, and when is logging turned off?\", \"definition\": \"logging_to\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "678d87ddd67564ad12f8531598d24b8b054681e6134fb3dfdfdf659c0f07dc18": {
+    "text": "{\"questions\": [{\"question\": \"Does making a new package send it anywhere or publish it for others to download?\", \"definition\": \"make_js_package\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "68a29514622b7421689b628f915dcf6e481b046acd4f3e5884cb8a164617ed40": {
+    "text": "{\"question\": \"What happens if I switch to a different AI service for one part of the work but forget to give it its own web address or access key?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "6a7f77867764ed120af7ce0f7f5a7c52b248c558b5619a08496851125b84b9b1": {
+    "text": "{\"questions\": [{\"question\": \"What happens if I start a change while I still have unsaved edits in my project?\", \"definition\": \"check_start\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "6d1977348ca7d08b8358854ba0a2d47a18fd1fc271931757ebbc5f18dbb55b53": {
+    "text": "{\"question\": \"If Node.js isn't set up on my machine, how many warning messages will I get each time I start a single pass?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "707e6495f32f868e1860c2abf597d443c034af2170b9cdd102182f052d90c4c0": {
+    "text": "{\"questions\": [{\"question\": \"If a project has no packages left, does the tool erase the old summary it made earlier?\", \"definition\": \"write_map\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "71782272d5fa1caa000079d03a82e03bbba6bbd0a1c938aa7b900fb0800a3dc6": {
+    "text": "{\"questions\": [{\"question\": \"When planned modules import each other in a loop, how does the tool find those loops and sort them into new ones and ones that were already there?\", \"definition\": \"import_cycles\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7193e47393678fb4e2b7aa1e9e9ce5d8171891fb5499de516008e81e4ff7a62e": {
+    "text": "{\"questions\": [{\"question\": \"What happens to my Python files if the computer has no Python installed?\", \"definition\": \"readable\"}, {\"question\": \"How does the tool find the Python it uses when it runs from the npm package?\", \"definition\": \"find_python\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7245bcae63e99cf29abda473593d8984fd487b80889a6d09546eef12ead52e85": {
+    "text": "{\"question\": \"Is there a cap on how many AI calls can happen at once?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "72a4e2f1be1d71886d73519c4343598de3ffa51443e4dfd58f38b706287fceaf": {
+    "text": "{\"files\":[96,83,97,84]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "72c4a5a126337ff97dfd07a873b5943aa78cca8cfb63d4ebe389049793ca5038": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool confirm that a moved JavaScript or TypeScript definition still has the same structure afterwards?\", \"definition\": \"compare_js_trees\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "79cba2a769a3d19dd5f6dd7a744fe630105524fdae9343b1d821b8374b37e843": {
+    "text": "{\"question\": \"What happens if I try to run a test that needs an AI engine, but none is installed or connected on this computer?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7a0d0e17e42208d4eba400a14e1c65fe992cca3a238a4d180f1cee63640000fa": {
+    "text": "I can't open the files from here, so this answer is based on the one-line purposes in the tree. Check the code before relying on it.\n\nThe likely reason is that some references to code can't be safely rewritten by a move, so the tool skips them or refuses to move them:\n\n- **`entry_points.py`** finds entry points published in `pyproject.toml` that name a definition a move would take away. Moving those would break installed commands or plugins that load them by name, so the tool treats them as blockers. The commit \"Move a published entry point only when asked\" suggests they are moved only on explicit request.\n- **`move_guard.py`** finds references the mover can't rewrite, such as dynamic imports and moved names inside strings. Static rewriting can't follow those.\n- **`move_lazy.py`** keeps old imports working by having the old file look names up in their new module, which covers callers the rewrite can't reach.\n- **`move_dry_run.py`** runs each planned move on a scratch copy first, so any blocker these checks find shows up before anything changes.\n\n\"Special scripts\" may also mean the `__main__.py` entry file, or the `source_files.py` filter that leaves out tests, vendored and ignored code. I can't confirm which one you mean. If you name a specific file or script, I can say what it does based on its one-line purpose, or you can point me to a file and I'll look at it in a session where I can read code.",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7b27d354514bb4329c78ca6fd424b4495f7cb4749156000e5042ead1faa826ad": {
+    "text": "{\"files\":[21,93,28,23,90]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7b78bf2b56caa7cb4cc72b871ee7757865f7961b4409c52259283a1c882cccfc": {
+    "text": "{\"files\":[99,92,94,70,90,44,43,57,48,63]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7c3744a5fb1c0e1c689ca5c31cd5c876f82139388bf49b577c05d29b78b2a3a8": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool find every package in a project?\", \"definition\": \"find_workspace_packages\"}, {\"question\": \"How does the tool work out which names a Python package offers to other code?\", \"definition\": \"python_names\"}, {\"question\": \"What happens if a package's settings file cannot be read?\", \"definition\": \"_json\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7d0cf8c7043b69f27240594d87904b13fed8271be1c861a83d4c614ae6bb03b1": {
+    "text": "{\"questions\": [{\"question\": \"How do I pick which AI model the tool talks to, and what happens if I ask for one that isn't built in?\", \"definition\": \"load\"}, {\"question\": \"What happens when the tool is set up to save and replay answers from another model, and how does it hand off the real one?\", \"definition\": \"_recorded_options\"}, {\"question\": \"What happens if the model's reply is empty, isn't a proper JSON object, or breaks a rule, and how many times does the tool ask again?\", \"definition\": \"ask_json\"}, {\"question\": \"Which names can other parts of the code import directly from the model package, and which are kept private?\", \"definition\": \"__all__\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7eccfcee1ccdca4f39c02a5af553942f2b0f6c59fbfbdafb0512e47ac8b62180": {
+    "text": "{\"files\":[9,12,8,19,5,4]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "810bcc28e68fc251c538d084c5e7c6cc5529b4c7ba47f4f160cbcd0684d57701": {
+    "text": "{\"files\":[92,43,44,99,70,91,95,85,49,104]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "81498edcf65d251ad74944b604910139edc52e962758e84c28f6d37d66e55be2": {
+    "text": "{\"files\":[67,62,53,56,13,35,31,37,34,90]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "826ad4ec4db4fdcb068368bf7f576620382cfca07d71c31d8add71f088cca021": {
+    "text": "{\"questions\": [{\"question\": \"How can I find out which planned moves would fail before any real files change?\", \"definition\": \"find_blockers\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "831246cc5a7d7c73b389a18665f6eb12430b0e383b4a2a4cca5e594943731eb0": {
+    "text": "{\"files\":[99,92,94,68,104,86,43,44,89,57]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "8393068659c1a5fb0d10f4ae825bb2a62887c16e10aa67f8124749e79319d4fd": {
+    "text": "{\"questions\": [{\"question\": \"What does the tool do with modules that are very short?\", \"definition\": \"_fold_tiny\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "83d45579f96a545a9297ea06cf82c967dbeea716e9a3d4b04d1669e26bcd8117": {
+    "text": "{\"questions\": [{\"question\": \"What happens when code still uses its old location after it has been moved to a new one?\", \"definition\": \"shim_text\"}, {\"question\": \"How does the tool write down a new package's name, version and list of things it needs to run?\", \"definition\": \"pyproject_text\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "843f7e498ccef4340fd4f66beb9f737d198c49850348b0766c6bfb711d64c674": {
+    "text": "{\"question\": \"When this tool runs from the npm install, how does it find which Python to run?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "86bb05af5023ffd68446c38c3767d1104a0e687ddac86fdc0eb7f60fee27275a": {
+    "text": "{\"questions\": [{\"question\": \"How long does the trial of module moves keep starting new trials before it stops?\", \"definition\": \"MOVE_SECONDS\"}, {\"question\": \"What exit code does the program return when a spending limit stops a run?\", \"definition\": \"_dispatch_capped\"}, {\"question\": \"Which commands can be stopped by a spending limit?\", \"definition\": \"CAPPED_COMMANDS\"}, {\"question\": \"What happens when a saved baseline was made with a different model than the one set now?\", \"definition\": \"_run_check\"}, {\"question\": \"Which model calls are sent together in batches?\", \"definition\": \"_guess_batch_size\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "8819abe5c812c0c7896907f70b3a477e8b04ed7d2ed780bf315b60a17c10ee27": {
+    "text": "{\"question\": \"If the tool can't point some of those references at the new file, what does it show you, and does it leave every file unchanged?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "88529d95481a9bc65cee01d54ba8b4f1ffdceb2c88367b5e40c9402022d676dc": {
+    "text": "{\"question\": \"How does the tool ignore the opening comment at the top of a file when it checks whether the file has real code in it?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "88bebd17522cbc0e109f28461e418a2479908ea7fdfd33d30962e002b2a1967d": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool mark the changes it makes when it undoes something?\", \"definition\": \"UNDO_TRAILER\"}, {\"question\": \"Does undoing something run the project's own commit checks?\", \"definition\": \"NO_HOOKS\"}, {\"question\": \"What happens when an undo cannot finish?\", \"definition\": \"UndoStopped\"}, {\"question\": \"What does the tool keep for each change in the project's history?\", \"definition\": \"Entry\"}, {\"question\": \"What does the undo report back once it is done?\", \"definition\": \"UndoReport\"}, {\"question\": \"How does the tool read the project's history to find earlier applies?\", \"definition\": \"history\"}, {\"question\": \"How does the tool decide which apply to undo, and when does it refuse?\", \"definition\": \"target\"}, {\"question\": \"Does an undo change my working files if something goes wrong partway through?\", \"definition\": \"undo\"}, {\"question\": \"What happens when reverting one change runs into conflicts with later work?\", \"definition\": \"_revert_one\"}, {\"question\": \"Where does the undo do its reverting before it touches my checkout?\", \"definition\": \"_revert_all\"}, {\"question\": \"How does the tool clean up the temporary space it used?\", \"definition\": \"_remove_worktree\"}, {\"question\": \"How are several file names joined together in the messages?\", \"definition\": \"_and\"}, {\"question\": \"What does the command print, and which exit code does it return?\", \"definition\": \"run_undo\"}, {\"question\": \"What does the summary on screen look like after a successful undo?\", \"definition\": \"print_undo\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "89c16b568b6ba6c0485bce2df347c58e9cbae576cc2bc1065839d29304281c7b": {
+    "text": "{\"files\":[70,72,71,49,4,102,95]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "8ad7914052a03e005b770bc01bd06e2f572a9fcc911c249e637d3d66fe1fee86": {
+    "text": "{\"question\": \"If a project ends up with no parts left, does the tool delete the summary it made before?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "8af64a24bff14681a821a862732cda7f18afc4f6d4ae4feb7616cbf6c14fdb0c": {
+    "text": "{\"question\": \"When the tool saves its prompts for later, what details does it keep with each one?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "8d4a33b3b1ce02ab3d598f1528ddfba9330df1916e564355e09d894ab513027e": {
+    "text": "{\"files\":[70,23,92,99,94,73,44,48,43,49]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "90a48fd7ec8afaf545617ca9803db992ebc74ac0fd1dc7314fb7c71c08d1fab1": {
+    "text": "{\"files\":[44,70,57,48,73,15,50,82,49,45]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "9273a181fb1922b8a8e28f3dea93eb6db395627775d365f1b9f07e8efc191d6d": {
+    "text": "{\"question\": \"How does the tool change the old import statements so they use the new location?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "94cf2b7cdeb7a59d6fdbd2cb52f1de6e75ce1e545b9d1dfcd5182e66502a69ef": {
+    "text": "{\"question\": \"Which requests to the AI service get sent together in groups?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "975c54b6cb5b19f2f21cf13c3874dc79faff84067645c54cd35beb21f5c70e2e": {
+    "text": "{\"question\": \"Which of this computer's options stay in place while the run goes on, and which get deleted?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "982d7647a902c272ce93979ee8546c468baf44ead3416d85438c5e6e4f11cc41": {
+    "text": "{\"questions\": [{\"question\": \"How can I tell whether a proposed reorganization would make the code quicker to read, before anything is changed?\", \"definition\": \"predict\"}, {\"question\": \"If the same check was already run on the same code with the same questions, does the tool ask the model again?\", \"definition\": \"current_guesses\"}, {\"question\": \"How does the tool decide that two runs had the same inputs, so an old result can be reused?\", \"definition\": \"guesses_key\"}, {\"question\": \"How does the tool show how confident it is about the number of lines a plan saves?\", \"definition\": \"gap_interval\"}, {\"question\": \"What does the tool conclude at the end, in a sentence or two, about whether the plan really helps readers?\", \"definition\": \"verdict\"}, {\"question\": \"If a model answer is unusable on one side of the comparison, what happens to that question on the other side?\", \"definition\": \"_report\"}, {\"question\": \"How does the tool pick the place where a newly planned group of code should live?\", \"definition\": \"_module_path\"}, {\"question\": \"How does the tool decide which new group a question belongs to, when the plan does not list the piece it was written from?\", \"definition\": \"planned_home\"}, {\"question\": \"How does the tool show the before and after results next to each other in the terminal?\", \"definition\": \"render\"}, {\"question\": \"When a model answer is broken, what does the tool write down about it?\", \"definition\": \"_unusable\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "9ad3219528d4ecc9cbf262d0c2caf4d409814652a1a93918e0725fb207a53832": {
+    "text": "{\"questions\": [{\"question\": \"Is there a limit to how many AI model calls can run at the same time?\", \"definition\": \"MAX_MODEL_WORKERS\"}, {\"question\": \"What happens if I switch to a different AI provider for one step but forget to give it its own address or key?\", \"definition\": \"_refuse_inherited_endpoint\"}, {\"question\": \"What happens if I put AI model settings in both the project settings and a separate settings file?\", \"definition\": \"load_settings\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "9c66d21877e2c5ecd429e57dd72d22ce733b8f87fafb500be28a57c9b8e5314a": {
+    "text": "{\"files\":[32,35,31,29,37,34,36,39]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "9d70b0ee939310813ec518daf8ea75a875678d26f63be3a55775425a4923eb53": {
+    "text": "{\"question\": \"What settings can I pick for how much detail gets written down while it works?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a03e0c5ccf8a3b200dd7d678c9bf02c37d826ddca59a4fb71914e7807dd188f7": {
+    "text": "{\"files\":[57,54,96,83,63]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a0c409570f9dda030eee88e821bdac72e8af933d26e85f361ec563a406748246": {
+    "text": "{\"questions\": [{\"question\": \"What happens if the tests already fail before any changes are made?\", \"definition\": \"ProofNotStarted\"}, {\"question\": \"What happens if one of the checks crashes partway through?\", \"definition\": \"_guarded\"}, {\"question\": \"Does the check use an AI model to decide whether a change is safe?\", \"definition\": \"ProofResult\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a2d620c1b1087576a7f4ef66e70d78f7107c3c9257de06fe4092a0298060bb42": {
+    "text": "{\"files\":[71,107,74,70,48,72]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a32a07d3bad321b83e2e057a47117232204ec834cc7fa05ac0a6b5c0fbd08cd8": {
+    "text": "{\"question\": \"What happens if a package's config file can't be opened?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a393e24e7b61245144a276c7ee6faa676166c3ad46882a950b84877f2e3ca0d3": {
+    "text": "{\"questions\": [{\"question\": \"How do I know how many times the model was asked, and what it cost?\", \"definition\": \"Usage\"}, {\"question\": \"How are the token counts figured when the provider leaves them out?\", \"definition\": \"estimate_tokens\"}, {\"question\": \"What happens to the time when several model calls run at the same moment?\", \"definition\": \"BusyClock\"}, {\"question\": \"What happens to a call that fails, and does it still get counted?\", \"definition\": \"Counted\"}, {\"question\": \"How is the text of the question sent to the model turned into a length for the estimate?\", \"definition\": \"_prompt_text\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a49a90f1d5f5b46462b1c4de4542995071e84e4bcc943f81684fdd9dd8713c01": {
+    "text": "{\"files\":[11,70,71,72,107]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a4f99f3929da3a3158669c9a713445f559ec1a1b99717159bd3128967f392814": {
+    "text": "{\"question\": \"If the project's test checks are set to treat warnings as errors, and some code still loads from an old location, what will happen?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a50c6d7457f66d7c3133167b51ab91f07afb7b01b928f8f42ece2a103aa452de": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide whether a given path holds test code?\", \"definition\": \"is_test_path\"}, {\"question\": \"What happens to a source file that cannot be read or has broken syntax?\", \"definition\": \"build_index\"}, {\"question\": \"When someone takes everything from a module at once, which names do they get?\", \"definition\": \"public_top_names\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a62c97e84824be2af8beea27ea73db35eb3bcc7555cb03e32c5191fefecd230e": {
+    "text": "{\"questions\": [{\"question\": \"Why does the tool stop with an error when it finds a file it cannot read as Python code?\", \"definition\": \"MoveError\"}, {\"question\": \"What does the tool report back to me when it refuses to move something, and how do I know what to change?\", \"definition\": \"Blocker\"}, {\"question\": \"How does the tool figure out which names a file brings in from other places through its import lines?\", \"definition\": \"import_bindings\"}, {\"question\": \"Does the tool treat imports tucked inside an if, try or with block at the top level the same as plain imports?\", \"definition\": \"guarded_imports\"}, {\"question\": \"When the tool reads a file, does it keep the original line endings and text encoding intact?\", \"definition\": \"read_file\"}, {\"question\": \"If the tool has already read a file once for this move, does it read it again from disk the next time it is needed?\", \"definition\": \"Files\"}, {\"question\": \"How does the tool write a changed file back to disk without altering its encoding?\", \"definition\": \"write_file\"}, {\"question\": \"How does the tool turn a long chain of dots in a name into one piece of text?\", \"definition\": \"dotted\"}, {\"question\": \"Which names does a top-level function, class or plain assignment create, and in what order?\", \"definition\": \"bound_names\"}, {\"question\": \"What does the tool do when it looks for every place a name is read, including inside quoted type hints?\", \"definition\": \"uses\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a6ea60ef86bb58dcc6f17d4307e1daf06e82a0d2cdf6c48a5bf0a793b477b7ef": {
+    "text": "{\"question\": \"What happens if the label for the new bundle is already taken somewhere else in the project?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a6f41020f2025c564cc53bb207abf5dcb2dc5a94778c0cc101afc4f438d95acc": {
+    "text": "{\"question\": \"How does the new tool get its label?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a8c87f2bac6d2d9e9ae2692c6b4ffb5df9988182cc7f4fe7e58fd8a010924b16": {
+    "text": "{\"questions\": [{\"question\": \"When several model calls run at the same time, how are their answers handed back in the same order they were asked?\", \"definition\": \"in_order\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a90a18df311fb35354fe145997f4904e05a7dddff868a4c708142439bc83151c": {
+    "text": "{\"questions\": [{\"question\": \"What happens if I try to test a model but none is set up on this computer?\", \"definition\": \"NO_MODEL\"}, {\"question\": \"How does the tool tell that a folder holds a Python project?\", \"definition\": \"PYTHON_MARKERS\"}, {\"question\": \"What happens when I ask the tool to test the model that makes guesses?\", \"definition\": \"run_models_test\"}, {\"question\": \"How can I see which model providers and saved presets are available?\", \"definition\": \"run_models_list\"}, {\"question\": \"What happens if two model providers share the same name?\", \"definition\": \"_duplicates\"}, {\"question\": \"How does the tool choose the guessing model when I have not set one?\", \"definition\": \"_guess_config\"}, {\"question\": \"How does the tool pick which sample to test with when I leave it on automatic?\", \"definition\": \"_language\"}, {\"question\": \"What gets saved next to the warning when a model ranks layouts the wrong way?\", \"definition\": \"_entry\"}, {\"question\": \"How are the test results shown to me on screen?\", \"definition\": \"_show\"}, {\"question\": \"What warning do I see when I plan with a model that has been marked unreliable?\", \"definition\": \"plan_warning\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "aaf9170162806832bdf205c83dcb1ad1a20dd8f60ae8e105eb80f7d6bcb5736d": {
+    "text": "{\"files\":[61,52,60,59,97,98,58]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ab67770b3908f3276c2333d3793b09696cc7891b20c182289c5f2bf4f67b29d0": {
+    "text": "{\"files\":[9,4,5,101,53]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ac03542c691b13ff122d8b7f36e50867bf6d5be03e360079822394ecf909bbba": {
+    "text": "{\"question\": \"How do I see how many times the AI was asked a question, and how much that cost?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ac5ad5d955e9a135408d4012c91f87c03cd5e6b8e6f503f6b4836d00a222d736": {
+    "text": "{\"files\":[23,28,93,24,39,29,35,18,32]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ae4ca4516eaadfc4d459aac1cc744a4c2fc2b5d0f1dc6ef04a28790dab81536b": {
+    "text": "{\"files\":[10,106,76,23,21,9,12,90,102,53]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ae7e9b5c45a77d397cd976c389c4caa091b7b36c9a15441b3e516ed64cf1bdea": {
+    "text": "{\"question\": \"How does the tool decide when a function is too hard to follow, and what does it look at?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b0c5b50f73f8c7079f17aa69099c7581af969bf7156d7e5faadc5687739c8da2": {
+    "text": "{\"question\": \"How does this program figure out which testing program to pick for a JavaScript or TypeScript project, and what exact line of text does it put together to start the tests?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b16ca511782b4fe03f612e2cfe89353097e42d267b33396fb3a3dcf2d42fe723": {
+    "text": "{\"questions\": [{\"question\": \"When the tool saves its questions, what details does it keep alongside each one?\", \"definition\": \"save_questions\"}, {\"question\": \"Which model wrote the questions the tool saved last time?\", \"definition\": \"questions_model\"}, {\"question\": \"How does the tool decide whether to reuse saved questions on a later run, and when does it discard them?\", \"definition\": \"load_questions\"}, {\"question\": \"How many saved questions point at test code that the scoring now skips?\", \"definition\": \"saved_in_tests\"}, {\"question\": \"How does the tool check whether a saved question still matches the current code?\", \"definition\": \"_still_true\"}, {\"question\": \"Does the tool keep its guesses from today's run, and only when there is something worth keeping?\", \"definition\": \"save_guesses\"}, {\"question\": \"Can the tool pick up its saved scores and predictions from an earlier run?\", \"definition\": \"load_guesses\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b1f4d1d92edd4213663be3275915c97f0c657b3c593944af189b5a81548e72d3": {
+    "text": "{\"question\": \"How do I choose which AI brain the tool uses to answer, and what happens if I ask for one that doesn't come with the tool?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b3a87224d0d28400da9b5789052245c0d5b2c1fb9a13ddeebb3de75b4312e926": {
+    "text": "{\"files\":[9,106,76,23,90,10]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b3cc4050aaa9526c4449a91a4b1f6e270f1787bef9e6e972b5218fb1378c1ca9": {
+    "text": "{\"question\": \"Why does the tool quit with an error when it runs into a file it can't parse as Python?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b4b00a70a2cb9dc288b4ed354b99e2005b3ed2bfb24984da55df1e963ea8001d": {
+    "text": "{\"question\": \"When the same check gives a different answer after an edit, how does the tool point to the exact spot where the answers first split?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b4df59e73e5ecb1792e687882435b3a7fd345583f886abf1c309a1f2c8680cf2": {
+    "text": "{\"question\": \"How does the tool decide which code modules are too long, and what does it count as a line?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b7f975ff9bd13dd0abdfea83fc8d737e585b862b7f83dcef0704b7791205e79e": {
+    "text": "{\"question\": \"What happens if one of the steps stops with an error in the middle of its run?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b81afe5b536e92c906cde539572394722328403295fea416b80d954d7a8d1709": {
+    "text": "{\"question\": \"What happens if the label I give matches more than one item, or matches nothing at all?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b84b9c9b30875f9bddbd30e33f63ffe5b7a22f748000ecbff17322b483e3af5d": {
+    "text": "{\"files\":[33,3,35,21,90]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ba169c8cce51752d60157d7674fd14ec06735b095599045435b278b8c7737af1": {
+    "text": "{\"files\":[83,96,78,98,62,42]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ba252abafc3616581cf4dd22feb3dca5cf7a8a42a8aeae07dd70875e2a9af1fe": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide which test runner to use for a JavaScript or TypeScript project, and what command does it build to run the tests?\", \"definition\": \"choose_runner\"}, {\"question\": \"How does the tool count how many tests ran and passed, and which ones failed, after a run?\", \"definition\": \"read_report\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "baff494e3b11a83435b7f87dbeabd32284e8ecbe7e7556fcf768d82af3f8806a": {
+    "text": "{\"question\": \"How does the tool record a new project's label, its number, and the list of other pieces it depends on to work?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "be1d8646d7ca304b3c16a423328c5a1866903520e968d813ea88aacfb995a317": {
+    "text": "{\"question\": \"When the tool makes a new project folder, what facts does its config file keep?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "be958ef020743b498cccc258588cac8d7370a6f1f5be24a1991f37bbbdf39024": {
+    "text": "{\"questions\": [{\"question\": \"What happens when an install fails because a package is missing from the local cache?\", \"definition\": \"_checked\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "bfa65d31c5eac0b848fc0a4b9c3c21992c46452e2985db2b856964911f0a2de5": {
+    "text": "{\"questions\": [{\"question\": \"How does Seams decide whether a file counts as a test file?\", \"definition\": \"is_test_path\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "bfcce3c60559299e96e2620a4e87a036c9a6fde5ce6a687758a64fb59650b778": {
+    "text": "{\"question\": \"How does the tool notice when one piece of code reaches into code located in another part of the same project?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "bfe663ad7d052dfc5635a8cee2f3fd5dd0048d135aa0dd1c5600082a3714152d": {
+    "text": "{\"questions\": [{\"question\": \"How does the new package get its name?\", \"definition\": \"_names\"}, {\"question\": \"What happens if the name for the new package is already in use somewhere else in the project?\", \"definition\": \"_clash\"}, {\"question\": \"What happens if the name given matches more than one candidate, or none at all?\", \"definition\": \"chosen\"}, {\"question\": \"What happens when a check finds a problem before the change starts?\", \"definition\": \"_refuse_on\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c05347a8cdb8c9769d5a3d53d660660b5fb7cf3d66c62641c21dd9edbe047e39": {
+    "text": "{\"files\":[104,105,99,95]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c12a9786d6d1b2b59c1dff9def45d56522320fb414f1ac4535bdc4d3e50813d2": {
+    "text": "{\"files\":[9,8,20,19,12,89,90,92,93,107]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c173017149098e0fea03948ce1101acc7302cc09a6e753b43b8607094c4d01d5": {
+    "text": "{\"questions\": [{\"question\": \"How does the program tell whether two requests are really the same, so it can reuse a saved answer?\", \"definition\": \"request_hash\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c1b0415323cd630ea5cb1c33b75acb99bc7c1d33352b3676f395e7db3207f4ac": {
+    "text": "{\"files\":[104,105,102,103]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c2a67f3121e70431bd9434b57a33eebc42bf0abf9ea117ac88133fa85db73b41": {
+    "text": "{\"question\": \"If I put the AI options in both the project file and a separate file, what happens?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c4f9668fef0fc87902f4055ca2397cf5f2137180182951dfbc25c7a712132d10": {
+    "text": "{\"question\": \"If my computer doesn't have Python installed, what happens to my Python code?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c5ebed9fcc2482a2bcd0ffd3fe934c02ab67fd414fc6180c308b4b336b5520fe": {
+    "text": "{\"files\":[38,89,90,3,21]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c69b9d9dd72fb60c8fb9063893bf68036783ab92a132dfedcdc9e2f4c0796291": {
+    "text": "{\"questions\": [{\"question\": \"What happens if the outside program I set up takes too long to answer?\", \"definition\": \"Command\"}, {\"question\": \"How does the tool hand my request to an outside program and get the reply back?\", \"definition\": \"Command\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c6e96d74534fe90f1c5149799f4a9a0eef3b9ad5e8b3351ceb6ac496f1cef75f": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool figure out which other code a Python file depends on, without running that file?\", \"definition\": \"file_facts\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c7a2f60ccc04c85ad290400a201f3d5b36086cf31c4f46dc19eb2f8c980b9db4": {
+    "text": "{\"files\":[77,4,42,78,80,79,85,45]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "c7eaf11a0dcf99d269ea0c6aad27dd1eb614251d524be98ecb8c887b5e393488": {
+    "text": "{\"question\": \"What happens if a project already runs on yarn or pnpm instead of npm?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "cb7b1d1e620b5d0914a8c00e9e1fbee2792577758b98ab95fadd5c2456d39b3a": {
+    "text": "{\"questions\": [{\"question\": \"What happens to JavaScript and TypeScript files if the machine has no Node program installed?\", \"definition\": \"find_js_packages\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "cd2cdbdf1c0b7b66349410b325a2558774cac0d2ce4b863152869604a7819044": {
+    "text": "{\"question\": \"What does Seams do with a source file that it cannot open or that has syntax errors?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ce774646433c424fe6b2a668c23aadf76c8d5fe14eb771ffae78985ea05ff1e7": {
+    "text": "{\"files\":[99,92,86,68,92,95,104]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "cf303e961393c8b5bae0833af221bf3cb570d4732905f7047a9ac471d11d9cb8": {
+    "text": "{\"question\": \"What happens if my code imports a library that isn't in the project's requirements list?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d2408e1e27648db60cf7fb7e7e6efe489e8ab80389088f63dee8c366ff9d9317": {
+    "text": "{\"files\":[88,9,2]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d24ba61015a9a41b8316ab8e9f012a98509cac7d4d77d0e04de30a8be531a180": {
+    "text": "Based only on the one-line file descriptions, no. The safety review appears to be model-free.\n\n- **`proof.py`** says it proves a move changed nothing \"with five checks run before and after the moves, and no model.\"\n- **`proof_commands.py`, `proof_imports.py`, `proof_trees.py`, `proof_cycles.py`, `proof_js.py`** are the individual checks, and none is described as using a model.\n- **`plan_check.py`** and **`vague_names.py`** also say \"no model.\"\n\nModels do appear elsewhere. `untangle.py` asks the plan model to propose a split of one function, but its description says the split is kept only \"within budget, with tests and output unchanged.\" That keeps the decision with deterministic checks, not the model's judgment. `score.py` and `plan_names.py` use models for guessing and naming.\n\nI only have the file list, not the code, so this comes from the descriptions. To confirm, I'd read `proof.py` and `untangle.py` and check that no branch of the keep-or-revert decision calls a model.",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d2ccbcc3a69e1c045ae138f2d856926c203fc2ff7d901a7da71474be985c7d81": {
+    "text": "{\"files\":[102,103,105,104]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d3ed4aae5265b3758290ff881a6dd595630bd58c6bb140cfcb5a1672b1671703": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide which parts of a project are big enough to stand on their own, and which are too small to bother with?\", \"definition\": \"select\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d412f33f537f789ff712c44464eb4ae619879e15310b53e22c03cbd794f4d1f9": {
+    "text": "I can't say for certain from the file list. My guess is that your outside program is handled by `models/command.py`, which \"runs a configured command as a text model provider.\" Its one-line description doesn't mention a time limit, so I can't tell you what it does on a slow answer. I also can't open files in this session to check.\n\nTwo nearby files might matter:\n- `models/http.py` names failures when a model server call goes wrong, but that covers HTTP servers, not commands.\n- `answer_rules.py` has \"the stop when a model gives no answer at all,\" which might cover a command that returns nothing, though not necessarily one that runs too long.\n\nTo settle it, search `src/codeseams/models/command.py` for `timeout`, or share the file and I'll read it.",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d78769649956f3fe35009e02a38195ad02419652ca4462956a53de55b0cc6ad5": {
+    "text": "{\"questions\": [{\"question\": \"Why does a file get flagged when its opening line does not clearly state what it is for?\", \"definition\": \"is_one_sentence\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d9a0e1a23cdcf7b25e7a331fba2b85a676d82a83d79d21e9b345c6c29c36c55a": {
+    "text": "{\"questions\": [{\"question\": \"Why does the tool leave certain special scripts alone when it suggests moving code around?\", \"definition\": \"loaded_by_path\"}, {\"question\": \"What does the tool do with names that a file only brings in from somewhere else and passes along?\", \"definition\": \"_is_reexport\"}, {\"question\": \"How does the tool decide which pieces of code belong together in one new file?\", \"definition\": \"_groups\"}, {\"question\": \"What happens when a single piece of code is longer than the size limit for one new file?\", \"definition\": \"_split\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "de4925b248a7018d1f1643c5c1a82b79eeded000fab5a94a258e21465528ecfa": {
+    "text": "{\"question\": \"Does the safety review rely on an AI helper to say whether a proposed edit is okay to keep?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "de92aa8d2ba30b6a6bf05ec5504bbfd64f9a071a12fbf04be14907cbef4c56b4": {
+    "text": "{\"question\": \"When a spending limit stops the program partway through, what exit code does it send back?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "dfcf7b95a3eb8b57038620ea6b95a99dcd64ad33fa380c0e3221e8be2bc32900": {
+    "text": "{\"question\": \"If someone uses everything from a file at once, which names do they get?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "dffaa6c5117886b49917540587cebe17356d1aa839fa30fbc955aa392d0bfe81": {
+    "text": "{\"questions\": [{\"question\": \"When a folder turns into a package, how does the tool decide which import lines to add so other code can still find each name?\", \"definition\": \"homes\"}, {\"question\": \"What happens if the code uses an outside library that the project does not list as a requirement?\", \"definition\": \"dependencies\"}, {\"question\": \"What happens if the project's test settings turn warnings into failures while an old import path is still in use?\", \"definition\": \"warnings_as_errors\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "e000131cfcec5d8fcfe93e49c0461e82709f2f97b599772c240698d66e337fe0": {
+    "text": "{\"files\":[94,11,45,2,1]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "e4578cf739bbb704535e64f74f6ad94d08dc5cf2042abca2505a67411a163498": {
+    "text": "{\"files\":[44,50,47,80,45]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "e4c9faf33fae6d2bbe95b9e41c6c670a8d2f4114982e50d9c86bdf5503720748": {
+    "text": "{\"files\":[89,90,26]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "e549e7e9aca3a3ea34e5002e99737f61890ed26d9d642078ff55ba7cf0e7d304": {
+    "text": "{\"question\": \"What happens to JavaScript and TypeScript code if my computer doesn't have the program that runs them?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "e7dcf5a571a362de7423424fb7bf6be62e03d1d92e002c5325b90f73dad41d43": {
+    "text": "{\"question\": \"What happens when a tool you want to add fails to load because a required module is not in the local cache?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "e81f844b867f16ee1cad6f1985b35f8785963adbab5bba6b767e27d90d47f49e": {
+    "text": "{\"questions\": [{\"question\": \"How does the program talk to the AI service, and does it need an extra library to do so?\", \"definition\": \"Anthropic\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ed27d8b080af400ada86acfee8bb623c2408fe5d0c3c1a7067531f0db0e433b0": {
+    "text": "{\"question\": \"Which things in Seams can be stopped when the spending cap is reached?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "edb174395fb7233768f6f379bf8ced2e56e333697f7b4f7851347b1e3613d7b2": {
+    "text": "{\"questions\": [{\"question\": \"Which settings from the computer are kept when the check runs, and which are removed?\", \"definition\": \"node_environment\"}, {\"question\": \"When the check packs a package, does it change the original folder, and where does the work happen?\", \"definition\": \"_pack\"}, {\"question\": \"What does the message say when a package is missing from the local store during an offline setup?\", \"definition\": \"offline_text\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "edb48cc616a33a1daa3563f11c883cc670eae5b48547de9c67f21d6916a0bc74": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide whether a function is too hard to follow, and what does it count?\", \"definition\": \"cognitive_complexity\"}, {\"question\": \"How does the tool figure out which source files are too long, and what counts as a line?\", \"definition\": \"_file_list\"}, {\"question\": \"How does the tool skip the opening note at the top of a file when deciding whether the file has real code in it?\", \"definition\": \"_code_nodes\"}, {\"question\": \"How does the tool find every function in a file, including methods inside classes, while leaving out functions nested inside other functions?\", \"definition\": \"_function_nodes\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ede5bab699638385ced3537a1ece34d9c1781d0d2483edceb0fdc08bbf6b3f8d": {
+    "text": "{\"questions\": [{\"question\": \"When the tool creates a new package, what details does its settings file record?\", \"definition\": \"manifest_text\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "ee8e5a40929e8b96571f3aa0795a97f2d774965f2e2f9c39193b7559a9847ede": {
+    "text": "{\"question\": \"How does the tool check if the AI's answer is good enough to keep?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "f19bb0f2cd90788cf6035f3b877e19db0d912bab96b44f8b21468434037f3e07": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide whether the AI's reply is good enough to use?\", \"definition\": \"checked_answer\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "f7d68feea857383d673dd67295cbb8bccffea61c3b5230feea1649e061583814": {
+    "text": "{\"questions\": [{\"question\": \"When a name is turned down as too vague, how does the tool come up with a clearer replacement?\", \"definition\": \"suggest_name\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "f864c07dbbb78ed420a8098801774f2272b5e4600880d9fccef50f0000d7c472": {
+    "text": "{\"question\": \"What happens if some code still points to an old place after the code was put somewhere new?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "fa03f56fc89d46d4c698007dd8cd832bd24e8b3c9385f6c116e71c9408a95240": {
+    "text": "{\"questions\": [{\"question\": \"When a proof command gives a different result after a change, how does the tool show exactly where the difference starts?\", \"definition\": \"compare_output\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "fa12d6619c0d4edd958ac1151705187956fd1d839f91ab169d66f2f94a077bd2": {
+    "text": "{\"question\": \"When the program finishes running, how does it tell the thing that started it what happened?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "fa435715944707a03b7257770a3a4fe088cc016e53ea9df5cf630f97b06afe7c": {
+    "text": "{\"files\":[94,92,91,73,100,14,99]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "fbd84df8b9179b9ef95c9b2483cca9151e66cd0e1b802fae00c6cd794a718bea": {
+    "text": "{\"files\":[21,23,90]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "fd1312e2442bf23dd3a619cc9b844057d8aba0c974806f0d2e06dcdc869c96ee": {
+    "text": "{\"questions\": [{\"question\": \"When a moved piece of code uses a name defined elsewhere in the project, how does the tool make the old and new spellings count as the same?\", \"definition\": \"Spelled\"}, {\"question\": \"How does the tool tell names a piece of code creates for itself apart from names that point to something defined elsewhere?\", \"definition\": \"bound_inside\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  }
+}

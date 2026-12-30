@@ -1,0 +1,7 @@
+{
+  // The alias the cart uses for the logger.
+  "compilerOptions": {
+    "strict": true,
+    "paths": { "@/*": ["src/*"] },
+  },
+}

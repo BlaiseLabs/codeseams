@@ -1,0 +1,1 @@
+{"name": "@shop/cart", "private": true, "main": "index.ts", "description": "Add up the items in a shopping cart.", "dependencies": {"zod": "^3.0.0"}}

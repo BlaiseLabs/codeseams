@@ -1,0 +1,12 @@
+[project]
+name = "tangle"
+version = "1.0.0"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.seams]
+max_module_lines = 60
+
+[tool.seams.proof]
+test_command = "python -m pytest -q -p no:cacheprovider tests"

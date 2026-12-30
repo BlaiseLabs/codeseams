@@ -1,0 +1,20 @@
+{
+  "name": "codeseams-linux-x64",
+  "version": "0.1.0",
+  "description": "The Seams program for linux-x64. Install codeseams instead, which picks this for you.",
+  "license": "MIT",
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "files": [
+    "runtime/",
+    "LICENSE"
+  ],
+  "preferUnplugged": true
+}

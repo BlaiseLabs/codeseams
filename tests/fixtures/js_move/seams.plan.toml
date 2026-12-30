@@ -1,0 +1,32 @@
+version = 1
+seed = 0
+
+[[module]]
+name = "pricing"
+purpose = "Prices items with tax."
+members = ["src/catalog.ts::TAX_RATE", "src/catalog.ts::Item", "src/catalog.ts::Cents", "src/catalog.ts::round", "src/catalog.ts::priceWithTax"]
+
+[[module]]
+name = "search"
+purpose = "Finds items by their name."
+members = ["src/catalog.ts::findItem", "src/text.ts::slug"]
+
+[[module]]
+name = "catalog"
+purpose = "Holds the basket and its receipt."
+members = ["src/catalog.ts::Basket", "src/catalog.ts::receipt"]
+
+[[module]]
+name = "text"
+purpose = "Writes titles."
+members = ["src/text.ts::title"]
+
+[[module]]
+name = "report"
+purpose = "Writes the daily report."
+members = ["src/report.ts::daily"]
+
+[[module]]
+name = "cli"
+purpose = "Runs the shop from the command line."
+members = ["src/cli.ts::STOCK", "src/cli.ts::main"]

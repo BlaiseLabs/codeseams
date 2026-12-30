@@ -1,0 +1,3 @@
+[proof]
+test_command = "node --test"
+output_commands = ["node main.js"]

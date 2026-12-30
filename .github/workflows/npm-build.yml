@@ -1,0 +1,99 @@
+# Build each platform package the npm package supports, check it runs with Node alone on that platform, and keep the
+# packed tarballs as artifacts. This workflow never publishes anything.
+name: npm build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-22.04
+          - target: linux-arm64
+            runner: ubuntu-22.04-arm
+          - target: darwin-arm64
+            runner: macos-14
+          - target: win32-x64
+            runner: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install the build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install uv pytest ruff hatchling -e .
+          npm ci --prefix js
+
+      - name: Build the platform package and lay out the npm package
+        run: python scripts/build_npm.py --target ${{ matrix.target }} --force
+
+      - name: Pack the npm packages
+        run: |
+          mkdir -p packs
+          (cd npm && npm pack --pack-destination ../packs)
+          (cd npm/platforms/${{ matrix.target }} && npm pack --pack-destination ../../../packs)
+          ls -l packs
+
+      - name: Run seams from the packed install with only Node on the PATH
+        run: |
+          work="$RUNNER_TEMP/try"
+          mkdir -p "$work/install" "$work/only-node"
+          cp -r tests/fixtures/js_move_plain/before "$work/repo"
+          (cd "$work/install" && npm init -y >/dev/null && npm install --no-audit --no-fund \
+            "$GITHUB_WORKSPACE"/packs/*.tgz)
+          # A PATH holding Node, npm and git alone, so any attempt to start Python fails.
+          for program in node npm npx git; do
+            source="$(command -v "$program")"
+            if [ "$RUNNER_OS" = "Windows" ]; then
+              cp "$source"* "$work/only-node/" 2>/dev/null || true
+            else
+              ln -s "$source" "$work/only-node/$program"
+            fi
+          done
+          seams="$work/install/node_modules/.bin/seams"
+          cd "$work/repo"
+          PATH="$work/only-node" "$seams" --version
+          PATH="$work/only-node" "$seams" score --facts
+          PATH="$work/only-node" "$seams" packages
+          set +e
+          PATH="$work/only-node" "$seams" models
+          code=$?
+          set -e
+          test "$code" = 2
+
+      - name: Run the tests that start each install with one runtime
+        if: matrix.target == 'linux-x64'
+        run: |
+          python -m pytest -q tests/test_runtime.py tests/test_runtime_alone.py
+
+      - name: Test the command model provider
+        run: python -m pytest -q tests/test_models.py -k command
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codeseams-${{ matrix.target }}
+          path: packs/*.tgz
+          if-no-files-found: error
