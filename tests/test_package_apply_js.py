@@ -206,6 +206,18 @@ def test_a_repository_with_no_package_json_gets_a_private_root(tmp_path: Path, m
                                             "dependencies": {"shop-money": "^0.1.0"}}
 
 
+def test_the_proof_sees_installed_packages_and_never_commits_them(tmp_path: Path, monkeypatch, capsys) -> None:
+    root = _repo(tmp_path / "shop", {"check.mjs": 'import "left-pad-ish";\n' + CHECK, ".gitignore": "node_modules/\n"})
+    installed = root / "node_modules" / "left-pad-ish"
+    installed.mkdir(parents=True)
+    (installed / "package.json").write_text('{"name": "left-pad-ish", "main": "index.js"}', encoding="utf-8")
+    (installed / "index.js").write_text("", encoding="utf-8")
+    code, _, err = _seams(root, monkeypatch, capsys, "apply", "--package", "money", "--no-tests-ok")
+    assert code is ExitCode.CLEAN, err
+    assert "node_modules" not in _git(root, "ls-files")
+    assert (installed / "index.js").is_file()
+
+
 def _npm_environment(log: Path, proxy: int) -> dict[str, str]:
     """Point every HTTP client at a recording proxy, and npm, twine, pip and uv at stubs that log each call."""
     stubs = log.parent / "stubs"

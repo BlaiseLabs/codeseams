@@ -44,7 +44,7 @@ def run_package_apply(root: Path, wanted: str, settings: object, as_json: bool, 
         spec = _spec(root, settings, wanted, output)
         planned = js_moves(spec) if isinstance(spec, JsSpec) else moves(root, spec)
         report = apply_moves(root, planned, config, change=lambda work, branch, made: _commit(
-            work, spec, branch, made), extra=_extra(spec, config, no_tests_ok))
+            work, spec, branch, made), extra=_extra(spec, config, no_tests_ok), link=True)
     except HelperError as error:
         print(f"{error} Nothing was changed.", file=output)
         return ExitCode.TOOL_ERROR
@@ -98,7 +98,8 @@ def _commit(work: Path, spec: Spec | JsSpec, branch: str, report: ApplyReport) -
         write_map(work)
     except (OSError, UnicodeDecodeError, PackageMapError, HelperError) as error:
         raise MoveError(f"Making the package stopped ({error}).") from error
-    git(work, "add", "--all", "--", ".")
+    # The scratch copy borrows the installed packages through a link, and an ignore rule for a folder misses a link.
+    git(work, "add", "--all", "--", ".", ":(exclude,glob)**/node_modules")
     warns = "marks each name @deprecated" if isinstance(spec, JsSpec) else "warns"
     message = (f"Make {spec.candidate} the package {spec.dist}\n\n{spec.use}\n\n"
                f"The old path {spec.old_module} re-exports it and {warns}.\n\n{TRAILER}: {branch}\n")
