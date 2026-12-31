@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "codeseams-split"
-version = "0.1.0"
+version = "0.1.1"
 description = "Split one big file into smaller ones, saying first why it can or cannot be done."
 readme = "README.md"
 license = "MIT"
