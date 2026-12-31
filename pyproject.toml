@@ -34,8 +34,27 @@ recorded = "codeseams.models.recorded:Recorded"
 anthropic = "codeseams.models.anthropic_api:Anthropic"
 gemini = "codeseams.models.gemini_api:Gemini"
 
+# Where an editable install looks.
+[tool.hatch.build]
+dev-mode-dirs = [
+  "src",
+  "packages/codeseams-js-files/src",
+  "packages/codeseams-models/src",
+  "packages/codeseams-moves/src",
+  "packages/codeseams-package-map/src",
+  "packages/codeseams-split/src",
+]
+
 [tool.hatch.build.targets.wheel]
-packages = ["packages/codeseams-split/src/codeseams", "packages/codeseams-package-map/src/codeseams", "packages/codeseams-moves/src/codeseams", "packages/codeseams-models/src/codeseams", "packages/codeseams-js-files/src/codeseams", "src/codeseams"]
+# The main package carries its five small ones, so one install brings everything.
+packages = [
+  "src/codeseams",
+  "packages/codeseams-js-files/src/codeseams",
+  "packages/codeseams-models/src/codeseams",
+  "packages/codeseams-moves/src/codeseams",
+  "packages/codeseams-package-map/src/codeseams",
+  "packages/codeseams-split/src/codeseams",
+]
 exclude = ["src/codeseams/pyproject.toml", "src/codeseams/uv.lock"]
 
 # The Node program that reads JS and TS, with the locked packages it needs. Run npm ci --prefix js before a build.
@@ -51,7 +70,14 @@ include = ["/packages", "/src/codeseams", "/README.md", "/LICENSE"]
 exclude = ["/src/codeseams/pyproject.toml", "/src/codeseams/uv.lock"]
 
 [tool.pytest.ini_options]
-pythonpath = ["packages/codeseams-split/src", "packages/codeseams-package-map/src", "packages/codeseams-moves/src", "packages/codeseams-models/src", "packages/codeseams-js-files/src", "src"]
+pythonpath = [
+  "src",
+  "packages/codeseams-js-files/src",
+  "packages/codeseams-models/src",
+  "packages/codeseams-moves/src",
+  "packages/codeseams-package-map/src",
+  "packages/codeseams-split/src",
+]
 testpaths = ["tests"]
 
 [tool.ruff]
@@ -60,7 +86,3 @@ target-version = "py310"
 exclude = ["reference"]
 # Fixture trees are inputs and expected outputs of the mover, which must not reformat code.
 extend-exclude = ["tests/fixtures/py_move/before", "tests/fixtures/py_move/expected"]
-
-
-[tool.hatch.build]
-dev-mode-dirs = ["packages/codeseams-split/src", "packages/codeseams-package-map/src", "packages/codeseams-moves/src", "packages/codeseams-models/src", "src", "packages/codeseams-js-files/src"]

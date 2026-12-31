@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import libcst as cst
-
 from codeseams.moves.entry_points import entry_point_blockers, rewrite_published
 from codeseams.moves.move_files import (
     Binding,

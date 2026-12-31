@@ -7,10 +7,11 @@ import sys
 from pathlib import Path
 
 import pytest
-from own_source import ROOT
-
+from codeseams.model_rules.settings import load_settings
 from codeseams.package_map.package_text import NO_DESCRIPTION
 from codeseams.package_map.workspace_toml import read
+from own_source import ROOT
+
 from codeseams.packaging.package_index import STDLIB, build_index, references
 
 PARTS = sorted(path.parent for path in (ROOT / "packages").glob("*/pyproject.toml"))
@@ -19,7 +20,7 @@ MAIN = read((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
 @pytest.fixture(scope="module")
 def index():
-    return build_index(ROOT, {})
+    return build_index(ROOT, load_settings(ROOT))
 
 
 def _needs(part: Path) -> tuple[dict, set[str]]:

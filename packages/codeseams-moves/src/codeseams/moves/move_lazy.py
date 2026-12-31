@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import libcst as cst
-
 from codeseams.moves.move_files import MoveError, bound_names
 
 NAME = "_MOVED"
