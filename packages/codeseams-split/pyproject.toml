@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codeseams-split"
+version = "0.1.0"
+description = "Split one big file into smaller ones, saying first why it can or cannot be done."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+  "codeseams-js-files @ git+https://github.com/BlaiseLabs/codeseams#subdirectory=packages/codeseams-js-files",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codeseams"]
+
+# The packages it needs live in this repository, so they are named by address.
+[tool.hatch.metadata]
+allow-direct-references = true

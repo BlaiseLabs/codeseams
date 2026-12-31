@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codeseams-models"
+version = "0.1.0"
+description = "Load model providers and check JSON model answers."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+  "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.entry-points."seams.models"]
+openai_compatible = "codeseams.models.openai_compatible:OpenAICompatible"
+ollama = "codeseams.models.ollama:Ollama"
+command = "codeseams.models.command:Command"
+recorded = "codeseams.models.recorded:Recorded"
+anthropic = "codeseams.models.anthropic_api:Anthropic"
+gemini = "codeseams.models.gemini_api:Gemini"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codeseams"]
