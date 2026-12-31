@@ -1,6 +1,6 @@
 {
   "name": "codeseams-linux-arm64",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "The Seams program for linux-arm64. Install codeseams instead, which picks this for you.",
   "license": "MIT",
   "os": [

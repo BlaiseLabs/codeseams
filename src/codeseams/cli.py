@@ -245,6 +245,9 @@ def _add_log_options(parser: argparse.ArgumentParser, default: object) -> None:
 
 def _add_packages_options(parser: argparse.ArgumentParser) -> None:
     """Add the seams packages options."""
+    parser.add_argument("name", nargs="?", metavar="NAME",
+                        help="Show the full proposal for this one candidate, with what the package is for and who it "
+                             "is for. Changes nothing.")
     parser.add_argument("--format", choices=("text", "json"), default="text",
                         help="Write the cards as text or as JSON alone on stdout.")
     shown = parser.add_mutually_exclusive_group()
@@ -426,10 +429,16 @@ def _run_split(namespace: argparse.Namespace, settings: object, stderr: TextIO |
 
 
 def _run_packages(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
-    """List the package candidates, or show or write the package map."""
+    """List the package candidates, propose one of them, or show or write the package map."""
     from codeseams.package_cli import run_package_map, run_packages
+    from codeseams.package_proposal import run_proposal
 
     output = stderr if stderr is not None else _stderr()
+    if namespace.name and (namespace.show_map or namespace.write_map):
+        print("Give a NAME or a map option, not both.", file=output)
+        return ExitCode.TOOL_ERROR
+    if namespace.name:
+        return run_proposal(_cwd(), namespace.name, settings, namespace.format == "json", sys.stdout, output)
     if namespace.show_map or namespace.write_map:
         return run_package_map(_cwd(), namespace.write_map, namespace.format == "json", sys.stdout, output)
     return run_packages(_cwd(), settings, namespace.format == "json", sys.stdout, output)

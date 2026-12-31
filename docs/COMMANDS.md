@@ -32,6 +32,7 @@ Every command exits 0 when all is well, 1 when it found problems and 2 when the 
 | `seams undo` | The last apply was undone. | There was nothing to undo, or the tree was dirty or a revert conflicted. Nothing changed. | There is no git repository with a commit, or git revert failed. |
 | `seams check` | PACKAGES.md matches the code. | It does not. | The workspace config cannot be read. |
 | `seams packages` | The candidates or the map were printed. | Never. | The workspace config cannot be read. |
+| `seams packages NAME` | The proposal for that one was printed. | It is not a candidate. | The model or the workspace config failed. |
 | `seams models test` | The test finished, whether the model ranked the two layouts the right way or the wrong way. | Never. | No model was found or it did not answer, or too many answers were unusable. Nothing is stored. |
 | `seams models list` | Installed providers and configured presets were printed. | Never. | Provider discovery found duplicate names. |
 | `seams split` | The file was split on a new branch with the proof passed, or the report said why it was left alone. | The split failed its proof. Your branch is as it was, and the attempt is kept on its own branch. | The file was not found, no model or test command is set (without `--force`), or the tests already fail. Nothing changed. |

@@ -3,7 +3,8 @@
 I build a lot of my own self-hosted tools, and some of the files in them had grown to thousands of lines. Finding one
 thing in a file like that means a lot of scrolling, and it only gets worse as the project grows.
 
-So I started building Seams for my own projects. It finds the files that got too big, works out which parts belong together
+So I started building Seams for my own projects. The point is to turn code an AI wrote, or code that just grew, back into
+code a person can read. It finds the files that got too big, works out which parts belong together
 and moves each part into its own file. Then it runs the project's own tests to check that everything still works the way it
 did. I figured other people have files like that too, so it'd be great to open source it.
 
@@ -177,6 +178,41 @@ If something Seams can't follow depends on where a file is, like a build script,
 ```
 LEFT WHERE THEY ARE
   src/registry-api.ts, because package.json names it by its path
+```
+
+## Turn part of your project into its own package
+
+Some files don't need anything else in your project, so they could be a package that other people install.
+
+### 1. See which parts could stand alone
+
+```
+seams packages
+```
+
+### 2. Read the proposal for one of them
+
+It tells you what the package would be for and who would want it. Nothing changes yet.
+
+```
+$ seams packages progress
+
+Package proposal. @jackwener/opencli-progress
+
+  Purpose: Download progress display: terminal progress bars, status updates.
+  Who it's for: Developers building Node.js command-line tools that download batches of files and report progress in the terminal
+  Exports: DownloadProgressTracker, formatBytes
+  Dependencies: none
+```
+
+"Who it's for" is a suggestion from your model, so check that you agree with it.
+
+### 3. Make it a package
+
+The proposal ends with the command to run. The old import path keeps working, so the rest of your project doesn't change.
+
+```
+seams apply --package progress --no-tests-ok
 ```
 
 ## Keep it from getting messy again

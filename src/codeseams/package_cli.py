@@ -178,6 +178,8 @@ def render(cards: list[dict[str, object]], suggestions: list[dict[str, object]],
     if unusable:
         lines += ["", f"Unusable answers: {len(unusable)}. Each module with one shows no description."]
         lines += [f"  {item['id']}. {item['error']}" for item in unusable]
+    if cards:
+        lines += ["", "For the full proposal of one, with who it is for, run seams packages NAME."]
     lines += ["", usage.line()]
     return lines
 
