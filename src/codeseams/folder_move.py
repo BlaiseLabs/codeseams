@@ -1,4 +1,4 @@
-"""Move the files of a crowded JS or TS folder into the suggested subfolders, changing import paths and nothing else.
+"""Move the files of a crowded folder into the suggested subfolders, changing import paths and nothing else.
 
 A file only moves when Seams can see everything that names it. One named in a config, a script or an ordinary string stays
 where it is, with the reason. A test moves with the file it tests, and every path changed inside a test is listed.
@@ -14,17 +14,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from codeseams.apply import TRAILER, ApplyRefused, ApplyReport, apply_moves, git, git_commit
+from codeseams.apply import TRAILER, ApplyReport, apply_moves, git, git_commit
+from codeseams.folder_move_python import PythonProject, plan_python
+from codeseams.folder_move_python import differences as python_differences
 from codeseams.js_helper import run_helper
 from codeseams.js_paths import SpecifierResolver
+from codeseams.other_files import WORDS, read_other, read_text
 from codeseams.proof import Check, ProofSettings
 from codeseams.source_files import is_js, is_test_path
 
 ROUTED = {"app", "pages", "routes"}
 _CODE = (".mts", ".cts")
-_WORDS = (".md", ".mdx", ".txt", ".rst")
-_SKIPPED = ("package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock")
-_LARGEST = 2_000_000
 _SKIP_STEPS = frozenset({"cycles", "syntax trees", "old imports"})
 
 
@@ -36,15 +36,16 @@ class FolderPlan:
     stays: dict[str, str] = field(default_factory=dict)
     edits: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     documents: list[str] = field(default_factory=list)
+    added: dict[str, str] = field(default_factory=dict)
 
     def test_edits(self) -> list[dict[str, str]]:
         """Return each path changed inside a test."""
-        return [{"file": self.moves.get(path, path), "from": item["text"], "to": item["new"], "kind": item["kind"]}
+        return [{"file": self.moves.get(path, path), "from": item["text"], "to": item.get("shown", item["new"]), "kind": item["kind"]}
                 for path, items in sorted(self.edits.items()) if is_test_path(Path(path)) for item in items]
 
     def as_json(self) -> dict[str, Any]:
         """Return the plan as plain data."""
-        return {"moved": self.moves, "stayed": self.stays, "test_paths_changed": self.test_edits(),
+        return {"moved": self.moves, "added": sorted(self.added), "stayed": self.stays, "test_paths_changed": self.test_edits(),
                 "paths_changed": sum(len(items) for items in self.edits.values()), "documents": self.documents}
 
 
@@ -86,7 +87,7 @@ def plan_folders(project: Project, found: list[dict[str, Any]]) -> FolderPlan:
 
 def _plan_folder(project: Project, found: dict[str, Any], plan: FolderPlan) -> None:
     folder = found["folder"]
-    home = {path: group["folder"] for group in found["groups"] for path in group["files"]}
+    home = {path: group["folder"] for group in found["groups"] for path in group["files"] if not path.endswith(".py")}
     beside = [path for path in project.tracked if posixpath.dirname(path) == folder]
     for path in sorted(beside):
         owner = _tested(path, beside)
@@ -189,21 +190,12 @@ def _other_text(project: Project, path: str) -> list[str]:
         # A path to a file git doesn't track, such as a compiled copy in dist, still depends on where the original is.
         unknown = [item["text"] for item in fact.get("paths", []) if project.target(path, item["text"]) is None]
         return [*fact.get("strings", []), *unknown] if "error" not in fact else [project.texts[path]]
-    if path.endswith(_WORDS) or posixpath.basename(path) in _SKIPPED or "/__snapshots__/" in path:
-        return []
-    return [_read(project.root / path)]
+    return [read_other(project.root, path)]
 
 
-def _read(path: Path) -> str:
-    if path.stat().st_size > _LARGEST:
-        return ""
-    data = path.read_bytes()
-    return "" if b"\0" in data[:8000] else data.decode("utf-8", "replace")
-
-
-def _documents(project: Project, moves: dict[str, str]) -> list[str]:
+def _documents(project: Project | PythonProject, moves: dict[str, str]) -> list[str]:
     """List the documents that still give an old path, which a person should look at."""
-    pages = {path: _read(project.root / path) for path in project.tracked if path.endswith(_WORDS)}
+    pages = {path: read_text(project.root / path) for path in project.tracked if path.endswith(WORDS)}
     return [page for page, text in pages.items() if any(path in text for path in moves)]
 
 
@@ -221,8 +213,7 @@ def _new_path(project: Project, moves: dict[str, str], path: str, written: str) 
     if not written.startswith("."):
         if not moved:
             return written
-        before, _, name = written.rpartition("/")
-        return f"{before}/{posixpath.basename(posixpath.dirname(moved))}/{name}"
+        return _aliased(written, str(target), moved)
     if not moved and path not in moves:
         return written
     base = posixpath.normpath(posixpath.join(posixpath.dirname(path), written))
@@ -231,6 +222,20 @@ def _new_path(project: Project, moves: dict[str, str], path: str, written: str) 
     new = posixpath.relpath(base, posixpath.dirname(moves.get(path, path)) or ".")
     new = new if new.startswith(".") else f"./{new}"
     return f"{new}/" if written.endswith("/") else new
+
+
+def _aliased(written: str, target: str, moved: str) -> str:
+    """Write an aliased path such as @/lib/cart for the file's new place, keeping the alias it was written with."""
+    parts, old = written.split("/"), posixpath.splitext(target)[0].split("/")
+    last = posixpath.splitext(parts[-1])[0] if posixpath.splitext(parts[-1])[0] == old[-1] else parts[-1]
+    names, same = [*parts[:-1], last], 0
+    while same < min(len(names), len(old)) and names[-1 - same] == old[-1 - same]:
+        same += 1
+    alias, folder = parts[:len(parts) - same], "/".join(old[:len(old) - same])
+    if not same or (folder and not moved.startswith(f"{folder}/")):
+        return written
+    inside = posixpath.dirname(moved)[len(folder):].strip("/")
+    return "/".join([*alias, *([inside] if inside else []), parts[-1]])
 
 
 def rewritten(text: str, edits: list[dict[str, Any]], key: str = "new") -> str:
@@ -243,23 +248,39 @@ def rewritten(text: str, edits: list[dict[str, Any]], key: str = "new") -> str:
 
 def move_folders(root: Path, found: list[dict[str, Any]], config: ProofSettings) -> tuple[ApplyReport | None, FolderPlan]:
     """Move the files on a new branch in a scratch copy, prove it there, then switch to it. Nothing to move means no branch."""
-    project = Project(root)
-    plan = plan_folders(project, found)
+    script, python, plan = plan_all(root, found)
     if not plan.moves:
         return None, plan
     start = git(root, "rev-parse", "HEAD").strip()
     names = ", ".join(item["folder"] for item in found)
     done = apply_moves(root, [], config, skip=_SKIP_STEPS, link=True,
-                       change=lambda work, branch, report: _change(work, branch, report, project, plan, names),
-                       extra=(("only paths changed", lambda work: _only_paths(work, start, project, plan)),))
+                       change=lambda work, branch, report: _change(work, branch, report, (script, python), plan, names),
+                       extra=(("only paths changed", lambda work: _only_paths(work, start, script, plan, python)),))
     return done, plan
 
 
-def _change(work: Path, branch: str, report: ApplyReport, project: Project, plan: FolderPlan, names: str) -> None:
+def plan_all(root: Path, found: list[dict[str, Any]]) -> tuple[Project | None, PythonProject | None, FolderPlan]:
+    """Plan the moves of both languages as one. Node only starts when a file to move is JS or TS."""
+    files = [path for item in found for group in item["groups"] for path in group["files"]]
+    script = Project(root) if any(is_js(path) or path.endswith(_CODE) for path in files) else None
+    python = PythonProject(root) if any(path.endswith(".py") for path in files) else None
+    plan = plan_folders(script, found) if script else FolderPlan()
+    if python:
+        wanted = {path: (group["folder"], group.get("purpose", "")) for item in found for group in item["groups"] for path in group["files"]}
+        plan_python(python, wanted, plan)
+        plan.documents = sorted({*plan.documents, *_documents(python, plan.moves)})
+    return script, python, plan
+
+
+def _change(work: Path, branch: str, report: ApplyReport, projects: tuple[Project | None, PythonProject | None], plan: FolderPlan,
+            names: str) -> None:
+    script, python = projects
     for path in sorted({*plan.moves, *plan.edits}):
         new = work / plan.moves.get(path, path)
-        if path in project.texts:
-            data = rewritten(project.texts[path], plan.edits.get(path, [])).encode("utf-8", "surrogateescape")
+        if script and path in script.texts:
+            data = rewritten(script.texts[path], plan.edits.get(path, [])).encode("utf-8", "surrogateescape")
+        elif python and path in python.texts:
+            data = python.write(path, plan.edits.get(path, []))
         else:
             data = (work / path).read_bytes()
         mode = (work / path).stat().st_mode
@@ -268,20 +289,27 @@ def _change(work: Path, branch: str, report: ApplyReport, project: Project, plan
         new.parent.mkdir(parents=True, exist_ok=True)
         new.write_bytes(data)
         os.chmod(new, mode)
-    git(work, "add", "-A", "--", *sorted({*plan.moves, *plan.moves.values(), *plan.edits}))
+    for path, text in plan.added.items():
+        (work / path).write_text(text, encoding="utf-8")
+    git(work, "add", "-A", "--", *sorted({*plan.moves, *plan.moves.values(), *plan.edits, *plan.added}))
     git_commit(work, report, "-m", f"Sort {names} into subfolders\n\n{len(plan.moves)} files moved. Only the paths in imports and "
                f"mocks changed.\n\n{TRAILER}: {branch}\n")
 
 
-def _only_paths(work: Path, start: str, project: Project, plan: FolderPlan) -> Check:
+def _only_paths(work: Path, start: str, project: Project | None, plan: FolderPlan, python: PythonProject | None = None) -> Check:
     """Read the result afresh. Every module path must lead where it did, and all other text must be the same."""
     name = "only paths changed"
-    expected = {*plan.moves, *plan.moves.values(), *plan.edits}
+    expected = {*plan.moves, *plan.moves.values(), *plan.edits, *plan.added}
     changed = {path for path in git(work, "diff", "--name-only", "--no-renames", "-z", start, "HEAD").split("\0") if path}
     problems = [f"{path} changed and should not have" for path in sorted(changed - expected)]
-    after = Project(work)
-    for path in project.code:
-        problems += _differences(project, after, plan.moves, path)
+    if project:
+        after = Project(work)
+        for path in project.code:
+            problems += _differences(project, after, plan.moves, path)
+    if python:
+        now = PythonProject(work)
+        for path in python.trees:
+            problems += python_differences(python, now, plan.moves, path)
     if problems:
         return Check(name, "fail", f"{len(problems)} problems. {'. '.join(problems[:5])}.", problems)
     count = sum(len(items) for items in plan.edits.values())
@@ -317,18 +345,13 @@ def show_moved(root: Path, done: ApplyReport | None, plan: FolderPlan) -> list[s
     if tests:
         files = len({item["file"] for item in tests})
         lines += [f"CHANGED IN TESTS, {len(tests)} path{'s' * (len(tests) != 1)} in {files} file{'s' * (files != 1)} and nothing else"]
-        lines += [f"  {item['file']}  {item['from']} is now {item['to']}{' (a mock)' if item['kind'] == 'mock' else ''}" for item in tests]
+        lines += [f"  {item['file']}  {item['from']} is now {item['to']}{' (a mock)' if item['kind'] == 'mock' else ' (a name in a string)' if item['kind'] == 'string' else ''}" for item in tests]
         lines.append("")
     if plan.documents:
         lines += [f"These documents still give an old path. {', '.join(plan.documents[:10])}.", ""]
+    if any(path.endswith(".py") and not is_test_path(Path(path)) for path in plan.moves):
+        lines += [("Code outside this project that imports these Python files by their old path has to change too. Names a package's "
+                  "__init__.py passes on still work."), ""]
     proof = [f"  {line.strip()}" for line in done.proof.lines()] if done.proof else []
     return [*lines, "RESULT", f"  {len(plan.moves)} files moved, on branch {done.branch}.", *proof,
             f"  git switch {done.start_branch} goes back, and seams undo on this branch takes it out."]
-
-
-def refuse_python(found: list[dict[str, Any]]) -> None:
-    """Python files are only sorted on paper for now, since an import path there is often what other people's code uses."""
-    for item in found:
-        if any(not is_js(path) for group in item["groups"] for path in group["files"]):
-            raise ApplyRefused(f"seams folders can move JavaScript and TypeScript files only, and {item['folder']} holds Python. "
-                               "The suggestions above still stand. Nothing was changed.", 2)

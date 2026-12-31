@@ -95,13 +95,12 @@ def _move(root: Path, found: list[dict[str, Any]], settings: Any, tests: str | N
           stderr: TextIO) -> tuple[ExitCode, dict[str, Any], list[str]]:
     """Move the files into the suggested folders, with the project's own tests as proof."""
     from codeseams.apply import ApplyFailed, ApplyRefused
-    from codeseams.folder_move import move_folders, refuse_python, show_moved
+    from codeseams.folder_move import move_folders, show_moved
     from codeseams.proof import ProofConfigError, proof_settings
     from codeseams.split.repo import with_guess, with_tests
 
     try:
-        refuse_python(found)
-        config = proof_settings(with_guess(with_tests(settings, tests), root, True))
+        config = proof_settings(with_guess(with_tests(settings, tests), root, _mostly_js(found)))
         done, plan = move_folders(root, found, config)
     except (ApplyFailed, ApplyRefused) as error:
         print(f"{error}", file=stderr)
@@ -115,6 +114,12 @@ def _move(root: Path, found: list[dict[str, Any]], settings: Any, tests: str | N
         print(f"{str(error).rstrip('.')}. Nothing was changed.", file=stderr)
         return ExitCode.TOOL_ERROR, {"moved": None}, []
     return ExitCode.CLEAN, {**plan.as_json(), **(done.as_json() if done else {})}, show_moved(root, done, plan)
+
+
+def _mostly_js(found: list[dict[str, Any]]) -> bool:
+    """Say which language's tests to look for when nobody named the command."""
+    files = [path for item in found for group in item["groups"] for path in group["files"]]
+    return sum(map(is_js, files)) * 2 > len(files)
 
 
 def project_imports(root: Path) -> dict[str, set[str]]:
