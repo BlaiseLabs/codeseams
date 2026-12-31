@@ -29,7 +29,8 @@ def add_npm_member(text: str | None, folder: str, dist: str, version: str, root_
     """Return package.json text that lists *folder* in `workspaces` and depends on *dist* at *version*.
 
     With no package.json a minimal private root is made. A `workspaces` pattern that already matches the folder is
-    not added again. *bundled* makes npm pack the package inside the root one, so it needs no registry entry. The root depends on the package so a reader sees where its old imports now come from.
+    not added again. *bundled* makes npm pack the package inside the root one, so it needs no registry entry.
+    The root depends on the package so a reader sees where its old imports now come from.
     """
     if text is None:
         data = {"name": root_name, "private": True, "workspaces": [folder],
@@ -41,12 +42,17 @@ def add_npm_member(text: str | None, folder: str, dist: str, version: str, root_
     _add_workspace(data, folder)
     _add_dependency(data, dist, ROOT_RANGE_PREFIX + version)
     if bundled:
-        _bundle(data, dist)
+        _bundle(data, dist, folder)
     return _dumped(data, text)
 
 
-def _bundle(data: dict, dist: str) -> None:
-    """List *dist* among the packages npm packs inside this one, under whichever of npm's two names is there."""
+def _bundle(data: dict, dist: str, folder: str) -> None:
+    """List *dist* among the packages npm packs inside this one, under whichever of npm's two names is there.
+
+    The old paths lead into *folder*, so a package that lists the files it publishes has to list that too.
+    """
+    if isinstance(data.get("files"), list) and folder not in data["files"]:
+        data["files"].append(folder)
     key = "bundledDependencies" if "bundledDependencies" in data else "bundleDependencies"
     listed = data.setdefault(key, [])
     if listed is True:

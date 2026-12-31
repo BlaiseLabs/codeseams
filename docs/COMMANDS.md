@@ -37,14 +37,44 @@ stopped by a token or cost limit exits 3.
 | `seams models test` | The test finished, whether the model ranked the two layouts the right way or the wrong way. | Never. | No model was found or it did not answer, or too many answers were unusable. Nothing is stored. |
 | `seams models list` | Installed providers and configured presets were printed. | Never. | Provider discovery found duplicate names. |
 | `seams split` | The file was split on a new branch with the proof passed, or the report said why it was left alone. | The split failed its proof. Your branch is as it was, and the attempt is kept on its own branch. | The file was not found, no model or test command is set (without `--force`), or the tests already fail. Nothing changed. |
-| `seams folders` | The suggestions were printed, or no folder is crowded. With `--move`, the files that could move safely did, on a new branch. | With `--move`, the tests failed or the tree was dirty. Your branch is as it was. | No model was found or it did not answer, the folder holds no code, or `--move` found no tests to run or met Python. |
+| `seams folders` | The suggestions were printed, or no folder is crowded. With `--move`, the files that could move safely did, on a new branch. | With `--move`, the tests failed or the tree was dirty. Your branch is as it was. | No model was found or it did not answer, the folder holds no code, `--move` found no tests to run, or the file given to `--use` cannot be read. |
+| `seams explain` | The explanation was printed, and saved with `--save`. | There is no part with that name. | There is no Python, JavaScript or TypeScript code here, or a configured model failed. |
 | `seams usage` | The tokens used on this codebase were printed. | Never. | The record cannot be read. |
 | `seams untangle` | An attempt passed the budget, the tests and the output check, and the split was kept. | All 3 attempts were rejected. Every file is as it was. | The function was not found, no test or output command covers it (without `--no-tests-ok`), the tests already fail, no model was found or it did not answer. Nothing changed. |
+
+## Folders and packages
+
+`seams folders --move` moves files and rewrites every import that led to them. In Python that covers absolute and relative
+imports, `import a.b.c`, names in test mocks, and one `from x import a, b` that has to become two. A file stays where it is
+when Seams can't be sure, for example when it uses `__file__`, a setting names it by its path, or people start it by its path.
+Each one is listed with its reason. Then your tests run, before and after.
+
+- `--packages` moves the files of each package `seams packages` found scattered around a folder. It needs no model.
+- `--use FILE` takes the folders from a file in the shape `--json` writes, so you can change names and places first.
+
+`seams apply --package NAME --bundled` makes a package your main one carries.
+
+- Python. The folder moves to `packages/MAIN-NAME/src/` and keeps its import name, so no import changes. Your
+  `pyproject.toml` lists it as part of the main package, and the main `__init__.py` gets one line that lets Python find
+  it. `--with FOLDER` puts another folder in the same package. This needs hatchling as the build tool. Other build tools can
+  still make separate packages, without `--bundled`.
+- JavaScript and TypeScript. It becomes a workspace package that is also listed under `bundleDependencies`, so npm packs it
+  inside your main one. The old import path keeps working.
+- For Python, Seams then installs the small package with nothing else of your project and loads every file, and builds the main
+  package and checks that everything is inside. If either fails, nothing changes.
+- After a Python one, run `pip install -e .` again if that's how you installed the project.
+
+## What seams explain reads
+
+It finds the parts from your folders, packages and file names, and the ways in from your scripts, `bin` entries and files
+people run. The file to start with is the one the other parts use most. `--facts` asks no model even when one is set. With a
+model, only file names and each file's first line of description are sent, never code, and what it writes is kept
+under `model_written` in the JSON.
 
 ## Tokens, cost and time
 
 Every command that uses a model says what it should take before it starts, and `--estimate` stops right there without
-sending anything. It works on `score`, `baseline`, `plan`, `untangle`, `split`, `folders`, `packages` and `models test`,
+sending anything. It works on `score`, `baseline`, `plan`, `untangle`, `split`, `folders`, `packages`, `explain` and `models test`,
 and `--json` or `--format json` gives the numbers.
 
 - Tokens. Seams builds the real prompts and counts their characters, so the tokens in are close from the start. The tokens

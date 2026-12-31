@@ -160,10 +160,17 @@ src holds 50 files. 7 subfolders would sort them.
 
 ### 2. Move them
 
-This works for JavaScript and TypeScript. In Python it only makes the suggestion for now.
+This works for Python, JavaScript and TypeScript.
 
 ```
 seams folders src --move
+```
+
+Want a different name, or a file somewhere else? Save the suggestion, edit it and give it back. That way doesn't need a model.
+
+```
+seams folders src --json > folders.json
+seams folders --use folders.json --move
 ```
 
 Import paths get fixed and nothing else in the files changes. If a path inside a test had to change, you'll see it.
@@ -180,6 +187,16 @@ LEFT WHERE THEY ARE
   src/registry-api.ts, because package.json names it by its path
 ```
 
+## Find your way around code you didn't write
+
+```
+seams explain
+```
+
+It tells you what the project is for, what its parts are, which file to open first in each one and why. It reads the code, so
+it doesn't need a model. If you have one set, each part also gets a sentence in plain words. `seams explain PART` shows
+one part, and `--save` keeps all of it as JSON.
+
 ## Turn part of your project into its own package
 
 Some files don't need anything else in your project, so they could be a package that other people install.
@@ -188,6 +205,13 @@ Some files don't need anything else in your project, so they could be a package 
 
 ```
 seams packages
+```
+
+Sometimes the files for a package are there but they're scattered around a big folder. `seams packages` finds those too, and
+this moves each set into a folder of its own.
+
+```
+seams folders --packages --move
 ```
 
 ### 2. Read the proposal for one of them
@@ -214,6 +238,17 @@ The proposal ends with the command to run. The old import path keeps working, so
 ```
 seams apply --package progress --no-tests-ok
 ```
+
+Don't want one more thing to publish? Add `--bundled`. The code still gets its own folder, settings and README, but your main
+package carries it, so people install one thing and get everything. In Python no import changes at all.
+
+```
+seams apply --package progress --bundled
+```
+
+Seams itself is built this way now. Five of its parts live in
+[packages/](https://github.com/BlaiseLabs/codeseams/tree/main/packages), `pip install codeseams` brings them all, and you can
+install just one from the repo.
 
 ## Keep an eye on tokens
 
@@ -319,9 +354,9 @@ failed and said so.
   leaves it alone.
 - There's no npm build for Intel Macs or Alpine Linux yet.
 
-Want to read the code? [docs/explain.json](https://github.com/BlaiseLabs/codeseams/blob/main/docs/explain.json) is what we got
-by running Seams on itself. It says what each part does, which file to open first and which parts could be packages. It was made
-with a prototype, so there's no command for it yet.
+Want to read the code? Run `seams explain` in it, or open
+[docs/explain.json](https://github.com/BlaiseLabs/codeseams/blob/main/docs/explain.json), which is what that command says
+about Seams.
 
 Every command and exit code is in [docs/COMMANDS.md](https://github.com/BlaiseLabs/codeseams/blob/main/docs/COMMANDS.md).
 If something breaks or a split comes out strange, please
