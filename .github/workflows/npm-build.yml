@@ -24,7 +24,7 @@ jobs:
           - target: linux-arm64
             runner: ubuntu-22.04-arm
           - target: darwin-arm64
-            runner: macos-14
+            runner: macos-latest
           - target: win32-x64
             runner: windows-2022
     defaults:
