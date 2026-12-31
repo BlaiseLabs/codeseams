@@ -70,3 +70,26 @@ def test_a_models_words_are_kept_apart_and_a_missing_part_is_asked_again(shop: P
 def test_a_folder_with_no_code_says_so(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.chdir(tmp_path)
     assert main(["explain"]) == 2 and "no Python" in capsys.readouterr().err
+
+
+def test_a_part_the_model_never_describes_does_not_lose_the_rest(shop: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    answer = {"one_line": "It sells.", "who": "Shopkeepers.", "parts": {"shop": {"does": "Runs it.", "how": "Simply."}, "money": {"does": "Adds.", "how": ""}}}
+    (shop / "tests/model.py").write_text(f"import json\nprint(json.dumps({answer!r}))\n")
+    (shop / "seams.toml").write_text(f"[model]\nprovider = 'command'\nargv = [{sys.executable!r}, 'tests/model.py']\n")
+    assert main(["explain", "--json"]) == 0
+    parts = {item["name"]: item for item in json.loads(capsys.readouterr().out)["parts"]}
+    assert parts["shop"]["model_written"]["does"] == "Runs it." and "model_written" not in parts["money"]
+
+
+def test_a_package_inside_the_project_is_a_part_and_the_rest_is_still_told_apart(shop: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from codeseams.explain import _main_folder
+
+    small = shop / "packages/shop-text"
+    (small / "src/shop/text").mkdir(parents=True)
+    (small / "src/shop/text/__init__.py").write_text('"""Write text."""\n' + "".join(f"X{n} = {n}\n" for n in range(40)))
+    (small / "pyproject.toml").write_text('[project]\nname = "shop-text"\n')
+    (shop / "pyproject.toml").write_text(FILES["pyproject.toml"] + '[tool.hatch.build.targets.wheel]\npackages = ["src/shop", "packages/shop-text/src/shop"]\n')
+    assert main(["explain", "--facts", "--json"]) == 0
+    found = json.loads(capsys.readouterr().out)
+    assert {item["name"] for item in found["parts"]} == {"shop-text", "money", "shop"} and found["size"]["main_folder"] == "src/shop"
+    assert _main_folder({}) == ""

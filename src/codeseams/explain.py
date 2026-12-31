@@ -92,7 +92,7 @@ def explain(root: Path, settings: Any, warn: Callable[[str], None]) -> dict[str,
     """Return everything that can be said without a model."""
     data, manifest = _toml(root / "pyproject.toml"), _json(root / "package.json")
     found = _read(root, settings, warn)
-    main = _main_folder(found.lines)
+    main = _main_folder({path: count for path, count in found.lines.items() if not _home(path, found)})
     part_of = _parts(found, main)
     parts = _describe(found, part_of, main)
     groups = found.groups
@@ -185,9 +185,14 @@ def _parts(found: Read, main: str) -> dict[str, tuple[str, str]]:
     return placed
 
 
+def _home(path: str, found: Read) -> str:
+    """Return the folder of the package inside the project that holds a file, or nothing."""
+    return next((folder for folder in found.homes if path.startswith(f"{folder}/")), "")
+
+
 def _part(path: str, found: Read, main: str) -> tuple[str, str]:
     """Return the package or folder a file is in, as a name and a path."""
-    home = next((folder for folder in found.homes if path.startswith(f"{folder}/")), "")
+    home = _home(path, found)
     if home:
         return found.homes[home], home
     above = main if not main or path.startswith(f"{main}/") else ""
@@ -208,9 +213,9 @@ def _describe(found: Read, part_of: dict[str, tuple[str, str]], main: str) -> li
         by = Counter(part_of[item][0] for path in files for item in users[path] if part_of[item] != part)
         outside = {path: sum(1 for item in users[path] if part_of[item] != part) for path in files}
         first = max(files, key=lambda path: (outside[path], path in found.starts, not users[path] and len(found.uses[path]), found.lines[path]))
-        opener = next((found.says[path] for path in files if posixpath.dirname(path) == part[1] and part[1] != main
-                       and posixpath.basename(path).partition(".")[0] in ("__init__", "index")), "")
-        parts.append({"name": part[0], "folder": part[1], "says": opener, "files_count": len(files), "lines": sum(found.lines[path] for path in files),
+        openers = [path for path in files if posixpath.basename(path).partition(".")[0] in ("__init__", "index") and found.says[path]]
+        opener = min(openers, key=lambda path: (path.count("/"), path), default="") if part[1] != main else ""
+        parts.append({"name": part[0], "folder": part[1], "says": found.says.get(opener, ""), "files_count": len(files), "lines": sum(found.lines[path] for path in files),
                       "start_here": first, "start_here_why": _why(outside[first], first in found.starts, len(files)),
                       "uses": dict(needs.most_common()), "used_by": dict(by.most_common()),
                       "files": [{"file": path, "lines": found.lines[path], "says": found.says[path], "imported_by": len(users[path])}
@@ -295,13 +300,13 @@ def _put_into_words(found: dict[str, Any], models: CallGroups) -> None:
     prompts = [_question(found, batch, number == 0) for number, batch in enumerate(batches)]
     forecast.before([Ask(len(prompt), 80 + PART_TOKENS * len(batch)) for prompt, batch in zip(prompts, batches)], models)
     for number, (prompt, batch) in enumerate(zip(prompts, batches)):
-        names = [item["name"] for item in batch]
-        answer = ask_json(models.model("plan"), [{"role": "user", "content": prompt}], schema={"type": "object"}, max_tokens=ANSWER_TOKENS,
-                          check=lambda value, names=names, first=number == 0: _problem(value, names, first))
+        check = _Check([item["name"] for item in batch], number == 0)
+        answer = ask_json(models.model("plan"), [{"role": "user", "content": prompt}], schema={"type": "object"}, max_tokens=ANSWER_TOKENS, check=check)
         if number == 0:
             found["purpose"]["model_written"] = {key: str(answer[key]).strip() for key in ("one_line", "who")}
         for item in batch:
-            item["model_written"] = {key: str(answer["parts"][item["name"]][key]).strip() for key in ("does", "how")}
+            if item["name"] not in check.left_out:
+                item["model_written"] = {key: str(answer["parts"][item["name"]][key]).strip() for key in ("does", "how")}
 
 
 def _batches(found: dict[str, Any]) -> list[list[dict[str, Any]]]:
@@ -332,17 +337,29 @@ def _question(found: dict[str, Any], batch: list[dict[str, Any]], first: bool) -
             f"PROJECT {found['name']}. {purpose['description']} {purpose['readme']}\n" + "\n".join(map(_part_text, batch)))
 
 
-def _problem(value: dict[str, Any], names: list[str], first: bool) -> str | None:
-    if first and not all(isinstance(value.get(key), str) and value[key].strip() for key in ("one_line", "who")):
-        return "Return one_line and who as text."
-    parts = value.get("parts")
-    if not isinstance(parts, dict):
-        return "Return a parts object."
-    for name in names:
-        item = parts.get(name)
-        if not isinstance(item, dict) or not all(isinstance(item.get(key), str) and item[key].strip() for key in ("does", "how")):
-            return f"The part {name} needs does and how."
-    return None
+class _Check:
+    """Read a model's answer. A part it left out is asked for once more, and after that it simply has no words."""
+
+    def __init__(self, names: list[str], first: bool) -> None:
+        self.names, self.first, self.asked = names, first, False
+        self.left_out: set[str] = set()
+
+    def __call__(self, value: dict[str, Any]) -> str | None:
+        """Return what is wrong with the answer, or nothing."""
+        if self.first and not _has_text(value, "one_line", "who"):
+            return "Return one_line and who as text."
+        parts = value.get("parts")
+        if not isinstance(parts, dict):
+            return "Return a parts object."
+        self.left_out = {name for name in self.names if not _has_text(parts.get(name), "does", "how")}
+        if not self.left_out or (self.asked and len(self.left_out) < len(self.names)):
+            return None
+        self.asked = True
+        return f"These parts need does and how as text. {', '.join(sorted(self.left_out))}"
+
+
+def _has_text(item: Any, *keys: str) -> bool:
+    return isinstance(item, dict) and all(isinstance(item.get(key), str) and item[key].strip() for key in keys)
 
 
 def _show(found: dict[str, Any]) -> list[str]:
@@ -361,16 +378,20 @@ def _show(found: dict[str, Any]) -> list[str]:
         lines += ["", "FILES, largest first", *_files(found["parts"][0]["files"][:SHOWN_PARTS])]
         lines += [f"  and {more} smaller ones"] if (more := len(found["parts"][0]["files"]) - SHOWN_PARTS) > 0 else []
         return [*lines, *_show_packages(found["packages"]), ""]
-    lines += ["", "THE PARTS, most used first"]
-    for item in found["parts"][:SHOWN_PARTS]:
+    return [*lines, *_show_parts(found["parts"]), *_show_packages(found["packages"]), "",
+            "Run seams explain PART to see one part's files, or add --save to keep all of this as JSON."]
+
+
+def _show_parts(parts: list[dict[str, Any]]) -> list[str]:
+    lines = ["", "THE PARTS, most used first"]
+    for item in parts[:SHOWN_PARTS]:
         says = item.get("model_written", {}).get("does") or item["says"]
         lines += [f"  {item['name']}, {item['files_count']} file{'s' * (item['files_count'] != 1)}, {item['lines']:,} lines"]
         lines += [f"      {says}"] if says else []
         lines += [f"      Start with {item['start_here']}, because {item['start_here_why']}."]
-    if len(found["parts"]) > SHOWN_PARTS:
-        lines.append(f"  and {len(found['parts']) - SHOWN_PARTS} smaller ones")
-    lines += _show_packages(found["packages"])
-    return [*lines, "", "Run seams explain PART to see one part's files, or add --save to keep all of this as JSON."]
+    if len(parts) > SHOWN_PARTS:
+        lines.append(f"  and {len(parts) - SHOWN_PARTS} smaller ones")
+    return lines
 
 
 def _show_packages(packages: dict[str, Any]) -> list[str]:

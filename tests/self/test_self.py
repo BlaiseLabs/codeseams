@@ -7,7 +7,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from codeseams.models import ModelError, Recorded
+
 from codeseams.scoring.score import ScoreError, score_project
 
 ROOT = Path(__file__).parents[2]
@@ -17,11 +19,12 @@ RECORD_COMMAND = "./.venv/bin/python tests/self/record_answers.py"
 STALE_RECORDING = f"Self recording is stale. Record it again with `{RECORD_COMMAND}`."
 
 
-def test_structure_facts_keep_the_implementation_within_the_default_limits() -> None:
-    """The installed command reports no structural problems in Seams source."""
+@pytest.mark.parametrize("folder", [SOURCE_ROOT, ROOT / "packages"], ids=lambda folder: folder.name)
+def test_structure_facts_keep_the_implementation_within_the_default_limits(folder: Path) -> None:
+    """The installed command reports no structural problems in Seams source, in the main package or the small ones."""
     completed = subprocess.run(
         [sys.executable, "-m", "codeseams", "score", "--facts", "--json"],
-        cwd=SOURCE_ROOT,
+        cwd=folder,
         capture_output=True,
         check=False,
         encoding="utf-8",
