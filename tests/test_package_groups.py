@@ -12,6 +12,7 @@ import pytest
 from codeseams.cli import run as main
 from codeseams.js_helper import HelperError, find_node
 from codeseams.package_groups import Code, find_groups
+from codeseams.proof import import_roots
 
 
 def _code(*uses: str, **lines: int) -> Code:
@@ -98,3 +99,13 @@ def test_folders_can_be_edited_and_given_back(tmp_path: Path, monkeypatch: pytes
     assert (tmp_path / "src/cash/__init__.py").read_text() == '"""Count cash."""\n'
     capsys.readouterr()
     assert main(["folders", "--use", ".seams/mine.json"]) == 2 and "is not there" in capsys.readouterr().err
+
+
+def test_a_sample_project_in_the_tests_is_never_on_the_import_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _project(tmp_path, monkeypatch, False)
+    for name in ("packages/shop-tax/src/shop/tax/__init__.py", "packages/shop-tax/pyproject.toml", "tests/fixtures/one/src/shop/__init__.py"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("")
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    roots = import_roots(tmp_path)
+    assert "packages/shop-tax/src" in roots and not any("fixtures" in root for root in roots)

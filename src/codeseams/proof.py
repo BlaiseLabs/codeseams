@@ -161,9 +161,13 @@ def scratch_env(work: Path, config: ProofSettings) -> dict[str, str]:
     return {**os.environ, "PYTHONPATH": os.pathsep.join([*roots, *given])} if roots else dict(os.environ)
 
 
+# Projects kept as samples for the tests. Their packages would hide installed ones of the same name.
+_SAMPLES = {"fixtures", "fixture", "testdata", "test_data"}
+
+
 def import_roots(work: Path) -> list[str]:
     """Return the folders this project's Python packages are imported from, src and the top first. Empty without Python."""
-    files = [Path(path) for path in python_files(work)]
+    files = [path for path in map(Path, python_files(work)) if not _SAMPLES & set(path.parts[:-1])]
     if not files:
         return []
     packages = {path.parent for path in files if path.name == "__init__.py"}

@@ -287,7 +287,7 @@ def _title(found: dict[str, Any]) -> str:
 
 def _reuse(item: dict[str, Any]) -> str:
     needs, users = item["needs"], item["used_by"]
-    by = f"{users} other file{'s use' if users != 1 else ' uses'} it"
+    by = f"{users or 'no'} other file{'s use' if users > 1 else ' uses'} it"
     if not needs and users:
         return f"Could stand alone today. It needs nothing else here, and {by}."
     if not needs:
