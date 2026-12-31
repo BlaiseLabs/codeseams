@@ -174,7 +174,7 @@ def test_a_token_limit_reached_half_way_keeps_the_files_already_split(project: P
     """Each file is proven and committed on its own, so what is done stays, and the exit code still says it stopped."""
     import sys
 
-    from codeseams.spend import Meter, TokenLimitReached
+    from codeseams.model_rules.spend import Meter, TokenLimitReached
 
     (project / "src" / "cart.ts").write_text(_class("Cart", 20))
     (project / "seams.toml").write_text(
@@ -205,7 +205,7 @@ def test_a_limit_reached_in_the_first_file_leaves_the_branch_and_no_other(projec
                                                                           capsys: pytest.CaptureFixture[str]) -> None:
     import sys
 
-    from codeseams.spend import Meter
+    from codeseams.model_rules.spend import Meter
 
     (project / "seams.toml").write_text(
         f"[model]\nprovider = 'command'\nargv = [{sys.executable!r}, {_model(tmp_path)!r}]\n[proof]\ntest_command = 'true'\n"

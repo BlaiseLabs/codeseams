@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from codeseams.models import ModelError, Recorded
-from codeseams.score import ScoreError, score_project
+from codeseams.scoring.score import ScoreError, score_project
 
 ROOT = Path(__file__).parents[2]
 SOURCE_ROOT = ROOT / "src"

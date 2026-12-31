@@ -13,10 +13,10 @@ from test_package_map import WORKSPACE, _tree
 
 import codeseams.cli
 import codeseams.models
-import codeseams.package_cli
+import codeseams.packaging.package_cli
 from codeseams.exits import ExitCode
-from codeseams.package_map_check import Reason, check_map
-from codeseams.package_map_file import MAP_FILE, write_map
+from codeseams.package_map.package_map_check import Reason, check_map
+from codeseams.package_map.package_map_file import MAP_FILE, write_map
 
 FIXTURES = Path(__file__).parent / "fixtures" / "package_map"
 FIX_HINT = "Run seams packages --write-map to update it from the code, then fix by hand any Use line named here."
@@ -28,7 +28,7 @@ def no_model_or_network(monkeypatch):
     def refuse(*_: object, **__: object) -> None:
         raise AssertionError("seams check must not call a model or the network")
 
-    for module in (codeseams.cli, codeseams.package_cli):
+    for module in (codeseams.cli, codeseams.packaging.package_cli):
         monkeypatch.setattr(module, "load_model", refuse)
     monkeypatch.setattr(codeseams.models, "load", refuse)
     monkeypatch.setattr(socket.socket, "connect", refuse)

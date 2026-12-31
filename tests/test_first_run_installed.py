@@ -24,7 +24,7 @@ from alone import NODE_PROGRAMS, PYTHON_PROGRAMS, runtimes_started, started
 from machines import FIXTURES, LOCAL, Machine, Run, _repo, net_log
 from model_servers import fake_server, port_is_free
 
-from codeseams.local_model import NO_MODEL_HINT
+from codeseams.model_commands.local_model import NO_MODEL_HINT
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_WORDS = r"(?i)log ?in|sign.?in|sign.?up|e-?mail|api.?key|password|account"

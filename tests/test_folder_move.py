@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 
 from codeseams.cli import run as main
-from codeseams.folder_move import Project, _only_paths, plan_folders
-from codeseams.js_helper import HelperError, find_node
+from codeseams.folder_sorting.folder_move import Project, _only_paths, plan_folders
+from codeseams.js_files.js_helper import HelperError, find_node
 
 FILES = {
     "lib/add.ts": "// é 🎉 before the import, so places are counted as JavaScript counts them\nimport { one } from '../base';\nexport const add = (n: number) => n + one;\n",

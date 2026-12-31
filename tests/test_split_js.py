@@ -13,10 +13,10 @@ from test_apply import git_identity  # noqa: F401  (autouse)
 
 from codeseams.cli import _split_arguments, run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, find_node, run_helper
+from codeseams.js_files.js_helper import HelperError, find_node, run_helper
 from codeseams.split.js_report import js_analyse, used_in_part
 from codeseams.split.pieces import _grouped
-from codeseams.split.run import run_split
+from codeseams.split_run.run import run_split
 
 TS_MORPH = Path(__file__).parents[1] / "js" / "node_modules" / "ts-morph" / "dist" / "ts-morph.js"
 FILLER = "\n".join(f"    // step {number}" for number in range(200))

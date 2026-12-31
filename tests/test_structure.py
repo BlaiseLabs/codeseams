@@ -3,8 +3,8 @@
 import ast
 from pathlib import Path
 
-from codeseams.settings import load_settings
-from codeseams.structure import VAGUE_NAMES, cognitive_complexity, collect_facts
+from codeseams.model_rules.settings import load_settings
+from codeseams.scoring.structure import VAGUE_NAMES, cognitive_complexity, collect_facts
 
 
 def _function(source: str) -> ast.FunctionDef:

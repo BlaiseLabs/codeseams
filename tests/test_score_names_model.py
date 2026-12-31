@@ -11,10 +11,10 @@ from model_servers import FIXTURES
 from test_first_run import dead, scored_repo, use_servers
 from test_plan_guess_models import Logged
 
-import codeseams.model_settings
+import codeseams.model_rules.model_settings
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.model_names import lines, read_back, safe_name
+from codeseams.model_rules.model_names import lines, read_back, safe_name
 from codeseams.models import registry
 from codeseams.models.api import PROVIDER_API_VERSION
 
@@ -47,7 +47,7 @@ def _install_stub(monkeypatch) -> None:
     """Install the stub provider as a seams.models entry point, and keep any local model server out."""
     points = lambda *, group: [_Point] if group == "seams.models" else []
     monkeypatch.setattr(registry, "entry_points", points)
-    monkeypatch.setattr(codeseams.model_settings, "entry_points", points)
+    monkeypatch.setattr(codeseams.model_rules.model_settings, "entry_points", points)
     use_servers(monkeypatch, dead(), dead())
 
 

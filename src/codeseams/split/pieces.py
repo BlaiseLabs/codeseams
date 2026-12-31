@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from codeseams.js_helper import run_helper
-from codeseams.js_paths import alias_settings
+from codeseams.js_files.js_helper import run_helper
+from codeseams.js_files.js_paths import alias_settings
 from codeseams.split.js_split import Ask, free_name
 from codeseams.split.propose import module_name
 from codeseams.split.reasons import SplitRefused

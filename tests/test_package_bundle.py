@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 
 from codeseams.cli import run as main
-from codeseams.package_apply import _bundled_spec  # noqa: F401 - the JS route starts here
-from codeseams.package_bundle import _url
+from codeseams.packaging.package_apply import _bundled_spec  # noqa: F401 - the JS route starts here
+from codeseams.packaging.package_bundle import _url
 
 FILES = {
     "src/shop/__init__.py": '"""A shop."""\n\n__version__ = "1"\n',

@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from codeseams import runtime
-from codeseams.apply_cli import missing_runtime
+from codeseams.model_rules import runtime
+from codeseams.applying.apply_cli import missing_runtime
 from codeseams.models import ModelError, load
-from codeseams.proof import proof_settings
-from codeseams.settings import Settings
+from codeseams.proving.proof import proof_settings
+from codeseams.model_rules.settings import Settings
 
 
 @pytest.fixture

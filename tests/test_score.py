@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from codeseams.models import Recorded
-from codeseams.score import ScoreError, SourceFile, guess_all, guess_prompt, ranked_files, score_project
+from codeseams.scoring.score import ScoreError, SourceFile, guess_all, guess_prompt, ranked_files, score_project
 
 
 def test_score_uses_recorded_answers_and_scores_a_small_held_out_set(tmp_path: Path) -> None:
@@ -144,7 +144,7 @@ def test_planner_cannot_select_a_file_that_was_not_drawn(tmp_path: Path) -> None
 
     # Seed 0 draws alpha alone when asked for one candidate.  Checking the
     # helper directly keeps this assertion about the candidate boundary.
-    from codeseams.score import _usable_questions, source_files
+    from codeseams.scoring.score import _usable_questions, source_files
 
     files = list(source_files(tmp_path))
     assert _usable_questions(
@@ -157,7 +157,7 @@ def test_one_pattern_finds_the_same_names_as_one_search_per_name() -> None:
     """The compiled pattern for all names matches exactly where a whole-word search for any one name does."""
     import re
 
-    from codeseams.score import SourceFile, _leaks_name
+    from codeseams.scoring.score import SourceFile, _leaks_name
 
     files = [SourceFile("pkg/part.py", 3, "", ("part1", "$cache", "loadAll", "a_b"), ""),
              SourceFile("web/part1.js", 3, "", ("load",), "")]

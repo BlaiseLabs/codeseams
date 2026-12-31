@@ -6,10 +6,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from codeseams import baseline_check
-from codeseams.answer_rules import GUESS_SCHEMA, guess_check
+from codeseams.scoring import baseline_check
+from codeseams.scoring.answer_rules import GUESS_SCHEMA, guess_check
 from codeseams.models import ask_json
-from codeseams.score import GUESS_FILE_LIMIT, GUESS_MAX_TOKENS, guess_prompt, ranked_files, source_files
+from codeseams.scoring.score import GUESS_FILE_LIMIT, GUESS_MAX_TOKENS, guess_prompt, ranked_files, source_files
 
 NO_PURPOSE = "Has no one-line purpose yet."
 TOOLS = [

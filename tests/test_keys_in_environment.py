@@ -10,7 +10,7 @@ from model_servers import fake_server
 
 from codeseams import models
 from codeseams.cli import run
-from codeseams.settings import load_settings
+from codeseams.model_rules.settings import load_settings
 
 CANARY = "sk-TEST-CANARY-0001-abcdefgh"
 GUESS = [{"role": "user", "content": "Pick a file.\nFILES\n1 app.py\nQUESTION\nWhere is hello?"}]
@@ -21,7 +21,7 @@ def _seams(repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFi
            arguments: list[str] | None = None) -> tuple[int, str]:
     """Run one Seams command in *repo* and return its exit code and everything it printed."""
     monkeypatch.chdir(repo)
-    monkeypatch.setattr("codeseams.settings.Path.home", lambda: repo / "home")
+    monkeypatch.setattr("codeseams.model_rules.settings.Path.home", lambda: repo / "home")
     errors = io.StringIO()
     code = run(arguments or ["score", "--facts"], stderr=errors)
     printed = capsys.readouterr()
@@ -207,7 +207,7 @@ def test_a_javascript_repo_gets_the_same_refusal_and_node_never_starts(tmp_path,
     (repo / "index.js").write_text("export function hello() {\n  return 1;\n}\n")
     (repo / "seams.toml").write_text(f'[model]\nprovider = "anthropic"\nmodel = "m"\napi_key = "{CANARY}"\n')
     started: list[str] = []
-    monkeypatch.setattr("codeseams.js_helper.find_node", lambda: started.append("node") or "node")
+    monkeypatch.setattr("codeseams.js_files.js_helper.find_node", lambda: started.append("node") or "node")
     code, printed = _seams(repo, monkeypatch, capsys)
     assert code == 2 and "[model] api_key" in printed and "CANARY" not in printed
     assert started == []

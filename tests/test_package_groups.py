@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 
 from codeseams.cli import run as main
-from codeseams.js_helper import HelperError, find_node
-from codeseams.package_groups import Code, find_groups
-from codeseams.proof import import_roots
+from codeseams.js_files.js_helper import HelperError, find_node
+from codeseams.packaging.package_groups import Code, find_groups
+from codeseams.proving.proof import import_roots
 
 
 def _code(*uses: str, **lines: int) -> Code:

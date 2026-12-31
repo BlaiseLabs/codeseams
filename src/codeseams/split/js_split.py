@@ -7,7 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from codeseams.js_helper import run_helper
+from codeseams.js_files.js_helper import run_helper
 from codeseams.split.js_report import used_in_part
 from codeseams.split.propose import fix, prompt
 from codeseams.split.reasons import SplitRefused

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from codeseams.settings import DEFAULT_VALUES, SettingsError, load_settings
+from codeseams.model_rules.settings import DEFAULT_VALUES, SettingsError, load_settings
 
 
 def test_loads_defaults_when_no_settings_file_exists(tmp_path: Path) -> None:

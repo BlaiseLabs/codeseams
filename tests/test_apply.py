@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from own_source import source_files
 
-import codeseams.apply
+import codeseams.applying.apply
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
@@ -322,7 +322,7 @@ def test_the_package_does_not_import_rope() -> None:
                      else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])
             assert not any(name == "rope" or name.startswith("rope.") for name in names), path
     completed = subprocess.run([sys.executable, "-c", (
-        "import sys, codeseams.cli, codeseams.apply, codeseams.move_python\n"
+        "import sys, codeseams.cli, codeseams.applying.apply, codeseams.moves.move_python\n"
         "assert not any(name == 'rope' or name.startswith('rope.') for name in sys.modules)\n"
     )], env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, encoding="utf-8", check=False)
     assert completed.returncode == 0, completed.stderr
@@ -512,7 +512,7 @@ def test_an_interrupt_during_apply_rolls_back_the_same_way(tmp_path: Path, monke
     """Ctrl-C part way through leaves the start branch as it was and keeps the partial branch."""
     root = _repo(tmp_path / "five", FIVE, FIVE_PLAN)
     before, scratch = _state(root), _scratch_folders()
-    real_move, calls = codeseams.apply.move, []
+    real_move, calls = codeseams.applying.apply.move, []
 
     def interrupted(*arguments: object):
         calls.append(1)
@@ -520,7 +520,7 @@ def test_an_interrupt_during_apply_rolls_back_the_same_way(tmp_path: Path, monke
             raise KeyboardInterrupt
         return real_move(*arguments)
 
-    monkeypatch.setattr(codeseams.apply, "move", interrupted)
+    monkeypatch.setattr(codeseams.applying.apply, "move", interrupted)
     code, _, err = _apply(root, monkeypatch, capsys)
 
     assert code is ExitCode.PROBLEMS_FOUND

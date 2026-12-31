@@ -19,8 +19,8 @@ from test_apply import (  # noqa: F401  (git_identity is autouse and no_model_or
 )
 
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, find_node
-from codeseams.js_paths import SpecifierResolver
+from codeseams.js_files.js_helper import HelperError, find_node
+from codeseams.js_files.js_paths import SpecifierResolver
 
 ROOT = Path(__file__).parents[1]
 FIXTURES = Path(__file__).parent / "fixtures"

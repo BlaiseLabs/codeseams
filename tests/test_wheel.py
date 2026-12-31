@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from codeseams.js_helper import HelperError, find_node
+from codeseams.js_files.js_helper import HelperError, find_node
 
 ROOT = Path(__file__).resolve().parents[1]
 

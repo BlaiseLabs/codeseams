@@ -15,11 +15,11 @@ import tomllib
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.plan import _groups, build_plan, definitions_in, write_plan
-from codeseams.plan_check import Module, check_plan
-from codeseams.plan_cycles import TINY_LINES, PlanError, untangle
-from codeseams.settings import load_settings
-from codeseams.vague_names import DEFAULT_VAGUE_NAMES, suggest_name
+from codeseams.planning.plan import _groups, build_plan, definitions_in, write_plan
+from codeseams.planning.plan_check import Module, check_plan
+from codeseams.planning.plan_cycles import TINY_LINES, PlanError, untangle
+from codeseams.model_rules.settings import load_settings
+from codeseams.planning.vague_names import DEFAULT_VAGUE_NAMES, suggest_name
 
 FIXTURE = Path(__file__).parent / "fixtures" / "py_tangle"
 IDENTITY = {"GIT_AUTHOR_NAME": "Seams Test", "GIT_AUTHOR_EMAIL": "test@example.invalid",
@@ -160,7 +160,7 @@ def _function(name: str, calls: list[str], size: int) -> str:
 
 def _cycle_count(definitions: list, groups: list[list]) -> int:
     """Count the new import cycles between groups."""
-    from codeseams.plan_cycles import _Graph
+    from codeseams.planning.plan_cycles import _Graph
 
     return len(_Graph(definitions).new_cycles(groups))
 

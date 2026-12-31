@@ -13,8 +13,8 @@ from pathlib import Path
 
 from codeseams.models import Anthropic, Recorded
 from codeseams.models.command import Command
-from codeseams.score import score_project
-from codeseams.usage import Counted, Usage
+from codeseams.scoring.score import score_project
+from codeseams.model_rules.usage import Counted, Usage
 
 ROOT = Path(__file__).parents[2]
 SOURCE_ROOT = ROOT / "src"

@@ -6,8 +6,8 @@ import tomllib
 
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.plan import build_plan, definitions_in
-from codeseams.settings import load_settings
+from codeseams.planning.plan import build_plan, definitions_in
+from codeseams.model_rules.settings import load_settings
 
 
 def _project(root: Path) -> None:

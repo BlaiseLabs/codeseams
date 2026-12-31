@@ -10,24 +10,26 @@ import time
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, TextIO
 
-from codeseams import __version__, forecast, held, key_guard, usage_report
-from codeseams.answer_rules import ModelStopped
-from codeseams.asks import guess_asks, name_asks, score_asks
+from codeseams import __version__
+from codeseams.model_rules import forecast, key_guard
+from codeseams.running import held, usage_report
+from codeseams.scoring.answer_rules import ModelStopped
+from codeseams.running.asks import guess_asks, name_asks, score_asks
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError
-from codeseams.key_guard import HiddenKeys
-from codeseams.layout import layout, render
-from codeseams.local_model import NO_MODEL_HINT, find_local_model
-from codeseams.model_groups import CallGroups, group_configs
-from codeseams.model_names import lines as model_lines
+from codeseams.js_files.js_helper import HelperError
+from codeseams.model_rules.key_guard import HiddenKeys
+from codeseams.planning.layout import layout, render
+from codeseams.model_commands.local_model import NO_MODEL_HINT, find_local_model
+from codeseams.model_rules.model_groups import CallGroups, group_configs
+from codeseams.model_rules.model_names import lines as model_lines
 from codeseams.models import MissingKey, ModelError
 from codeseams.models import load as load_model
-from codeseams.plan import PlanError, build_plan, definitions_in, write_plan
-from codeseams.plan_check import Module, PlanFileError, check_plan, placement_problems, read_plan
-from codeseams.predict import PredictError, predict
-from codeseams.predict import render as render_prediction
-from codeseams.run_log import LEVELS, LOG, LogSettingError, chosen_level, logging_to
-from codeseams.saved_questions import (
+from codeseams.planning.plan import PlanError, build_plan, definitions_in, write_plan
+from codeseams.planning.plan_check import Module, PlanFileError, check_plan, placement_problems, read_plan
+from codeseams.planning.predict import PredictError, predict
+from codeseams.planning.predict import render as render_prediction
+from codeseams.running.run_log import LEVELS, LOG, LogSettingError, chosen_level, logging_to
+from codeseams.scoring.saved_questions import (
     QUESTIONS_FILE,
     load_guesses,
     load_questions,
@@ -36,7 +38,7 @@ from codeseams.saved_questions import (
     save_questions,
     saved_in_tests,
 )
-from codeseams.score import (
+from codeseams.scoring.score import (
     ScoreError,
     TooManyUnusable,
     mark_split,
@@ -46,14 +48,14 @@ from codeseams.score import (
     without_purposes,
     write_questions,
 )
-from codeseams.screens import PATIENCE, SCREEN_LINES
-from codeseams.settings import SettingsError, load_settings
-from codeseams.structure import collect_facts
-from codeseams.usage import Usage
-from codeseams.vague_names import refusals, vague_words
+from codeseams.scoring.screens import PATIENCE, SCREEN_LINES
+from codeseams.model_rules.settings import SettingsError, load_settings
+from codeseams.scoring.structure import collect_facts
+from codeseams.model_rules.usage import Usage
+from codeseams.planning.vague_names import refusals, vague_words
 
 if TYPE_CHECKING:
-    from codeseams.move_dry_run import DryRun
+    from codeseams.applying.move_dry_run import DryRun
 
 MOVE_SECONDS = 7.0
 """seams plan --check starts no module's trial move after this many seconds, so the check stays under 10."""
@@ -359,7 +361,7 @@ def _run_command(parser: argparse.ArgumentParser, namespace: argparse.Namespace,
         parser.print_help()
         return ExitCode.CLEAN
     if namespace.command == "undo":  # Undo needs no settings, so a broken settings file never blocks it.
-        from codeseams.undo import run_undo
+        from codeseams.applying.undo import run_undo
 
         return run_undo(_cwd(), namespace.as_json, stderr if stderr is not None else _stderr())
     try:
@@ -400,7 +402,7 @@ def _dispatch(namespace: argparse.Namespace, settings: object, stderr: TextIO | 
     if namespace.command == "baseline":
         return _run_baseline(namespace, settings, stderr)
     if namespace.command == "mcp":
-        from codeseams.baseline_cli import run_mcp
+        from codeseams.scoring.baseline_cli import run_mcp
 
         output = stderr if stderr is not None else _stderr()
         gate = {"current": lambda: _current_models(settings, output), "allow_model_change": namespace.allow_model_change}
@@ -428,7 +430,7 @@ def _run_reader(namespace: argparse.Namespace, settings: object, output: TextIO)
 
         options = {"facts": namespace.facts, "save": namespace.save, "as_json": namespace.as_json}
         return run_explain(_cwd(), namespace.part, settings, lambda: _optional_groups(settings, output), options, sys.stdout, output)
-    from codeseams.folders import run_folders
+    from codeseams.folder_sorting.folders import run_folders
 
     return run_folders(_cwd(), namespace.folder, settings, lambda: _optional_groups(settings, output), namespace.as_json,
                        sys.stdout, output, namespace.move, namespace.tests, namespace.given)
@@ -436,7 +438,7 @@ def _run_reader(namespace: argparse.Namespace, settings: object, output: TextIO)
 
 def _run_untangle(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
     """Split one function with the plan model, proven by the budget, the tests and the output commands."""
-    from codeseams.untangle_cli import run_untangle
+    from codeseams.untangling.untangle_cli import run_untangle
 
     output = stderr if stderr is not None else _stderr()
     groups = _optional_groups(settings, output)
@@ -446,7 +448,7 @@ def _run_untangle(namespace: argparse.Namespace, settings: object, stderr: TextI
 
 def _run_split(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
     """Report on one big file, and split it when that helps or --force asks."""
-    from codeseams.split.repo import run_target
+    from codeseams.split_run.repo import run_target
 
     output = stderr if stderr is not None else _stderr()
     options = {"classes": namespace.classes, "report": namespace.report, "cover": namespace.cover, "as_json": namespace.as_json,
@@ -457,8 +459,8 @@ def _run_split(namespace: argparse.Namespace, settings: object, stderr: TextIO |
 
 def _run_packages(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
     """List the package candidates, propose one of them, or show or write the package map."""
-    from codeseams.package_cli import run_package_map, run_packages
-    from codeseams.package_proposal import run_proposal
+    from codeseams.packaging.package_cli import run_package_map, run_packages
+    from codeseams.packaging.package_proposal import run_proposal
 
     output = stderr if stderr is not None else _stderr()
     if namespace.name and (namespace.show_map or namespace.write_map):
@@ -475,13 +477,13 @@ def _run_models(namespace: argparse.Namespace, settings: object, stderr: TextIO 
     """List providers or test the guess model on the bundled sample."""
     output = stderr if stderr is not None else _stderr()
     if namespace.action == "list":
-        from codeseams.models_cli import run_models_list
+        from codeseams.model_commands.models_cli import run_models_list
 
         return run_models_list(settings, namespace.format == "json", sys.stdout, output)
     if namespace.action != "test":
         print("Say what to do with the models, such as seams models test.", file=output)
         return ExitCode.TOOL_ERROR
-    from codeseams.models_cli import run_models_test
+    from codeseams.model_commands.models_cli import run_models_test
 
     return run_models_test(_cwd(), settings, namespace.sample, namespace.format == "json", sys.stdout, output)
 
@@ -492,9 +494,9 @@ def _run_check(settings: object, stderr: TextIO | None, allow_model_change: bool
     A workspace config that does not parse, a baseline that cannot be read, or a baseline made with another model
     when a model is set exits 2, the last with nothing on stdout unless *allow_model_change* is true.
     """
-    from codeseams.baseline_cli import check_baseline
-    from codeseams.package_map import PackageMapError
-    from codeseams.package_map_check import check_map, render_check
+    from codeseams.scoring.baseline_cli import check_baseline
+    from codeseams.package_map.package_map import PackageMapError
+    from codeseams.package_map.package_map_check import check_map, render_check
 
     output = stderr if stderr is not None else _stderr()
     try:
@@ -524,7 +526,7 @@ def _current_models(settings: object, output: TextIO) -> list[dict[str, object]]
 
 def _run_baseline(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
     """Write the baseline, scoring it when a model is set or found, or read the saved one back."""
-    from codeseams.baseline_cli import run_baseline, show_baseline
+    from codeseams.scoring.baseline_cli import run_baseline, show_baseline
 
     output = stderr if stderr is not None else _stderr()
     as_json = namespace.format == "json"
@@ -637,7 +639,7 @@ def _write_html(
     namespace: argparse.Namespace, settings: object, score: dict | None, facts: dict | None, output: TextIO,
 ) -> str | None:
     """Write the HTML report and return its path as people see it, or None when the JS helper fails."""
-    from codeseams.html_report import report_path, shown_path, write_report
+    from codeseams.scoring.html_report import report_path, shown_path, write_report
 
     try:
         # The score already warned about any file it left out, so the facts for the report stay quiet.
@@ -727,7 +729,7 @@ def _prediction_reliable(settings: object, output: TextIO, groups: CallGroups) -
 
     A config that was never tested, or whose last test passed, is reliable.
     """
-    from codeseams.models_cli import plan_warning
+    from codeseams.model_commands.models_cli import plan_warning
 
     warning = plan_warning(_cwd(), groups.configs.get("guess", {}), bool(settings.get("purpose_lines", True)))
     if warning is not None:
@@ -997,7 +999,7 @@ def _move_blockers(settings: object, modules: list[Module], unsure: set[str], li
 
     Modules with a plan problem are left out, since their moves are not settled yet.
     """
-    from codeseams.move_dry_run import find_blockers
+    from codeseams.applying.move_dry_run import find_blockers
 
     checked = frozenset(settings.get("runtime_imports_checked", []) if hasattr(settings, "get") else [])
     return find_blockers(_cwd(), modules, frozenset(unsure), checked, limit, move_published)
@@ -1007,14 +1009,14 @@ def _run_apply(namespace: argparse.Namespace, settings: object, stderr: TextIO |
     """Check the plan and the working tree, then move the code on a new branch and prove it. Refusals change nothing."""
     output = stderr if stderr is not None else _stderr()
     if namespace.package:
-        from codeseams.package_apply import run_package_apply
+        from codeseams.packaging.package_apply import run_package_apply
 
         return run_package_apply(_cwd(), namespace.package, settings, namespace.as_json, output,
                                  namespace.no_tests_ok, namespace.bundled, namespace.along)
     if namespace.bundled or namespace.along:
         print("--bundled and --with go with --package.", file=output)
         return ExitCode.TOOL_ERROR
-    from codeseams.apply_cli import missing_runtime, run_apply
+    from codeseams.applying.apply_cli import missing_runtime, run_apply
 
     missing = missing_runtime(_cwd(), namespace.plan_file or "seams.plan.toml")
     if missing:

@@ -420,7 +420,7 @@ def test_the_new_modules_have_docstrings_and_short_functions() -> None:
 # The root pyproject.toml is edited as text, keeping comments and layout.
 
 def test_a_multiline_dependency_list_with_comments_gets_the_package_as_its_first_item() -> None:
-    from codeseams.workspace_toml import add_member
+    from codeseams.package_map.workspace_toml import add_member
 
     text = ('[project]\nname = "shop"\ndependencies = [\n    "rich>=13",  # pretty ] output\n    "x[y]",\n]\n\n'
             '[tool.uv.sources]\nother = { path = "../other" }\n')
@@ -438,7 +438,7 @@ def test_a_multiline_dependency_list_with_comments_gets_the_package_as_its_first
     ('[project]\nname = "shop"\n\n[tool.uv.workspace]\nmembers = ["libs/*"]\nexclude = ["packages/*"]\n', "excludes"),
 ])
 def test_a_root_pyproject_that_cannot_be_edited_safely_is_refused(text: str, said: str) -> None:
-    from codeseams.workspace_toml import WorkspaceError, add_member
+    from codeseams.package_map.workspace_toml import WorkspaceError, add_member
 
     with pytest.raises(WorkspaceError, match=said):
         add_member(text, "packages/shop-money", "shop-money")

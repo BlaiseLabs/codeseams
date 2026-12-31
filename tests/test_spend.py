@@ -10,18 +10,18 @@ import pytest
 from test_packages import SHOP
 
 import codeseams.cli
-import codeseams.package_cli
-from codeseams import forecast, spend
+import codeseams.packaging.package_cli
+from codeseams.model_rules import forecast, spend
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.forecast import Ask, Forecaster, History, OneModel, duration, open_seconds, rounded
+from codeseams.model_rules.forecast import Ask, Forecaster, History, OneModel, duration, open_seconds, rounded
 from codeseams.models import Usage as CallUsage
-from codeseams.prices import Price
-from codeseams.settings import SettingsError, load_settings
-from codeseams.spend import Ledger, Limits, Meter, SpendNotKept, TokenLimitReached
+from codeseams.model_rules.prices import Price
+from codeseams.model_rules.settings import SettingsError, load_settings
+from codeseams.model_rules.spend import Ledger, Limits, Meter, SpendNotKept, TokenLimitReached
 from codeseams.split.link import _own_records
 from codeseams.split.reasons import SplitRefused
-from codeseams.usage import Counted, Usage
+from codeseams.model_rules.usage import Counted, Usage
 
 
 class Fixed:
@@ -213,7 +213,7 @@ def shop(tmp_path: Path, monkeypatch) -> Path:
 @pytest.fixture
 def fake(monkeypatch) -> Fixed:
     model = Fixed(PROPOSED)
-    monkeypatch.setattr(codeseams.package_cli, "load_model", lambda _: model)
+    monkeypatch.setattr(codeseams.packaging.package_cli, "load_model", lambda _: model)
     monkeypatch.setattr(codeseams.cli, "load_model", lambda _: model)
     return model
 
@@ -263,7 +263,7 @@ def test_usage_with_nothing_yet_says_how_to_set_a_limit(shop: Path, capsys) -> N
 
 @pytest.mark.parametrize(("text", "tokens"), [("50000", 50_000), ("50k", 50_000), ("50,000", 50_000), ("2M", 2_000_000)])
 def test_token_numbers_read_the_way_people_write_them(text: str, tokens: int) -> None:
-    from codeseams.held import _tokens
+    from codeseams.running.held import _tokens
 
     assert _tokens(text) == tokens
 

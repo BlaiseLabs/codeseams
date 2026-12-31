@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from codeseams.cli import run as main
-from codeseams.folders import _problem, crowded_folders
+from codeseams.folder_sorting.folders import _problem, crowded_folders
 
 
 @pytest.fixture

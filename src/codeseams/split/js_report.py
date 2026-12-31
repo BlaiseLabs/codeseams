@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from codeseams.js_helper import run_helper
+from codeseams.js_files.js_helper import run_helper
 from codeseams.split.js_reasons import FORCE, WHY
 from codeseams.split.long_functions import js_long
 from codeseams.split.verdict import verdict

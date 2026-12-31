@@ -15,9 +15,9 @@ import pytest
 from own_source import source_file
 from test_package_apply import SHOP, _files, _git, _recording_proxy, _repo, _seams, clean_git  # noqa: F401
 
-import codeseams.standalone_env
+import codeseams.proving.standalone_env
 from codeseams.exits import ExitCode
-from codeseams.proof_standalone import NO_TESTS, OFFLINE, STEP, TIMEOUT, Target, standalone_check
+from codeseams.proving.proof_standalone import NO_TESTS, OFFLINE, STEP, TIMEOUT, Target, standalone_check
 
 RUNNER = {"shop-textkit", "pytest", "pluggy", "iniconfig", "packaging", "pygments", "exceptiongroup", "tomli",
           "colorama"}
@@ -203,7 +203,7 @@ def test_any_other_install_error_fails_with_the_installers_words_not_offline(tmp
 
 
 def test_without_uv_the_step_fails_and_says_why(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr(codeseams.standalone_env.shutil, "which", lambda name: None)
+    monkeypatch.setattr(codeseams.proving.standalone_env.shutil, "which", lambda name: None)
     check = standalone_check(_package_repo(tmp_path, "VALUE = 1\n", PASSING), MONEY, sys.executable)
     assert check.status == "fail" and check.evidence.startswith("uv is not installed")
 

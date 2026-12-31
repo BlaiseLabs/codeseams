@@ -14,8 +14,8 @@ from npm_cache import PACKAGES
 from npm_cache import seed as seed_npm
 from uv_cache import BUILD_PACKAGES, TEST_PACKAGES, seed
 
-from codeseams import local_model
-from codeseams.package_js_spec import npm_command
+from codeseams.model_commands import local_model
+from codeseams.packaging.package_js_spec import npm_command
 
 # Nothing listens here, so any request uv tried to make would fail at once instead of reaching a registry.
 DEAD_PROXY = "http://127.0.0.1:9"

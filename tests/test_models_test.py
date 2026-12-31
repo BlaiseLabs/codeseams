@@ -13,15 +13,15 @@ from pathlib import Path
 import pytest
 from test_predict import LAPTOPS, tokens
 
-import codeseams.models_cli
+import codeseams.model_commands.models_cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.local_model import find_local_model
-from codeseams.model_marks import MARKS_FILE, config_key
-from codeseams.model_sample import UNITS, load_sample
-from codeseams.model_test import BIGGER_MODEL, NEEDS_PURPOSES, ranks_right, run_test, summary
-from codeseams.score import guess_prompt
-from codeseams.usage import Counted, Usage
+from codeseams.model_commands.local_model import find_local_model
+from codeseams.model_rules.model_marks import MARKS_FILE, config_key
+from codeseams.model_commands.model_sample import UNITS, load_sample
+from codeseams.model_commands.model_test import BIGGER_MODEL, NEEDS_PURPOSES, ranks_right, run_test, summary
+from codeseams.scoring.score import guess_prompt
+from codeseams.model_rules.usage import Counted, Usage
 
 FIXTURES = Path(__file__).parent / "fixtures"
 GUESSER = FIXTURES / "sample_guesser.py"
@@ -150,7 +150,7 @@ def test_no_model_and_no_local_server_exits_2_and_asks_only_the_loopback_address
 ) -> None:
     monkeypatch.chdir(tmp_path)
     closed = _closed_port()
-    monkeypatch.setattr(codeseams.models_cli, "find_local_model", lambda: find_local_model(
+    monkeypatch.setattr(codeseams.model_commands.models_cli, "find_local_model", lambda: find_local_model(
         f"http://127.0.0.1:{closed}", f"http://127.0.0.1:{closed}", 0.5))
     hosts: list[object] = []
     real = socket.socket.connect
@@ -163,7 +163,7 @@ def test_no_model_and_no_local_server_exits_2_and_asks_only_the_loopback_address
     assert run(["models", "test"]) is ExitCode.TOOL_ERROR
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert captured.err.strip() == codeseams.models_cli.NO_MODEL
+    assert captured.err.strip() == codeseams.model_commands.models_cli.NO_MODEL
     assert hosts and set(hosts) == {"127.0.0.1"}
     assert not (tmp_path / MARKS_FILE).exists()
 
@@ -208,7 +208,7 @@ def test_a_wrong_ranking_exits_0_and_stores_a_mark_for_that_config(project: Path
     assert result["ranking_correct"] is False and result["ranking"] == "wrong" and result["marked_unreliable"]
     assert result["layouts"]["better"]["median_lines_read"] > result["layouts"]["worse"]["median_lines_read"]
     saved = json.loads((project / MARKS_FILE).read_text())
-    from codeseams.settings import load_settings
+    from codeseams.model_rules.settings import load_settings
 
     settings = load_settings(project)
     key = config_key(settings.model_for("guess"), True)
@@ -263,7 +263,7 @@ def _plan(capsys) -> tuple[dict, str]:
 
 
 def test_purpose_lines_is_on_by_default_and_must_be_true_or_false(project: Path, capsys) -> None:
-    from codeseams.settings import load_settings
+    from codeseams.model_rules.settings import load_settings
 
     assert load_settings(project).get("purpose_lines") is True
     (project / "pyproject.toml").write_text('[tool.seams]\npurpose_lines = "yes"\n')
@@ -292,7 +292,7 @@ def test_a_wrong_ranking_with_descriptions_off_also_says_the_model_needs_them(tm
 def test_score_and_plan_guess_on_paths_alone_when_purpose_lines_is_off(tmp_path: Path) -> None:
     from test_predict import Stub
 
-    from codeseams.score import score_project
+    from codeseams.scoring.score import score_project
 
     _project(tmp_path, "right")
     for purposes in (True, False):
@@ -349,7 +349,7 @@ def test_the_sample_fits_3_minutes_with_a_4b_model_at_laptop_speed(laptop: str, 
 
 def test_seconds_per_question_is_the_mean_time_of_one_guess(monkeypatch) -> None:
     ticks = iter(float(n) for n in range(1000))
-    monkeypatch.setattr("codeseams.model_test.time.perf_counter", lambda: next(ticks))
+    monkeypatch.setattr("codeseams.model_commands.model_test.time.perf_counter", lambda: next(ticks))
     sample = load_sample("python")
     guesses = run_test(Counted(LaptopGuesser(1e9, 1e9), Usage()), sample)
     assert statistics.fmean(item["seconds"] for items in guesses.values() for item in items) == 1.0

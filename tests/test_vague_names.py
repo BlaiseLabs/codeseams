@@ -10,8 +10,8 @@ import pytest
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.plan_check import Module
-from codeseams.vague_names import DEFAULT_VAGUE_NAMES, is_vague, name_parts, refusals, suggest_name
+from codeseams.planning.plan_check import Module
+from codeseams.planning.vague_names import DEFAULT_VAGUE_NAMES, is_vague, name_parts, refusals, suggest_name
 
 APP = {"app.py": "def first():\n    return second()\n\ndef second():\n    return 1\n\nclass Third:\n    pass\n"}
 ALL = ["app.py::first", "app.py::second", "app.py::Third"]

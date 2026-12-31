@@ -26,7 +26,7 @@ from alone import (
 )
 from machines import Machine, Run, _repo, js_repo, python_repo, ts_repo
 
-from codeseams.js_helper import find_node
+from codeseams.js_files.js_helper import find_node
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).parent / "fixtures"

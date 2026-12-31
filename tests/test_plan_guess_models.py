@@ -12,12 +12,12 @@ from model_servers import FIXTURES, fake, fake_server
 from test_first_run import dead, scored_repo, use_servers
 
 import codeseams.cli
-import codeseams.models_cli
+import codeseams.model_commands.models_cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import NodeMissing, find_node
-from codeseams.local_model import LocalModel
-from codeseams.settings import SettingsError, load_settings
+from codeseams.js_files.js_helper import NodeMissing, find_node
+from codeseams.model_commands.local_model import LocalModel
+from codeseams.model_rules.settings import SettingsError, load_settings
 
 TWO_MODELS = ('[tool.seams.model]\nprovider = "command"\nargv = ["model-a"]\n\n'
               '[tool.seams.model.guess]\nargv = ["model-b"]\n')
@@ -63,7 +63,7 @@ def log(monkeypatch) -> list[tuple[str, str]]:
     """Build every model through the stub, which logs each call by the model table that served it."""
     calls: list[tuple[str, str]] = []
     monkeypatch.setattr(codeseams.cli, "load_model", lambda config: Logged(config, calls))
-    monkeypatch.setattr(codeseams.models_cli, "load_model", lambda config: Logged(config, calls))
+    monkeypatch.setattr(codeseams.model_commands.models_cli, "load_model", lambda config: Logged(config, calls))
     return calls
 
 
@@ -284,7 +284,7 @@ def test_a_bad_model_table_stops_every_command_before_any_call(repo, log, monkey
         raise AssertionError("the local search ran")
 
     monkeypatch.setattr(codeseams.cli, "find_local_model", no_search)
-    monkeypatch.setattr(codeseams.models_cli, "find_local_model", no_search)
+    monkeypatch.setattr(codeseams.model_commands.models_cli, "find_local_model", no_search)
     (repo / file_name).write_text(text)
     assert run(command) is ExitCode.TOOL_ERROR
     err = capsys.readouterr().err

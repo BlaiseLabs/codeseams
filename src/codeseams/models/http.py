@@ -9,7 +9,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from codeseams import key_guard
+from codeseams.model_rules import key_guard
 
 from .api import Message, MissingKey, ModelError, ModelTimeout
 

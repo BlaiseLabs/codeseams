@@ -14,13 +14,13 @@ import pytest
 
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.model_calls import in_order
-from codeseams.model_groups import CallGroups
+from codeseams.model_rules.model_calls import in_order
+from codeseams.model_rules.model_groups import CallGroups
 from codeseams.models import Recorded, ThreadUsage
 from codeseams.models import Usage as CallUsage
-from codeseams.score import SourceFile, TooManyUnusable, guess_all, score_project
-from codeseams.settings import DEFAULT_VALUES, SettingsError, load_settings
-from codeseams.usage import BusyClock, Counted, Usage
+from codeseams.scoring.score import SourceFile, TooManyUnusable, guess_all, score_project
+from codeseams.model_rules.settings import DEFAULT_VALUES, SettingsError, load_settings
+from codeseams.model_rules.usage import BusyClock, Counted, Usage
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MODEL_SCRIPT = FIXTURES / "parallel_command_model.py"

@@ -12,8 +12,8 @@ import pytest
 from codeseams.exits import ExitCode
 from codeseams.models import ModelError, load, registry
 from codeseams.models.api import PROVIDER_API_VERSION, SCHEMA_SUPPORT_VALUES, Usage
-from codeseams.models_cli import run_models_list
-from codeseams.settings import load_settings
+from codeseams.model_commands.models_cli import run_models_list
+from codeseams.model_rules.settings import load_settings
 
 
 class Point:
@@ -95,7 +95,7 @@ def test_project_preset_wins_and_routes_to_its_builtin_provider(tmp_path: Path, 
         '[providers.local]\ntype = "openai_compatible"\nbase_url = "http://project"\nmodel = "project"\napi_key_env = "KEY"\n'
         '[model]\nprovider = "local"\n'
     )
-    monkeypatch.setattr("codeseams.settings.Path.home", lambda: home)
+    monkeypatch.setattr("codeseams.model_rules.settings.Path.home", lambda: home)
 
     settings = load_settings(tmp_path)
 

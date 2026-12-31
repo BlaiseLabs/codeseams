@@ -12,12 +12,12 @@ from own_source import source_file
 from test_package_apply import _files, _git, _repo, _seams, clean_git  # noqa: F401  (clean_git is an autouse fixture)
 
 import codeseams.cli
-import codeseams.package_apply
-import codeseams.package_cli
+import codeseams.packaging.package_apply
+import codeseams.packaging.package_cli
 from codeseams.exits import ExitCode
-from codeseams.package_map_file import MAP_FILE, map_entries, read_map, render_map, write_map
-from codeseams.proof import Check
-from codeseams.proof_standalone import STEP
+from codeseams.package_map.package_map_file import MAP_FILE, map_entries, read_map, render_map, write_map
+from codeseams.proving.proof import Check
+from codeseams.proving.proof_standalone import STEP
 
 WORKSPACE = {
     "pyproject.toml": ('[project]\nname = "shop"\nversion = "0.1.0"\n\n[tool.uv.workspace]\n'
@@ -63,14 +63,14 @@ def no_model_or_network(monkeypatch):
         raise AssertionError("the package map must not call a model or the network")
 
     monkeypatch.setattr(codeseams.cli, "load_model", refuse)
-    monkeypatch.setattr(codeseams.package_cli, "load_model", refuse)
+    monkeypatch.setattr(codeseams.packaging.package_cli, "load_model", refuse)
     monkeypatch.setattr(socket.socket, "connect", refuse)
 
 
 @pytest.fixture
 def alone_passes(monkeypatch):
     """Stand in for the standalone-install step, which needs uv. Its own tests live in test_standalone.py."""
-    monkeypatch.setattr(codeseams.package_apply, "standalone_check",
+    monkeypatch.setattr(codeseams.packaging.package_apply, "standalone_check",
                         lambda *_, **__: Check(STEP, "pass", "Stood in for the install in this test."))
 
 
@@ -202,7 +202,7 @@ def test_a_rolled_back_apply_and_undo_leave_packages_md_as_it_was(tmp_path: Path
     root = _repo(tmp_path / "shop")
     assert _seams(root, monkeypatch, capsys, "apply", "--package", "money")[0] is ExitCode.CLEAN
     before = _files(root)
-    monkeypatch.setattr(codeseams.package_apply, "standalone_check",
+    monkeypatch.setattr(codeseams.packaging.package_apply, "standalone_check",
                         lambda *_, **__: Check(STEP, "fail", "Stood in for a failed install."))
     assert _seams(root, monkeypatch, capsys, "apply", "--package", "src/shop/textkit")[0] is ExitCode.PROBLEMS_FOUND
     assert _files(root) == before

@@ -1,6 +1,6 @@
 import pytest
 
-from codeseams.model_keys import _SECRET_VALUE
+from codeseams.model_rules.model_keys import _SECRET_VALUE
 
 
 @pytest.mark.parametrize("value", ["task-model-1b", "/data/disk-images/answers.json", "risk-assessor-model"])

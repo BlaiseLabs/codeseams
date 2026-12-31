@@ -12,7 +12,7 @@ import pytest
 from codeseams.cli import build_parser, run
 from codeseams.exits import ExitCode
 from codeseams.models import Command
-from codeseams.score import (
+from codeseams.scoring.score import (
     GUESS_MAX_TOKENS,
     PLAN_SOURCE_LIMIT,
     ScoreError,

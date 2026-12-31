@@ -13,17 +13,17 @@ from pathlib import Path
 import pytest
 from own_source import source_files
 
-import codeseams.apply
+import codeseams.applying.apply
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.move_python import Move
-from codeseams.proof import CHECKS, NO_OUTPUT_WARNING, ProofConfigError, proof_settings
-from codeseams.proof_commands import compare_output, first_difference, run_command
-from codeseams.proof_cycles import arrow, cycles, import_graph, new_cycles
-from codeseams.proof_imports import checked_names
-from codeseams.proof_trees import compare_trees, tree_snapshot
-from codeseams.settings import Settings
+from codeseams.moves.move_python import Move
+from codeseams.proving.proof import CHECKS, NO_OUTPUT_WARNING, ProofConfigError, proof_settings
+from codeseams.proving.proof_commands import compare_output, first_difference, run_command
+from codeseams.proving.proof_cycles import arrow, cycles, import_graph, new_cycles
+from codeseams.proving.proof_imports import checked_names
+from codeseams.proving.proof_trees import compare_trees, tree_snapshot
+from codeseams.model_rules.settings import Settings
 
 ROOT = Path(__file__).parents[1]
 IDENTITY = {"GIT_AUTHOR_NAME": "Seams Test", "GIT_AUTHOR_EMAIL": "test@example.invalid",
@@ -109,14 +109,14 @@ def _branches(root: Path, pattern: str) -> list[str]:
 
 def _after_move(monkeypatch, change) -> None:
     """Run *change* on the scratch worktree after each real move, to seed a failure the mover did not make."""
-    real_move = codeseams.apply.move
+    real_move = codeseams.applying.apply.move
 
     def changed(work: Path, files: list[str], plan_move: Move, *rest: object) -> list[str]:
         touched = real_move(work, files, plan_move, *rest)
         change(work, plan_move)
         return touched
 
-    monkeypatch.setattr(codeseams.apply, "move", changed)
+    monkeypatch.setattr(codeseams.applying.apply, "move", changed)
 
 
 def _edit(path: Path, old: str, new: str) -> None:
@@ -597,7 +597,7 @@ def test_the_proof_modules_import_no_model_code() -> None:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
         imported |= {node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-        assert not any(name.startswith(("codeseams.models", "codeseams.score", "openai", "anthropic", "ollama"))
+        assert not any(name.startswith(("codeseams.models", "codeseams.scoring.score", "openai", "anthropic", "ollama"))
                        for name in imported), path
 
 
@@ -623,7 +623,7 @@ def test_a_proof_that_crashes_after_the_moves_rolls_back(tmp_path: Path, monkeyp
     def crash(*_: object) -> None:
         raise RuntimeError("disk full")
 
-    monkeypatch.setattr(codeseams.apply, "verify", crash)
+    monkeypatch.setattr(codeseams.applying.apply, "verify", crash)
     code, _, err = _apply(root, monkeypatch, capsys)
 
     assert code is ExitCode.PROBLEMS_FOUND

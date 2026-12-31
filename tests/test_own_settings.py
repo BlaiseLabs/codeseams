@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from codeseams.settings import SettingsError, load_settings
+from codeseams.model_rules.settings import SettingsError, load_settings
 
 
 @pytest.fixture

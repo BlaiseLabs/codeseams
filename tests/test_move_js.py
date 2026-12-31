@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from codeseams.apply import module_file, plan_moves
-from codeseams.js_helper import HelperError, find_node
-from codeseams.move_files import MoveError
-from codeseams.move_js import js_suffix, move_js
-from codeseams.move_python import Move
-from codeseams.plan_check import Module
-from codeseams.proof_cycles import cycles, new_cycles
-from codeseams.proof_js import compare_js_imports, compare_js_trees, js_after, js_snapshot
+from codeseams.applying.apply import module_file, plan_moves
+from codeseams.js_files.js_helper import HelperError, find_node
+from codeseams.moves.move_files import MoveError
+from codeseams.moves.move_js import js_suffix, move_js
+from codeseams.moves.move_python import Move
+from codeseams.planning.plan_check import Module
+from codeseams.proving.proof_cycles import cycles, new_cycles
+from codeseams.proving.proof_js import compare_js_imports, compare_js_trees, js_after, js_snapshot
 
 
 @pytest.fixture

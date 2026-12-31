@@ -15,7 +15,7 @@ def test_unbuilt_command_returns_tool_error(monkeypatch, capsys) -> None:
 
 def test_bad_settings_return_tool_error(monkeypatch, capsys) -> None:
     def bad_settings() -> None:
-        raise __import__("codeseams.settings", fromlist=["SettingsError"]).SettingsError("bad file")
+        raise __import__("codeseams.model_rules.settings", fromlist=["SettingsError"]).SettingsError("bad file")
 
     monkeypatch.setattr("codeseams.cli.load_settings", bad_settings)
 

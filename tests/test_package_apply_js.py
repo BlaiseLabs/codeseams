@@ -22,10 +22,10 @@ from test_package_apply import (  # noqa: F401  (clean_git is autouse, no_model_
     no_model_or_network,
 )
 
-import codeseams.js_helper
+import codeseams.js_files.js_helper
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, find_node
-from codeseams.package_map_js import js_exports
+from codeseams.js_files.js_helper import HelperError, find_node
+from codeseams.package_map.package_map_js import js_exports
 
 ROOT = Path(__file__).parents[1]
 TS_MORPH = ROOT / "js" / "node_modules" / "ts-morph" / "dist" / "ts-morph.js"
@@ -461,15 +461,15 @@ def test_undo_after_the_package_restores_the_starting_tree(tmp_path: Path, monke
 def test_choosing_a_python_candidate_never_starts_node(tmp_path: Path, monkeypatch) -> None:
     from test_package_apply import SHOP as PYTHON_SHOP
 
-    from codeseams.package_apply import _spec
-    from codeseams.package_spec import Spec
-    from codeseams.settings import load_settings
+    from codeseams.packaging.package_apply import _spec
+    from codeseams.packaging.package_spec import Spec
+    from codeseams.model_rules.settings import load_settings
 
     def refuse(*_: object, **__: object) -> None:
         raise AssertionError("a Python repository must never start Node")
 
-    monkeypatch.setattr(codeseams.js_helper, "find_node", refuse)
-    monkeypatch.setattr(codeseams.js_helper, "run_helper", refuse)
+    monkeypatch.setattr(codeseams.js_files.js_helper, "find_node", refuse)
+    monkeypatch.setattr(codeseams.js_files.js_helper, "run_helper", refuse)
     root = tmp_path / "shop"
     for name, text in PYTHON_SHOP.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)

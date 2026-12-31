@@ -9,7 +9,7 @@ from pathlib import Path
 
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.package_text import code_lines, shorten, written_use
+from codeseams.package_map.package_text import code_lines, shorten, written_use
 
 
 def _public(*names: str) -> str:

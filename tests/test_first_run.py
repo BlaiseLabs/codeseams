@@ -16,9 +16,10 @@ from pathlib import Path
 import pytest
 from model_servers import fake_server, free_port
 
-from codeseams import cli, local_model
+from codeseams import cli
+from codeseams.model_commands import local_model
 from codeseams.cli import run
-from codeseams.local_model import NO_MODEL_HINT, find_local_model
+from codeseams.model_commands.local_model import NO_MODEL_HINT, find_local_model
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -176,7 +177,7 @@ def facts_repo_js(root: Path) -> Path:
 
 
 def test_no_model_on_a_ts_repo_prints_the_same_facts_and_one_closing_sentence(tmp_path, monkeypatch, capsys) -> None:
-    from codeseams.js_helper import HelperError, find_node
+    from codeseams.js_files.js_helper import HelperError, find_node
 
     try:
         find_node()

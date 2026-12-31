@@ -15,14 +15,14 @@ from pathlib import Path
 
 import pytest
 
-import codeseams.apply
-import codeseams.proof
-from codeseams.apply import ApplyFailed, ApplyRefused, apply_moves, plan_moves
+import codeseams.applying.apply
+import codeseams.proving.proof
+from codeseams.applying.apply import ApplyFailed, ApplyRefused, apply_moves, plan_moves
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.move_python import Move
-from codeseams.plan_check import read_plan
-from codeseams.proof import CHECKS, ProofSettings
+from codeseams.moves.move_python import Move
+from codeseams.planning.plan_check import read_plan
+from codeseams.proving.proof import CHECKS, ProofSettings
 
 ROOT = Path(__file__).parents[1]
 IDENTITY = {"GIT_AUTHOR_NAME": "Seams Test", "GIT_AUTHOR_EMAIL": "test@example.invalid",
@@ -106,14 +106,14 @@ def _branches(root: Path, pattern: str) -> list[str]:
 
 def _after_move(monkeypatch, change) -> None:
     """Run *change* on the scratch worktree after each real move, to seed a failure the mover did not make."""
-    real_move = codeseams.apply.move
+    real_move = codeseams.applying.apply.move
 
     def changed(work: Path, files: list[str], plan_move: Move, *rest: object) -> list[str]:
         touched = real_move(work, files, plan_move, *rest)
         change(work, plan_move)
         return touched
 
-    monkeypatch.setattr(codeseams.apply, "move", changed)
+    monkeypatch.setattr(codeseams.applying.apply, "move", changed)
 
 
 def _edit(path: Path, old: str, new: str) -> None:
@@ -221,7 +221,7 @@ def test_a_step_that_crashes_fails_that_step_and_rolls_back(step: str, tmp_path:
     def crash(*_: object) -> None:
         raise RuntimeError("seeded crash")
 
-    monkeypatch.setattr(codeseams.proof, CHECK_FUNCTIONS[step], crash)
+    monkeypatch.setattr(codeseams.proving.proof, CHECK_FUNCTIONS[step], crash)
     code, _, err = _apply(root, monkeypatch, capsys)
 
     assert code is ExitCode.PROBLEMS_FOUND
@@ -304,7 +304,7 @@ def test_ctrl_c_before_the_branch_is_made_keeps_no_branch(tmp_path: Path, monkey
     def interrupt(_: Path) -> None:
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(codeseams.apply, "_clean", interrupt)
+    monkeypatch.setattr(codeseams.applying.apply, "_clean", interrupt)
     code, _, err = _apply(root, monkeypatch, capsys)
 
     assert code is ExitCode.PROBLEMS_FOUND
@@ -318,7 +318,7 @@ def test_a_second_ctrl_c_during_the_rollback_cannot_stop_it(tmp_path: Path, monk
     root = _repo(tmp_path, _proof_toml())
     _seed_trees(root, monkeypatch)
     before = _snapshot(root)
-    real_remove, signals = codeseams.apply._remove_worktree, []
+    real_remove, signals = codeseams.applying.apply._remove_worktree, []
 
     def remove(*arguments: Path) -> None:
         signals.append(1)
@@ -326,7 +326,7 @@ def test_a_second_ctrl_c_during_the_rollback_cannot_stop_it(tmp_path: Path, monk
         time.sleep(0.05)
         real_remove(*arguments)
 
-    monkeypatch.setattr(codeseams.apply, "_remove_worktree", remove)
+    monkeypatch.setattr(codeseams.applying.apply, "_remove_worktree", remove)
     code, _, err = _apply(root, monkeypatch, capsys)
 
     assert code is ExitCode.PROBLEMS_FOUND and signals
@@ -347,7 +347,7 @@ def test_a_rollback_that_cannot_finish_exits_2_and_says_how_to_finish_it(tmp_pat
     def locked(*_: object) -> None:
         raise ApplyRefused("git branch failed. Unable to lock the ref.", 2)
 
-    monkeypatch.setattr(codeseams.apply, "_rename_branch", locked)
+    monkeypatch.setattr(codeseams.applying.apply, "_rename_branch", locked)
     code, _, err = _apply(root, monkeypatch, capsys)
 
     assert code is ExitCode.TOOL_ERROR

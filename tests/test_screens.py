@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from codeseams.score import lines_read, measures
-from codeseams.score_sources import SourceFile
-from codeseams.screens import line_of
+from codeseams.scoring.score import lines_read, measures
+from codeseams.scoring.score_sources import SourceFile
+from codeseams.scoring.screens import line_of
 
 
 def _file(path: str, lines: int, text: str = "", places: tuple = ()) -> SourceFile:

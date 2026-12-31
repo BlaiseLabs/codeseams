@@ -11,9 +11,9 @@ from model_servers import fake
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.layout import WIDTH, layout, render
-from codeseams.plan import definitions_in
-from codeseams.settings import load_settings
+from codeseams.planning.layout import WIDTH, layout, render
+from codeseams.planning.plan import definitions_in
+from codeseams.model_rules.settings import load_settings
 
 LONG_PATH = (
     "a_very_long_directory_name_for_testing/another_quite_long_directory_name/"

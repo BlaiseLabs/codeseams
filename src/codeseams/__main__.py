@@ -3,7 +3,7 @@
 import sys
 
 from codeseams.cli import run
-from codeseams.runtime import restore_library_path
+from codeseams.model_rules.runtime import restore_library_path
 
 
 def main() -> None:

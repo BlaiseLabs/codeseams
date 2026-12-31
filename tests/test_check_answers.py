@@ -10,14 +10,14 @@ import pytest
 from model_servers import FIXTURES, fake
 
 import codeseams.cli
-import codeseams.models_cli
-from codeseams.answer_rules import GUESS_SCHEMA, ModelStopped, guess_check
+import codeseams.model_commands.models_cli
+from codeseams.scoring.answer_rules import GUESS_SCHEMA, ModelStopped, guess_check
 from codeseams.cli import run
 from codeseams.exits import ExitCode
 from codeseams.models import ModelError, ModelTimeout, UnusableAnswer, ask_json, load
 from codeseams.models.answer_check import EMPTY, NOT_JSON, retry_message
-from codeseams.score import ScoreError, SourceFile, guess_all
-from codeseams.usage import Counted, Usage
+from codeseams.scoring.score import ScoreError, SourceFile, guess_all
+from codeseams.model_rules.usage import Counted, Usage
 
 GOOD = '{"files": [1]}'
 PROSE = "I would open the main module first and then look around."
@@ -314,7 +314,7 @@ def test_a_bad_timeout_seconds_stops_before_any_call(shop, monkeypatch, capsys, 
 
 
 def test_a_group_table_timeout_seconds_wins_over_the_base_timeout(shop) -> None:
-    from codeseams.settings import load_settings
+    from codeseams.model_rules.settings import load_settings
 
     (shop / "pyproject.toml").write_text(COMMAND_MODEL + "timeout = 60\n\n[tool.seams.model.guess]\ntimeout_seconds = 9\n")
     settings = load_settings(shop)
@@ -328,7 +328,7 @@ def test_a_group_table_timeout_seconds_wins_over_the_base_timeout(shop) -> None:
 @pytest.mark.parametrize("sample", ["python", "typescript"])
 def test_models_test_retries_and_stops_on_a_timeout(shop, monkeypatch, capsys, sample: str) -> None:
     model = Scripted({0: [MISSING, GOOD], 1: [PROSE, PROSE], 3: [TIMEOUT]})
-    monkeypatch.setattr(codeseams.models_cli, "load_model", lambda config: model)
+    monkeypatch.setattr(codeseams.model_commands.models_cli, "load_model", lambda config: model)
     code = run(["models", "test", "--sample", sample])
     err = capsys.readouterr().err
     assert code is ExitCode.TOOL_ERROR and len(model.guesses) == 6
@@ -336,7 +336,7 @@ def test_models_test_retries_and_stops_on_a_timeout(shop, monkeypatch, capsys, s
 
 
 def test_a_prediction_leaves_a_question_out_of_both_layouts_when_either_answer_was_unusable() -> None:
-    from codeseams.predict import _report, render
+    from codeseams.planning.predict import _report, render
 
     def guess(number: int, lines: int) -> dict:
         return {"id": f"q{number}", "question": f"Where is part {number}?", "answer_file": "a.py", "lines_read": lines,
@@ -486,7 +486,7 @@ def ts_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """The TypeScript plan fixture with a command model set. It needs Node."""
     import shutil
 
-    from codeseams.js_helper import HelperError, find_node
+    from codeseams.js_files.js_helper import HelperError, find_node
 
     try:
         find_node()

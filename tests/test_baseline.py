@@ -10,10 +10,10 @@ import pytest
 from model_servers import FIXTURES
 from test_score_names_model import _install_stub, _stub
 
-import codeseams.js_helper
+import codeseams.js_files.js_helper
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, find_node
+from codeseams.js_files.js_helper import HelperError, find_node
 
 BASELINE = Path(".seams/baseline.json")
 LIMITS = "max_file_lines = 12\nmax_complexity = 2\nmax_function_lines = 4\n"
@@ -138,7 +138,7 @@ def test_a_json_run_overwrites_too_and_prints_what_it_wrote(py_repo: Path, capsy
 
 def test_check_right_after_a_python_baseline_exits_0(py_repo: Path, monkeypatch, capsys) -> None:
     started: list[str] = []
-    monkeypatch.setattr(codeseams.js_helper, "find_node", lambda: started.append("node") or "node")
+    monkeypatch.setattr(codeseams.js_files.js_helper, "find_node", lambda: started.append("node") or "node")
     _baseline(capsys)
     code, out, err = _seams(["check"], capsys)
     assert code is ExitCode.CLEAN, out + err

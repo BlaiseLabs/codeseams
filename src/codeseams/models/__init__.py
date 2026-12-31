@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from codeseams import runtime
+from codeseams.model_rules import runtime
 
 from .answer_check import Check, checked_answer, retry_message
 from .anthropic_api import Anthropic

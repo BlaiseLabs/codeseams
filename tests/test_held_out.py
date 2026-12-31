@@ -13,8 +13,8 @@ from test_plan_guess_models import Logged, kind
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import NodeMissing, find_node
-from codeseams.score import held_out_count, split_questions
+from codeseams.js_files.js_helper import NodeMissing, find_node
+from codeseams.scoring.score import held_out_count, split_questions
 
 COMMAND_MODEL = '[tool.seams.model]\nprovider = "command"\nargv = ["fake-model"]\n'
 QUESTIONS = Path(".seams") / "questions.json"

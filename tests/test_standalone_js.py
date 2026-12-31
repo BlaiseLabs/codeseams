@@ -14,11 +14,11 @@ from test_package_apply import _files, _git, _recording_proxy, _seams, clean_git
 from test_package_apply_js import SHOP, _repo, node  # noqa: F401  (node puts Node on the PATH for every test)
 from test_standalone import _alive
 
-import codeseams.package_apply
+import codeseams.packaging.package_apply
 from codeseams.exits import ExitCode
-from codeseams.proof import Check
-from codeseams.proof_standalone import NO_TESTS, OFFLINE, STEP, TIMEOUT
-from codeseams.proof_standalone_js import JsTarget, js_standalone_check
+from codeseams.proving.proof import Check
+from codeseams.proving.proof_standalone import NO_TESTS, OFFLINE, STEP, TIMEOUT
+from codeseams.proving.proof_standalone_js import JsTarget, js_standalone_check
 
 ROOT = Path(__file__).parents[1]
 TEXTKIT_TEST = "packages/shop-textkit/src/textkit/__tests__/clean.test.ts"
@@ -251,7 +251,7 @@ def test_any_other_install_error_fails_with_npms_words_not_offline(tmp_path: Pat
 
 
 def test_without_npm_the_step_fails_and_says_why(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr(codeseams.proof_standalone_js, "npm_command", lambda: None)
+    monkeypatch.setattr(codeseams.proving.proof_standalone_js, "npm_command", lambda: None)
     check = js_standalone_check(_package(tmp_path, PASSING), MONEY)
     assert check.status == "fail" and check.evidence.startswith("npm is not installed")
 
@@ -325,10 +325,10 @@ def test_a_python_package_runs_the_python_step_and_never_the_npm_one(tmp_path: P
         raise AssertionError("a Python package must never start Node or npm")
 
     called = []
-    monkeypatch.setattr(codeseams.package_apply, "js_standalone_check", refuse)
-    monkeypatch.setattr(codeseams.proof_standalone_js, "find_node", refuse)
-    monkeypatch.setattr(codeseams.proof_standalone_js, "npm_command", refuse)
-    monkeypatch.setattr(codeseams.package_apply, "standalone_check", lambda work, target, python, no_tests_ok: (
+    monkeypatch.setattr(codeseams.packaging.package_apply, "js_standalone_check", refuse)
+    monkeypatch.setattr(codeseams.proving.proof_standalone_js, "find_node", refuse)
+    monkeypatch.setattr(codeseams.proving.proof_standalone_js, "npm_command", refuse)
+    monkeypatch.setattr(codeseams.packaging.package_apply, "standalone_check", lambda work, target, python, no_tests_ok: (
         called.append(target.import_name) or Check(STEP, "pass", "stub")))
     root = python_repo(tmp_path / "shop")
     code, out, err = _seams(root, monkeypatch, capsys, "apply", "--json", "--package", "src/shop/textkit")

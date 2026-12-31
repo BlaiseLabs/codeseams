@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from codeseams.apply import module_file, plan_moves
-from codeseams.move_files import MoveError
-from codeseams.move_paths import canonical_name, relative_spelling, renamed, resolve
-from codeseams.move_python import Move, move
-from codeseams.plan_check import Module
+from codeseams.applying.apply import module_file, plan_moves
+from codeseams.moves.move_files import MoveError
+from codeseams.moves.move_paths import canonical_name, relative_spelling, renamed, resolve
+from codeseams.moves.move_python import Move, move
+from codeseams.planning.plan_check import Module
 
 
 def _write(root: Path, files: dict[str, str]) -> list[str]:

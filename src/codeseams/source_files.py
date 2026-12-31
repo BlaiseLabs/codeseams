@@ -8,7 +8,7 @@ import subprocess
 from collections.abc import Iterable
 from pathlib import Path
 
-from codeseams.runtime import readable
+from codeseams.model_rules.runtime import readable
 
 PYTHON_SUFFIXES = (".py",)
 JS_SUFFIXES = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx")

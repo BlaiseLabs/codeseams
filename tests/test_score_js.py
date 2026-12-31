@@ -14,8 +14,8 @@ import pytest
 from codeseams import cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, NodeMissing, find_node
-from codeseams.score import (
+from codeseams.js_files.js_helper import HelperError, NodeMissing, find_node
+from codeseams.scoring.score import (
     PLAN_SOURCE_LIMIT,
     ScoreError,
     _leaks_name,
@@ -351,7 +351,7 @@ def test_without_node_js_files_are_left_out_of_the_score_with_one_warning(tmp_pa
     def missing() -> str:
         raise NodeMissing("Reading them needs Node 18 or newer.")
 
-    monkeypatch.setattr("codeseams.js_helper.find_node", missing)
+    monkeypatch.setattr("codeseams.js_files.js_helper.find_node", missing)
     code, out, err = _seams(project, monkeypatch, capsys, Stub(), "--seed", "1", "--format", "json")
 
     assert code is ExitCode.CLEAN

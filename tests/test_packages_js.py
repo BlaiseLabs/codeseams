@@ -11,8 +11,8 @@ import pytest
 
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import NodeMissing, find_node
-from codeseams.package_text import comment_use
+from codeseams.js_files.js_helper import NodeMissing, find_node
+from codeseams.package_map.package_text import comment_use
 
 
 @pytest.fixture
@@ -311,7 +311,7 @@ def test_without_node_js_files_are_left_out_with_one_warning(tmp_path: Path, mon
     def missing() -> str:
         raise NodeMissing("Reading them needs Node 18 or newer.")
 
-    monkeypatch.setattr("codeseams.js_helper.find_node", missing)
+    monkeypatch.setattr("codeseams.js_files.js_helper.find_node", missing)
     code, out, err = _packages(tmp_path, monkeypatch, capsys)
 
     assert code is ExitCode.CLEAN

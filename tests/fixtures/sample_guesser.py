@@ -19,7 +19,7 @@ import json
 
 from fake_command_model import plan_answer
 
-from codeseams.model_sample import SAMPLES, load_sample
+from codeseams.model_commands.model_sample import SAMPLES, load_sample
 
 
 def answer_key() -> dict[str, dict[str, str]]:

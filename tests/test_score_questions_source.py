@@ -13,7 +13,7 @@ from test_held_out import COMMAND_MODEL, QUESTIONS, Prompts
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.score import score_project, source_files
+from codeseams.scoring.score import score_project, source_files
 
 BOARD = '''"""Approve or turn down requests posted on the board."""
 

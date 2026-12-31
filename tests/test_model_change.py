@@ -15,11 +15,11 @@ from test_first_run import dead, scored_repo, use_servers
 from test_score_names_model import _install_stub, _stub, repo
 from test_score_outputs_name_model import _requests
 
-import codeseams.js_helper
+import codeseams.js_files.js_helper
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, find_node
-from codeseams.model_change import gate, same
+from codeseams.js_files.js_helper import HelperError, find_node
+from codeseams.model_rules.model_change import gate, same
 
 __all__ = ["repo"]  # The fixture, imported so pytest finds it here.
 
@@ -315,8 +315,8 @@ def test_a_typescript_repo_gets_the_same_refusal_and_comparison(tmp_path: Path, 
     assert _seams(["check"], capsys)[0] is ExitCode.CLEAN
     (root / "seams.toml").write_text('[model]\nprovider = "stub"\nmodel = "stub-2"\n')
     started: list[str] = []
-    real = codeseams.js_helper.find_node
-    monkeypatch.setattr(codeseams.js_helper, "find_node", lambda: started.append("node") or real())
+    real = codeseams.js_files.js_helper.find_node
+    monkeypatch.setattr(codeseams.js_files.js_helper, "find_node", lambda: started.append("node") or real())
     found = _refused(*_seams(["check"], capsys))
     assert (found["was"], found["uses"]) == ("stub/stub-1", "stub/stub-2") and started == []
     code, out, _ = _seams(["check", "--allow-model-change"], capsys)
@@ -327,7 +327,7 @@ def test_a_python_check_with_a_model_set_never_starts_node(repo: Path, monkeypat
     _stub(repo, "stub-1")
     _baseline(capsys)
     started: list[str] = []
-    monkeypatch.setattr(codeseams.js_helper, "find_node", lambda: started.append("node") or "node")
+    monkeypatch.setattr(codeseams.js_files.js_helper, "find_node", lambda: started.append("node") or "node")
     for arguments in (["check"], ["check", "--allow-model-change"]):
         assert _seams(arguments, capsys)[0] is ExitCode.CLEAN
     _stub(repo, "stub-2")

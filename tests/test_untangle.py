@@ -12,7 +12,7 @@ from test_first_run import dead, use_servers
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, find_node
+from codeseams.js_files.js_helper import HelperError, find_node
 from codeseams.models import ModelTimeout
 from codeseams.models import Usage as CallUsage
 

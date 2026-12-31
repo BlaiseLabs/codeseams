@@ -12,16 +12,16 @@ from pathlib import Path
 import pytest
 import tomllib
 
-from codeseams import plan_js
+from codeseams.planning import plan_js
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, NodeMissing, find_node
-from codeseams.plan import build_plan, definitions_in, write_plan
-from codeseams.plan_check import Module
-from codeseams.plan_names import valid_name
-from codeseams.predict import planned_layout
-from codeseams.score import source_files
-from codeseams.settings import load_settings
+from codeseams.js_files.js_helper import HelperError, NodeMissing, find_node
+from codeseams.planning.plan import build_plan, definitions_in, write_plan
+from codeseams.planning.plan_check import Module
+from codeseams.planning.plan_names import valid_name
+from codeseams.planning.predict import planned_layout
+from codeseams.scoring.score import source_files
+from codeseams.model_rules.settings import load_settings
 
 FIXTURE = Path(__file__).parent / "fixtures" / "js_plan"
 EXPECTED = (FIXTURE / "expected_definitions.txt").read_text(encoding="utf-8").split()
@@ -250,7 +250,7 @@ def test_apply_of_a_js_plan_with_no_node_says_to_install_it_and_changes_nothing(
     project: Path, monkeypatch, capsys,
 ) -> None:
     """Moving JS and TS code needs Node, so with none apply exits 2, names Node and leaves every file alone."""
-    import codeseams.apply_cli
+    import codeseams.applying.apply_cli
 
     monkeypatch.chdir(project)
     run(["plan"])
@@ -264,7 +264,7 @@ def test_apply_of_a_js_plan_with_no_node_says_to_install_it_and_changes_nothing(
     def no_node() -> str:
         raise NodeMissing("This project has JavaScript or TypeScript files, and reading them needs Node 18 or newer.")
 
-    monkeypatch.setattr(codeseams.apply_cli, "find_node", no_node)
+    monkeypatch.setattr(codeseams.applying.apply_cli, "find_node", no_node)
 
     assert run(["apply"]) is ExitCode.TOOL_ERROR
     err = capsys.readouterr().err
@@ -309,7 +309,7 @@ def test_without_node_js_files_are_left_out_of_the_plan_with_one_warning(tmp_pat
     def missing() -> str:
         raise NodeMissing("Reading them needs Node 18 or newer.")
 
-    monkeypatch.setattr("codeseams.js_helper.find_node", missing)
+    monkeypatch.setattr("codeseams.js_files.js_helper.find_node", missing)
     monkeypatch.chdir(tmp_path)
 
     assert run(["plan"]) is ExitCode.CLEAN

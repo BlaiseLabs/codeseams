@@ -29,7 +29,7 @@ from alone import (
 )
 from uv_cache import _cached, copy_cached
 
-from codeseams.js_helper import HelperError, find_node
+from codeseams.js_files.js_helper import HelperError, find_node
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).parent / "fixtures"

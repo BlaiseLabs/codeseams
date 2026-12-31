@@ -15,14 +15,14 @@ from test_first_run import dead, scored_repo, use_servers
 from test_plan_guess_models import Logged
 
 import codeseams.cli
-import codeseams.models_cli
-from codeseams import prices
+import codeseams.model_commands.models_cli
+from codeseams.model_rules import prices
 from codeseams.cli import run
 from codeseams.exits import ExitCode
 from codeseams.models import Usage as CallUsage
-from codeseams.prices import Price, check_prices, price_for
-from codeseams.settings import SettingsError, load_settings
-from codeseams.usage import Counted, Usage, estimate_tokens
+from codeseams.model_rules.prices import Price, check_prices, price_for
+from codeseams.model_rules.settings import SettingsError, load_settings
+from codeseams.model_rules.usage import Counted, Usage, estimate_tokens
 
 COMMAND_MODEL = json.dumps([sys.executable, str(FIXTURES / "fake_command_model.py"), "1000000"])
 FIGURES = ("calls", "input_tokens", "output_tokens", "tokens_estimated", "cost_usd")
@@ -50,7 +50,7 @@ def stub(monkeypatch) -> list[tuple[str, str]]:
     """Build every model through the reporting stub and return the log of its calls."""
     calls: list[tuple[str, str]] = []
     monkeypatch.setattr(codeseams.cli, "load_model", lambda config: _Reporting(config, calls))
-    monkeypatch.setattr(codeseams.models_cli, "load_model", lambda config: _Reporting(config, calls))
+    monkeypatch.setattr(codeseams.model_commands.models_cli, "load_model", lambda config: _Reporting(config, calls))
     return calls
 
 
@@ -299,7 +299,7 @@ def test_no_code_that_speaks_to_a_model_reads_the_usage_or_the_prices() -> None:
     assert providers
     for path in providers:
         text = path.read_text(encoding="utf-8")
-        assert "codeseams.usage" not in text and "codeseams.prices" not in text, path.name
+        assert "codeseams.model_rules.usage" not in text and "codeseams.model_rules.prices" not in text, path.name
 
 
 def test_the_mcp_find_code_result_carries_the_same_usage_object(repo, stub, monkeypatch, capsys) -> None:

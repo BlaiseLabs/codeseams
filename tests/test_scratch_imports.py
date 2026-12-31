@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from codeseams.apply import ApplyFailed, _link_installed, apply_moves, git, git_commit
-from codeseams.proof import ProofSettings, import_roots
+from codeseams.applying.apply import ApplyFailed, _link_installed, apply_moves, git, git_commit
+from codeseams.proving.proof import ProofSettings, import_roots
 
 
 def _git(root: Path, *words: str) -> None:

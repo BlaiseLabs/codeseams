@@ -15,12 +15,12 @@ from pathlib import Path
 import pytest
 
 import codeseams.cli
-import codeseams.predict
+import codeseams.planning.predict
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.plan import definitions_in
-from codeseams.plan_check import Module
-from codeseams.predict import (
+from codeseams.planning.plan import definitions_in
+from codeseams.planning.plan_check import Module
+from codeseams.planning.predict import (
     PredictError,
     gap_interval,
     planned_layout,
@@ -29,8 +29,8 @@ from codeseams.predict import (
     shared_questions,
     verdict,
 )
-from codeseams.score import score_project, source_files, split_questions
-from codeseams.settings import load_settings
+from codeseams.scoring.score import score_project, source_files, split_questions
+from codeseams.model_rules.settings import load_settings
 
 
 def _function(name: str, body_lines: int) -> str:
@@ -185,7 +185,7 @@ def test_prediction_set_shares_no_question_with_the_planning_set(project: Path, 
     def planted(items: list[dict[str, str]], seed: int) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
         return items[1:], items[:2]
 
-    monkeypatch.setattr(codeseams.predict, "split_questions", planted)
+    monkeypatch.setattr(codeseams.planning.predict, "split_questions", planted)
     settings = load_settings(project)
     with pytest.raises(PredictError, match="also a planning question"):
         predict(project, definitions_in(project, settings), _modules(project), Stub(), Stub())
@@ -209,14 +209,14 @@ def test_gap_interval_resamples_paired_questions_1000_times_with_a_fixed_seed() 
     first = gap_interval(current, planned)
     assert first == gap_interval(current, planned)
 
-    randomizer = random.Random(codeseams.predict.RESAMPLE_SEED)
+    randomizer = random.Random(codeseams.planning.predict.RESAMPLE_SEED)
     gaps = []
     for _ in range(1000):
         picks = randomizer.choices(range(len(current)), k=len(current))
         gaps.append(statistics.median(current[i] for i in picks) - statistics.median(planned[i] for i in picks))
     cuts = statistics.quantiles(gaps, n=20, method="inclusive")
     assert first == (cuts[0], cuts[-1])
-    assert codeseams.predict.RESAMPLES == 1000
+    assert codeseams.planning.predict.RESAMPLES == 1000
 
 
 def test_no_clear_difference_is_said_with_the_interval_in_lines() -> None:

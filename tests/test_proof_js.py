@@ -22,14 +22,14 @@ from test_proof import (  # noqa: F401  (clean_git is autouse and no_model_or_ne
     no_model_or_network,
 )
 
-import codeseams.apply
-import codeseams.proof_imports
+import codeseams.applying.apply
+import codeseams.proving.proof_imports
 from codeseams.exits import ExitCode
-from codeseams.js_helper import HelperError, find_node
-from codeseams.move_js import move_js
-from codeseams.move_python import Move
-from codeseams.proof import CHECKS, NO_OUTPUT_WARNING
-from codeseams.proof_js import compare_js_imports, compare_js_trees, js_after, js_snapshot
+from codeseams.js_files.js_helper import HelperError, find_node
+from codeseams.moves.move_js import move_js
+from codeseams.moves.move_python import Move
+from codeseams.proving.proof import CHECKS, NO_OUTPUT_WARNING
+from codeseams.proving.proof_js import compare_js_imports, compare_js_trees, js_after, js_snapshot
 
 PACKAGE = '{"type": "module"}\n'
 JS_APP = {
@@ -91,14 +91,14 @@ def _ts_repo(root: Path, proof: str | None = None) -> Path:
 
 def _after_move(monkeypatch, change) -> None:
     """Run *change* on the scratch worktree after each real JS move, to seed a failure the mover did not make."""
-    real_move = codeseams.apply.move_js
+    real_move = codeseams.applying.apply.move_js
 
     def changed(work: Path, files: list[str], plan_move: Move, *rest: object) -> list[str]:
         touched = real_move(work, files, plan_move, *rest)
         change(work, plan_move)
         return touched
 
-    monkeypatch.setattr(codeseams.apply, "move_js", changed)
+    monkeypatch.setattr(codeseams.applying.apply, "move_js", changed)
 
 
 def _moved(work: Path, plan_move: Move) -> bool:
@@ -382,7 +382,7 @@ def test_the_js_proof_prints_one_line_per_check_saves_the_json_and_calls_no_mode
     def refuse(*_: object, **__: object) -> None:
         raise AssertionError("a JavaScript proof must not start the Python import probe")
 
-    monkeypatch.setattr(codeseams.proof_imports, "probe", refuse)
+    monkeypatch.setattr(codeseams.proving.proof_imports, "probe", refuse)
     root = _js_repo(tmp_path, _proof(SHOW, outputs=[SHOW]))
 
     code, out, _ = _apply(root, monkeypatch, capsys)

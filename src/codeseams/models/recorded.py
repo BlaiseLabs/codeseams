@@ -8,7 +8,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from codeseams.key_guard import scrub
+from codeseams.model_rules.key_guard import scrub
 
 from .api import Message, Model, ModelError, ThreadUsage, Usage, validate_request
 

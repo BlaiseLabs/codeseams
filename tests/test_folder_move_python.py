@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from codeseams.cli import run as main
-from codeseams.folder_move import move_folders, plan_all
-from codeseams.proof import ProofSettings
+from codeseams.folder_sorting.folder_move import move_folders, plan_all
+from codeseams.proving.proof import ProofSettings
 
 FILES = {
     "src/shop/__init__.py": '"""A shop."""\nfrom .cart import Cart\nfrom .tax import tax\n\n__all__ = ["Cart", "tax"]\n',
@@ -119,7 +119,7 @@ def test_a_folder_takes_another_name_when_a_file_that_stays_has_it(shop: Path) -
 
 
 def test_a_failing_test_changes_nothing(shop: Path) -> None:
-    from codeseams.apply import ApplyFailed
+    from codeseams.applying.apply import ApplyFailed
 
     with pytest.raises(ApplyFailed):
         move_folders(shop, GROUPS, ProofSettings(["git", "show", "HEAD:src/shop/cart.py"]))

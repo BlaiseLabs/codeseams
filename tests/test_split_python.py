@@ -13,7 +13,7 @@ import pytest
 
 from codeseams.split.python_split import split_all
 from codeseams.split.reasons import SplitRefused
-from codeseams.split.run import run_split
+from codeseams.split_run.run import run_split
 
 
 def _project(tmp_path: Path, source: str) -> Path:
