@@ -40,7 +40,7 @@ from codeseams.proving.standalone_env import Clock, InstallFailed, TimedOut, cle
 WHEEL, SDIST, HATCH = "tool.hatch.build.targets.wheel", "tool.hatch.build.targets.sdist", "tool.hatch.build"
 PYTEST = "tool.pytest.ini_options"
 STEP = "installs alone"
-WHOLE_STEP = "one install has it all"
+WHOLE_STEP = "one install"
 TIMEOUT = 300
 SHOWN = 12
 _EXTENDS = ("from pkgutil import extend_path\n\n# Parts of this package live in packages/, each a package of its own. This lets Python "

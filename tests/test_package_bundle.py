@@ -52,7 +52,7 @@ def shop(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_no_import_changes_and_the_main_package_still_has_everything(shop: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["apply", "--package", "tax", "--bundled"]) == 0, capsys.readouterr()
     said = capsys.readouterr().out
-    assert "pass     installs alone" in said and "pass     one install has it all" in said
+    assert "pass     installs alone" in said and "pass     one install " in said
     assert 'pip install "shop-tax @ git+https://github.com/someone/shop#subdirectory=packages/shop-tax"' in said
     assert (shop / "packages/shop-tax/src/shop/tax/rate.py").read_text() == FILES["src/shop/tax/rate.py"]
     assert (shop / "src/shop/sell.py").read_text() == FILES["src/shop/sell.py"] and not (shop / "src/shop/tax").exists()
