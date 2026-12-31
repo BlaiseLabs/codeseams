@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from codeseams.key_guard import scrub
+from codeseams.move_paths import source_root
 from codeseams.move_python import Move
 from codeseams.proof_commands import Ran, compare_output, describe, run_command, tail
 from codeseams.proof_cycles import arrow, cycles, import_graph, new_cycles
@@ -167,6 +168,8 @@ def import_roots(work: Path) -> list[str]:
         return []
     packages = {path.parent for path in files if path.name == "__init__.py"}
     tops = {folder.parent.as_posix() for folder in packages if folder.parent not in packages}
+    inside = {"/".join(path.parts[:depth]) for path in files if (depth := source_root(work, list(path.parts[:-1])))}
+    tops = {top for top in tops if not any(top == root or top.startswith(f"{root}/") for root in inside)} | inside
     first = (["src"] if any(path.parts[0] == "src" for path in files) else []) + ["."]
     return [*first, *sorted(tops - set(first))]
 

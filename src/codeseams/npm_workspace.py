@@ -25,20 +25,36 @@ def read_manifest(text: str) -> dict:
     return data
 
 
-def add_npm_member(text: str | None, folder: str, dist: str, version: str, root_name: str) -> str:
+def add_npm_member(text: str | None, folder: str, dist: str, version: str, root_name: str, bundled: bool = False) -> str:
     """Return package.json text that lists *folder* in `workspaces` and depends on *dist* at *version*.
 
     With no package.json a minimal private root is made. A `workspaces` pattern that already matches the folder is
-    not added again. The root depends on the package so a reader sees where its old imports now come from.
+    not added again. *bundled* makes npm pack the package inside the root one, so it needs no registry entry. The root depends on the package so a reader sees where its old imports now come from.
     """
     if text is None:
         data = {"name": root_name, "private": True, "workspaces": [folder],
                 "dependencies": {dist: ROOT_RANGE_PREFIX + version}}
+        if bundled:
+            data["bundleDependencies"] = [dist]
         return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     data = read_manifest(text)
     _add_workspace(data, folder)
     _add_dependency(data, dist, ROOT_RANGE_PREFIX + version)
+    if bundled:
+        _bundle(data, dist)
     return _dumped(data, text)
+
+
+def _bundle(data: dict, dist: str) -> None:
+    """List *dist* among the packages npm packs inside this one, under whichever of npm's two names is there."""
+    key = "bundledDependencies" if "bundledDependencies" in data else "bundleDependencies"
+    listed = data.setdefault(key, [])
+    if listed is True:
+        return
+    if not isinstance(listed, list):
+        raise NpmWorkspaceError(f"package.json {key} is not a list.")
+    if dist not in listed:
+        listed.append(dist)
 
 
 def _add_workspace(data: dict, folder: str) -> None:

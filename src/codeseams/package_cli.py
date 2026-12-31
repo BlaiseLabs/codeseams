@@ -12,6 +12,7 @@ from codeseams.exits import ExitCode
 from codeseams.forecast import Ask, OneModel
 from codeseams.models import MissingKey, Model, ModelError, UnusableAnswer, ask_json
 from codeseams.models import load as load_model
+from codeseams.package_groups import Group, all_groups
 from codeseams.package_js import PackageScan, find_js_packages
 from codeseams.package_map import PackageMapError
 from codeseams.package_map_file import MAP_FILE, map_entries, render_map, write_map
@@ -24,6 +25,7 @@ from codeseams.usage import Counted, Usage
 PROMPT_SOURCE_LIMIT = 6_000
 _STDLIB_LABEL = {"python": "Standard library", "javascript": "Node built-ins"}
 USE_MAX_TOKENS = 100
+FULL_CARDS = 6
 USE_WORDS = 35  # tokens a one-line answer should take
 # A use answer is {"use": "one line"}.
 USE_SCHEMA: dict[str, object] = {"type": "object", "required": ["use"],
@@ -52,12 +54,14 @@ def run_packages(root: Path, settings: object, as_json: bool, stdout: TextIO, st
         print(f"Packages error: {str(error).rstrip('.')}. {usage.line()}", file=stderr)
         return ExitCode.TOOL_ERROR
     suggestions = [_suggestion(item) for item in found.merges]
+    known = {item.unit.name for item in found.candidates}
+    groups = [item for item in all_groups(root, settings, lambda _: None) if item.folder not in known or item.moves]
     if as_json:
-        report = {"candidates": cards, "merge_suggestions": suggestions, "skipped": found.skipped,
+        report = {"candidates": cards, "groups": [item.as_json() for item in groups], "merge_suggestions": suggestions, "skipped": found.skipped,
                   "unusable": asked.unusable, "usage": usage.as_json()}
         print(json.dumps(report, indent=2), file=stdout)
     else:
-        print("\n".join(render(cards, suggestions, usage, asked.unusable)), file=stdout)
+        print("\n".join(render(cards, suggestions, usage, asked.unusable, groups)), file=stdout)
     return ExitCode.CLEAN
 
 
@@ -175,9 +179,11 @@ def _suggestion(facts: Facts) -> dict[str, object]:
 
 
 def render(cards: list[dict[str, object]], suggestions: list[dict[str, object]], usage: Usage,
-           unusable: list[dict[str, str]] | None = None) -> list[str]:
+           unusable: list[dict[str, str]] | None = None, groups: list[Group] | None = None) -> list[str]:
     """Write the cards, the merge suggestions, any unusable answers and the model use as plain terminal lines."""
-    lines = _card_lines(cards)
+    grouped = {path for item in groups or [] for path in [*item.files, item.folder]}
+    shown = [card for card in cards if card["name"] not in grouped]
+    lines = [*_group_lines(groups or []), *([""] if groups and shown else []), *(_card_lines(shown) if shown or not groups else [])]
     if suggestions:
         lines += ["", "Too thin to stand alone. Merge these into the module that uses them most."]
     for item in suggestions:
@@ -193,13 +199,31 @@ def render(cards: list[dict[str, object]], suggestions: list[dict[str, object]],
     return lines
 
 
+def _group_lines(groups: list[Group]) -> list[str]:
+    """Write the packages that are spread over files, with what has to move before each could be one."""
+    if not groups:
+        return []
+    count = len(groups)
+    lines = [f"{count} part{'s' * (count != 1)} of the code could be {'packages' if count != 1 else 'a package'} once {'their' if count != 1 else 'its'} files sit together."]
+    for item in groups:
+        moving = sum(map(len, item.moves.values()))
+        lines += ["", f"{item.folder} ({item.lines:,} lines in {len(item.files)} files)",
+                  f"  To move first: {moving} file{'s' * (moving != 1)}" if moving else "  Its files already sit together.",
+                  f"  Used by {item.used_by} other file{'s' * (item.used_by != 1)}, through {len(item.names)} name{'s' * (len(item.names) != 1)}",
+                  f"  Third-party: {', '.join(item.third_party) or 'none'}"]
+        if item.needs:
+            lines.append(f"  Needs {' and '.join(item.needs)}, so make {'those' if len(item.needs) > 1 else 'that'} a package first.")
+    return [*lines, "", "To see the moves, run seams folders --packages. Add --move to make them.",
+            "Then seams apply --package NAME --bundled makes one a package that your main package still carries."]
+
+
 def _card_lines(cards: list[dict[str, object]]) -> list[str]:
-    """Write one block per candidate card."""
+    """Write one block per candidate card, and one line for each after the first few."""
     if not cards:
         return ["No module could stand alone as a package."]
     count = len(cards)
     lines = [f"{count} module{'s' if count != 1 else ''} could stand alone as {'packages' if count != 1 else 'a package'}."]
-    for card in cards:
+    for card in cards[:FULL_CARDS]:
         needs = card["dependencies"]
         tests = card["test_files"]
         lines += ["", f"{card['name']} ({card['lines']} lines)",
@@ -208,4 +232,6 @@ def _card_lines(cards: list[dict[str, object]]) -> list[str]:
                   f"  {_STDLIB_LABEL.get(card['language'], 'Standard library')}: {', '.join(needs['stdlib']) or 'none'}",
                   f"  Third-party: {', '.join(needs['third_party']) or 'none'}",
                   f"  Tests: {card['tests']}" + (f" ({', '.join(tests)})" if tests else "")]
+    if len(cards) > FULL_CARDS:
+        lines += ["", "Smaller ones.", *(f"  {card['name']} ({card['lines']} lines). {card['use']}" for card in cards[FULL_CARDS:])]
     return lines

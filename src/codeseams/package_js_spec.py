@@ -52,6 +52,7 @@ class JsSpec:
     root_name: str
     lock: bool
     language: str = "javascript"
+    bundled: bool = False
 
     @property
     def import_name(self) -> str:

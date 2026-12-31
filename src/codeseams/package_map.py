@@ -7,6 +7,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from codeseams.package_homes import bundled_folders
 from codeseams.package_map_js import js_entry, js_exports
 from codeseams.package_text import NO_DESCRIPTION, shorten, written_use
 from codeseams.workspace_toml import WorkspaceError, normalize, read, requirement_name
@@ -45,7 +46,8 @@ class Package:
 
 def find_workspace_packages(root: Path) -> list[Package]:
     """Return every member of the root's uv and npm workspace config, sorted by package name."""
-    found = [_python_package(root, folder) for folder in _uv_members(root)]
+    data = _toml(root / "pyproject.toml") if (root / "pyproject.toml").is_file() else {}
+    found = [_python_package(root, folder) for folder in dict.fromkeys([*_uv_members(root), *bundled_folders(root, data)])]
     found += [_npm_package(root, folder) for folder in _npm_members(root)]
     return sorted(found, key=lambda item: (item.name, item.folder))
 
@@ -122,7 +124,7 @@ def _import_head(folder: Path, name: str) -> Path | None:
         for path in (base / wanted / "__init__.py", base / f"{wanted}.py"):
             if path.is_file():
                 return path
-    others = sorted(folder.glob("src/*/__init__.py")) or sorted(
+    others = sorted(folder.glob("src/*/__init__.py")) or sorted(folder.glob("src/*/*/__init__.py")) or sorted(
         path for path in folder.glob("*/__init__.py") if path.parent.name not in {"tests", "test"})
     return others[0] if others else None
 

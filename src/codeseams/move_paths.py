@@ -22,10 +22,25 @@ def canonical_name(root: Path, path: str) -> str:
     parts = path_parts(path)
     folders = path.split("/")[:-1]
     depth = _package_top(root, folders)
+    inside = source_root(root, folders)
+    if inside:
+        return ".".join(parts[inside:])
     if depth < len(folders):
         return ".".join(parts[depth:])
     start = 1 if folders[:1] == ["src"] else 0
     return ".".join(parts[start:])
+
+
+def source_root(root: Path, folders: list[str]) -> int:
+    """Return how many leading folders lead to the src folder of a package inside the project, or 0 when there is none.
+
+    A package may give one folder of a bigger import name, such as packages/shop-money/src/shop/money, and then no
+    __init__.py says where the name starts.
+    """
+    for end in range(len(folders) - 1, 0, -1):
+        if folders[end] == "src" and (root / "/".join(folders[:end]) / "pyproject.toml").is_file():
+            return end + 1
+    return 0
 
 
 def _package_top(root: Path, folders: list[str]) -> int:
@@ -43,6 +58,8 @@ def module_names(root: Path, path: str) -> set[str]:
     names = {".".join(parts), canonical_name(root, path), ".".join(parts[_package_top(root, folders):])}
     if folders[:1] == ["src"]:
         names.add(".".join(parts[1:]))
+    if inside := source_root(root, folders):
+        names = {".".join(parts), ".".join(parts[inside:])}
     return {name for name in names if name}
 
 

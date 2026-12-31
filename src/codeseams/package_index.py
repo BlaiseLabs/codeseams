@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from codeseams.move_paths import module_names, resolve
+from codeseams.package_homes import package_homes
 from codeseams.source_files import _SKIPPED_DIRECTORIES, _git_ignored, _is_virtual_environment, _matches_exclude
 
 JS_INDEX_FILES = frozenset(f"index{suffix}" for suffix in (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"))
@@ -36,6 +37,11 @@ class SourceIndex:
     texts: dict[str, str] = field(default_factory=dict)
     dotted: dict[str, str] = field(default_factory=dict)
     skipped: list[str] = field(default_factory=list)
+    homes: dict[str, str] = field(default_factory=dict)
+
+    def package_of(self, path: str) -> str:
+        """Return the package inside the project that a file belongs to, or an empty string."""
+        return next((name for folder, name in self.homes.items() if path.startswith(f"{folder}/")), "")
 
 
 def is_test_path(path: str) -> bool:
@@ -61,7 +67,7 @@ def is_test_file(path: str) -> bool:
 
 def build_index(root: Path, settings: object) -> SourceIndex:
     """Parse every included Python file under the root. A file that fails to parse is listed in skipped."""
-    index = SourceIndex()
+    index = SourceIndex(homes=package_homes(root))
     for path in _python_paths(root, settings):
         relative = path.relative_to(root).as_posix()
         try:

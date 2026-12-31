@@ -28,6 +28,7 @@ from codeseams.source_files import is_js, is_test_path
 
 CROWDED = 40  # files directly in one folder, more than fit on a screen
 NEARLY = 3  # this many outside files or fewer and a group is close to standing alone
+PACKAGES = ":packages"
 PURPOSE_LENGTH = 140
 ANSWER_TOKENS = 12_000
 VAGUE = ("utils", "helpers", "common", "misc", "core", "shared", "other")
@@ -41,10 +42,15 @@ def crowded_folders(files: list[str]) -> list[tuple[str, int]]:
 
 
 def run_folders(root: Path, folder: str, settings: Any, groups: Callable[[], CallGroups | None], as_json: bool,
-                stdout: TextIO, stderr: TextIO, move: bool = False, tests: str | None = None) -> ExitCode:
-    """Suggest subfolders for one folder, or for every crowded folder when none is named, and move the files on *move*."""
+                stdout: TextIO, stderr: TextIO, move: bool = False, tests: str | None = None, given: str | None = None) -> ExitCode:
+    """Suggest subfolders for one folder, or for every crowded folder when none is named, and move the files on *move*.
+
+    *given* is a file with folders to use as they are, or PACKAGES for those that could be packages. Neither asks a model.
+    """
     if move and not forecast.only() and (code := _not_ready(root, stderr)):
         return code
+    if given:
+        return _run_given(root, folder, settings, as_json, stdout, stderr, move, tests, given)
     try:
         files = source_files(root, warn=lambda message: print(message, file=stderr))
         chosen = [Path(folder).as_posix()] if folder else [name for name, _ in crowded_folders([file.path for file in files])]
@@ -77,6 +83,64 @@ def run_folders(root: Path, folder: str, settings: Any, groups: Callable[[], Cal
     else:
         print("\n".join([*said, *models.lines()]), file=stdout)
     return code
+
+
+def _run_given(root: Path, folder: str, settings: Any, as_json: bool, stdout: TextIO, stderr: TextIO, move: bool,
+               tests: str | None, given: str) -> ExitCode:
+    """Show or make folders nobody has to be asked about, those of a file or those that could be packages."""
+    from codeseams.package_groups import all_groups, as_folders
+
+    try:
+        if given == PACKAGES:
+            found = as_folders(all_groups(root, settings, lambda message: print(message, file=stderr)))
+        else:
+            found = read_folders(root, given)
+    except (FoldersFileError, HelperError, OSError) as error:
+        print(f"{error}", file=stderr)
+        return ExitCode.TOOL_ERROR
+    found = [item for item in found if not folder or item["folder"] == Path(folder).as_posix()]
+    uses = project_imports(root) if found else {}
+    for item in found:
+        item["groups"] = [{**_group("", {**group, "folder": group["folder"]}, set(group["files"]), uses), "package": group.get("package", False)}
+                          for group in item["groups"]]
+    if not found:
+        print(json.dumps({"folders": []}) if as_json else "Nothing has to move.", file=stdout)
+        return ExitCode.CLEAN
+    if not as_json:
+        print("\n".join(line for item in found for line in _show(item)), file=stdout, flush=True)
+    code, result, said = ExitCode.CLEAN, {}, ["Nothing was moved. Add --move to do it on a new branch.",
+                                              "To change a name or a file's place, save it with --json, edit it and give it back with --use FILE."]
+    if move:
+        code, result, said = _move(root, found, settings, tests, stderr)
+    print(json.dumps({"folders": found, **result}, indent=2) if as_json else "\n".join(said), file=stdout)
+    return code
+
+
+class FoldersFileError(Exception):
+    """The file given with --use does not say which files go where."""
+
+
+def read_folders(root: Path, given: str) -> list[dict[str, Any]]:
+    """Read folders a person wrote or edited, in the shape --json prints. Every file must be there and go to one place."""
+    try:
+        listed = json.loads((root / given).read_text(encoding="utf-8"))["folders"]
+        found = [{"folder": str(item["folder"]), "files": 0, "stay": [], "groups": [
+            {"folder": Path(group["folder"]).as_posix(), "purpose": str(group.get("purpose", "")), "files": [str(path) for path in group["files"]],
+             "package": bool(group.get("package", False))} for group in item["groups"]]} for item in listed]
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError) as error:
+        raise FoldersFileError(f"{given} is not a folders file ({type(error).__name__}: {error}). seams folders --json shows the shape. "
+                               "Nothing was changed.") from error
+    files = [path for item in found for group in item["groups"] for path in group["files"]]
+    twice = next((path for path, count in Counter(files).items() if count > 1), None)
+    gone = next((path for path in files if not (root / path).is_file()), None)
+    if twice or gone:
+        raise FoldersFileError(f"{given} names {twice or gone}, which {'goes to two folders' if twice else 'is not there'}. Nothing was changed.")
+    outside = next((group["folder"] for item in found for group in item["groups"] if group["folder"].startswith(("/", ".."))), None)
+    if outside:
+        raise FoldersFileError(f"{given} would put files in {outside}, which is outside the project. Nothing was changed.")
+    for item in found:
+        item["files"] = sum(len(group["files"]) for group in item["groups"])
+    return found
 
 
 def _not_ready(root: Path, stderr: TextIO) -> ExitCode | None:
@@ -196,18 +260,25 @@ def _group(folder: str, item: dict[str, Any], files: set[str], uses: dict[str, s
     """Say what a group leans on outside itself and who uses it, which decides whether it could be reused."""
     needs = {target for path in files for target in uses.get(path, ()) if target not in files}
     users = {path for path, targets in uses.items() if path not in files and targets & files and not is_test_path(Path(path))}
-    place = "" if folder == "." else f"{folder}/"
+    place = "" if folder in ("", ".") else f"{folder}/"
     return {"folder": f"{place}{item['folder']}", "purpose": str(item.get("purpose", "")), "files": sorted(files),
             "needs": sorted(needs), "used_by": len(users)}
 
 
 def _show(found: dict[str, Any]) -> list[str]:
-    lines = [f"{found['folder']} holds {found['files']} files. {len(found['groups'])} subfolders would sort them.", ""]
+    lines = [_title(found), ""]
     for item in found["groups"]:
-        lines += [f"  {item['folder']}, {len(item['files'])} files", f"      {item['purpose']}", f"      {_reuse(item)}"]
+        lines += [f"  {item['folder']}, {len(item['files'])} files", *([f"      {item['purpose']}"] if item["purpose"] else []), f"      {_reuse(item)}"]
     if found["stay"]:
         lines.append(f"  {len(found['stay'])} would stay where they are.")
     return [*lines, ""]
+
+
+def _title(found: dict[str, Any]) -> str:
+    count, files = len(found["groups"]), found["files"]
+    if "stay" in found and not found["stay"] and any("package" in item for item in found["groups"]):
+        return f"{files} file{'s' * (files != 1)} would move out of {found['folder']}."
+    return f"{found['folder']} holds {files} files. {count} subfolder{'s' * (count != 1)} would sort them."
 
 
 def _reuse(item: dict[str, Any]) -> str:

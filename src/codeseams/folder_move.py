@@ -25,6 +25,7 @@ from codeseams.source_files import is_js, is_test_path
 
 ROUTED = {"app", "pages", "routes"}
 _CODE = (".mts", ".cts")
+_ENDINGS = (".js", ".mjs", ".ts", ".jsx", ".tsx")
 _SKIP_STEPS = frozenset({"cycles", "syntax trees", "old imports"})
 
 
@@ -265,11 +266,33 @@ def plan_all(root: Path, found: list[dict[str, Any]]) -> tuple[Project | None, P
     script = Project(root) if any(is_js(path) or path.endswith(_CODE) for path in files) else None
     python = PythonProject(root) if any(path.endswith(".py") for path in files) else None
     plan = plan_folders(script, found) if script else FolderPlan()
+    if script:
+        plan.added.update(_index_files(script, found, plan.moves))
     if python:
         wanted = {path: (group["folder"], group.get("purpose", "")) for item in found for group in item["groups"] for path in group["files"]}
         plan_python(python, wanted, plan)
         plan.documents = sorted({*plan.documents, *_documents(python, plan.moves)})
     return script, python, plan
+
+
+def _index_files(project: Project, found: list[dict[str, Any]], moves: dict[str, str]) -> dict[str, str]:
+    """Write the index file a JS or TS folder needs to be a package. It passes on what the rest of the project uses."""
+    added = {}
+    now = {moves.get(path, path): path for path in project.code}
+    for folder in sorted({group["folder"] for item in found for group in item["groups"] if group.get("package")}):
+        inside = {old for new, old in now.items() if new.startswith(f"{folder}/") and not is_test_path(Path(old))}
+        if not inside or any(_stem(new) == "index" and posixpath.dirname(new) == folder for new in now):
+            continue
+        written = [(target, item["text"]) for path in project.code if path not in inside
+                   for item in project.facts[path].get("paths", []) if (target := project.target(path, item["text"])) in inside]
+        lines = []
+        for path in sorted({target for target, _ in written}):
+            new = moves.get(path, path)
+            ending = next((posixpath.splitext(text)[1] for _, text in written if posixpath.splitext(text)[1] in _ENDINGS), "")
+            lines.append(f'export * from "./{posixpath.splitext(new[len(folder) + 1:])[0]}{ending}";')
+        script = any(path.endswith((".ts", ".tsx", ".mts", ".cts")) for path in inside)
+        added[f"{folder}/index.{'ts' if script else 'js'}"] = "\n".join(lines) + "\n"
+    return added
 
 
 def _change(work: Path, branch: str, report: ApplyReport, projects: tuple[Project | None, PythonProject | None], plan: FolderPlan,

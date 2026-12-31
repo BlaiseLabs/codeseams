@@ -76,7 +76,7 @@ def _join_workspace(work: Path, spec: JsSpec) -> None:
     path = work / "package.json"
     text = path.read_text(encoding="utf-8") if path.is_file() else None
     try:
-        path.write_text(add_npm_member(text, spec.folder, spec.dist, START_VERSION, spec.root_name), encoding="utf-8")
+        path.write_text(add_npm_member(text, spec.folder, spec.dist, START_VERSION, spec.root_name, spec.bundled), encoding="utf-8")
     except NpmWorkspaceError as error:
         raise PackageError(f"{error} The package was not made.") from error
 

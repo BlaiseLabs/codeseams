@@ -178,6 +178,11 @@ def _add_apply_options(parser: argparse.ArgumentParser) -> None:
     source.add_argument("--plan", dest="plan_file", help="Plan file to apply (default seams.plan.toml).")
     source.add_argument("--package", dest="package", metavar="CANDIDATE",
                         help="Make this candidate from seams packages a uv or npm workspace package. No model.")
+    parser.add_argument("--bundled", action="store_true",
+                        help="With --package, let the main package carry the new one. No import changes, one install still gives "
+                             "everything, and nothing new goes on PyPI or npm.")
+    parser.add_argument("--with", action="append", dest="along", metavar="FOLDER", default=[],
+                        help="With --bundled, put this folder in the same package. Can be given more than once.")
     parser.add_argument("--no-tests-ok", action="store_true", dest="no_tests_ok",
                         help="With --package, pass the standalone-install step when no tests moved with the package.")
     parser.add_argument("--move-published-entry-points", action="store_true", dest="move_published_entry_points",
@@ -226,7 +231,12 @@ def _add_split_options(parser: argparse.ArgumentParser) -> None:
 def _add_folders_options(parser: argparse.ArgumentParser) -> None:
     """Add the seams folders folder and options."""
     parser.add_argument("folder", nargs="?", default="", help="The folder to sort, such as src/lib. By default every crowded one.")
-    parser.add_argument("--move", action="store_true", help="Move the files on a new branch and update the import paths, in "
+    given = parser.add_mutually_exclusive_group()
+    given.add_argument("--packages", action="store_const", const=":packages", dest="given",
+                       help="Put the files together that could be a package of their own. No model.")
+    given.add_argument("--use", metavar="FILE", dest="given",
+                       help="Use the folders in this file, which has the shape --json prints, so you can edit a suggestion first. No model.")
+    parser.add_argument("--move", action="store_true", help="Move the files on a new branch and update the imports, in Python, "
                                                             "JavaScript and TypeScript. Paths changed in tests are listed.")
     parser.add_argument("--tests", metavar="COMMAND", help="How the project runs its tests. By default Seams works it out.")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Write the result as JSON.")
@@ -398,7 +408,7 @@ def _dispatch(namespace: argparse.Namespace, settings: object, stderr: TextIO | 
 
         output = stderr if stderr is not None else _stderr()
         return run_folders(_cwd(), namespace.folder, settings, lambda: _optional_groups(settings, output), namespace.as_json,
-                           sys.stdout, output, namespace.move, namespace.tests)
+                           sys.stdout, output, namespace.move, namespace.tests, namespace.given)
     print(f"seams {namespace.command} is not built yet.")
     return ExitCode.TOOL_ERROR
 
@@ -979,7 +989,10 @@ def _run_apply(namespace: argparse.Namespace, settings: object, stderr: TextIO |
         from codeseams.package_apply import run_package_apply
 
         return run_package_apply(_cwd(), namespace.package, settings, namespace.as_json, output,
-                                 namespace.no_tests_ok)
+                                 namespace.no_tests_ok, namespace.bundled, namespace.along)
+    if namespace.bundled or namespace.along:
+        print("--bundled and --with go with --package.", file=output)
+        return ExitCode.TOOL_ERROR
     from codeseams.apply_cli import missing_runtime, run_apply
 
     missing = missing_runtime(_cwd(), namespace.plan_file or "seams.plan.toml")

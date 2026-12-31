@@ -24,6 +24,7 @@ from codeseams.package_index import (
 from codeseams.package_text import code_lines
 
 NAMES_PER_LINES = 10
+WHOLE, WHOLE_FILES = 0.6, 20  # a folder with this much of the code in this many files is the project, not a part of it
 
 
 @dataclass
@@ -53,6 +54,7 @@ class Facts:
     stdlib: set[str]
     third_party: set[str]
     tests: list[str]
+    packages: set[str] = field(default_factory=set)  # packages inside the project that it needs
 
 
 def find_packages(root: Path, settings: object) -> tuple[SourceIndex, list[Facts], list[Facts]]:
@@ -60,15 +62,20 @@ def find_packages(root: Path, settings: object) -> tuple[SourceIndex, list[Facts
     index = build_index(root, settings)
     refs = {path: references(index, path) for path in index.trees}
     lines = {path: code_lines(index.texts[path], index.trees[path]) for path in index.trees}
-    facts = gather(units([*index.trees, *index.skipped], index.skipped), refs, lines,
-                   lambda path, ref: used_names(index, path, ref), STDLIB)
+    found = [unit for unit in units([*index.trees, *index.skipped], index.skipped) if not index.package_of(unit.name)]
+    facts = gather(found, refs, lines, lambda path, ref: used_names(index, path, ref), STDLIB, index.package_of)
     candidates, merges = select(facts, settings.get("package_min_lines", 50))
     return index, candidates, merges
 
 
 def select(facts: list[Facts], minimum: int) -> tuple[list[Facts], list[Facts]]:
-    """Split the modules into candidates and merge suggestions, each sorted by lines from most to fewest."""
-    usable = [item for item in facts if item.clean and item.names and item.lines >= minimum]
+    """Split the modules into candidates and merge suggestions, each sorted by lines from most to fewest.
+
+    The folder that holds nearly all the code is the project itself. It would hide every part inside it, so it is left out.
+    """
+    total = sum(item.lines for item in facts if not item.unit.directory)
+    usable = [item for item in facts if item.clean and item.names and item.lines >= minimum
+              and not (item.unit.directory and len(item.unit.files) >= WHOLE_FILES and item.lines > WHOLE * total)]
     candidates = [item for item in usable if len(item.names) * NAMES_PER_LINES <= item.lines]
     merges = [item for item in usable if len(item.names) * NAMES_PER_LINES > item.lines]
     candidates = _outermost(candidates)
@@ -95,22 +102,27 @@ def units(files: list[str], skipped: list[str], language: str = "python") -> lis
 
 
 def gather(units_: list[Unit], refs: dict[str, list[Ref]], lines: dict[str, int],
-           names_of: Callable[[str, Ref], set[str]], stdlib: frozenset[str]) -> list[Facts]:
-    """Work out the facts of every module that holds no file that failed to parse."""
-    return [_facts(refs, unit, lines, names_of, stdlib) for unit in units_ if not unit.broken]
+           names_of: Callable[[str, Ref], set[str]], stdlib: frozenset[str],
+           package_of: Callable[[str], str] = lambda _: "") -> list[Facts]:
+    """Work out the facts of every module that holds no file that failed to parse.
+
+    *package_of* names the package inside the project a file belongs to. Needing one of those is like needing an outside one.
+    """
+    return [_facts(refs, unit, lines, names_of, stdlib, package_of) for unit in units_ if not unit.broken]
 
 
 def _facts(refs: dict[str, list[Ref]], unit: Unit, lines: dict[str, int], names_of: Callable[[str, Ref], set[str]],
-           stdlib: frozenset[str]) -> Facts:
+           stdlib: frozenset[str], package_of: Callable[[str], str]) -> Facts:
     """Work out one module's imports, lines, outside callers and movable tests."""
     own = [path for path in unit.files if not is_test_path(path)]
     outward = [ref for path in own for ref in refs[path]]
-    clean = all(ref.target is None and ref.external or ref.target is not None and unit.holds(ref.target)
+    clean = all(ref.target is None and ref.external or ref.target is not None and (unit.holds(ref.target) or package_of(ref.target))
                 for ref in outward)
+    packages = {name for ref in outward if ref.target and not unit.holds(ref.target) and (name := package_of(ref.target))}
     externals = {ref.external for ref in outward if ref.external}
     names, callers = _callers(refs, unit, names_of)
     return Facts(unit, clean, sum(lines[path] for path in own), names, callers,
-                 externals & stdlib, externals - stdlib, _movable_tests(refs, unit))
+                 externals & stdlib, externals - stdlib, _movable_tests(refs, unit), packages)
 
 
 def _callers(refs: dict[str, list[Ref]], unit: Unit, names_of: Callable[[str, Ref], set[str]]) -> tuple[set[str], Counter]:
