@@ -64,22 +64,28 @@ jobs:
           cp -r tests/fixtures/js_move_plain/before "$work/repo"
           (cd "$work/install" && npm init -y >/dev/null && npm install --no-audit --no-fund \
             "$GITHUB_WORKSPACE"/packs/*.tgz)
+          only="$work/only-node"
           # A PATH holding Node, npm and git alone, so any attempt to start Python fails.
           for program in node npm npx git; do
             source="$(command -v "$program")"
             if [ "$RUNNER_OS" = "Windows" ]; then
-              cp "$source"* "$work/only-node/" 2>/dev/null || true
+              # Git for Windows only runs from its own folder, so the folders go on the PATH as they are.
+              only="$only:$(dirname "$source")"
             else
               ln -s "$source" "$work/only-node/$program"
             fi
           done
-          seams="$work/install/node_modules/.bin/seams"
+          seams=("$work/install/node_modules/.bin/seams")
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # npm's shell launcher needs sed and dirname, which this PATH leaves out on purpose.
+            seams=(node "$work/install/node_modules/codeseams/bin/seams.js")
+          fi
           cd "$work/repo"
-          PATH="$work/only-node" "$seams" --version
-          PATH="$work/only-node" "$seams" score --facts
-          PATH="$work/only-node" "$seams" packages
+          PATH="$only" "${seams[@]}" --version
+          PATH="$only" "${seams[@]}" score --facts
+          PATH="$only" "${seams[@]}" packages
           set +e
-          PATH="$work/only-node" "$seams" models
+          PATH="$only" "${seams[@]}" models
           code=$?
           set -e
           test "$code" = 2
