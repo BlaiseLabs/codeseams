@@ -8,6 +8,7 @@ import socket
 from pathlib import Path
 
 import pytest
+from own_source import source_file
 from test_package_apply import _files, _git, _repo, _seams, clean_git  # noqa: F401  (clean_git is an autouse fixture)
 
 import codeseams.cli
@@ -211,7 +212,7 @@ def test_a_rolled_back_apply_and_undo_leave_packages_md_as_it_was(tmp_path: Path
 
 def test_the_map_modules_have_docstrings_and_short_functions() -> None:
     for name in ("package_map", "package_map_js", "package_map_file", "package_cli"):
-        tree = ast.parse((Path(__file__).parents[1] / "src" / "codeseams" / f"{name}.py").read_text(encoding="utf-8"))
+        tree = ast.parse(source_file(name).read_text(encoding="utf-8"))
         assert ast.get_docstring(tree), name
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):

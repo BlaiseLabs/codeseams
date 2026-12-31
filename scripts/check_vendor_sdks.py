@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-CORE_PATHS = ("src/codeseams", "js", "npm/helper")
+CORE_PATHS = ("src/codeseams", "packages", "js", "npm/helper")
 JS_SUFFIXES = {".js", ".mjs", ".cjs", ".ts", ".tsx"}
 JS_IMPORTS = (
     re.compile(r"\b(?:require|import)\s*\(\s*(['\"])([^'\"]+)\1\s*\)"),

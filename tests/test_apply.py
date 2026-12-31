@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from own_source import source_files
 
 import codeseams.apply
 import codeseams.cli
@@ -314,7 +315,7 @@ def test_every_import_form_in_the_fixture_is_covered() -> None:
 
 def test_the_package_does_not_import_rope() -> None:
     """No module of Seams imports rope, and running apply's modules leaves rope unloaded."""
-    for path in (ROOT / "src" / "codeseams").rglob("*.py"):
+    for path in source_files():
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             names = ([alias.name for alias in node.names] if isinstance(node, ast.Import)

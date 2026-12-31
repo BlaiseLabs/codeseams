@@ -13,6 +13,7 @@ import threading
 from pathlib import Path
 
 import pytest
+from own_source import source_file
 from uv_cache import BUILD_PACKAGES, seed
 
 import codeseams.cli
@@ -409,7 +410,7 @@ def test_uv_sync_offline_succeeds_and_no_registry_or_publish_step_runs(tmp_path:
 def test_the_new_modules_have_docstrings_and_short_functions() -> None:
     for name in ("package_spec", "package_checks", "package_files", "package_make", "package_apply",
                  "workspace_toml"):
-        tree = ast.parse((Path(__file__).parents[1] / "src" / "codeseams" / f"{name}.py").read_text(encoding="utf-8"))
+        tree = ast.parse(source_file(name).read_text(encoding="utf-8"))
         assert ast.get_docstring(tree), name
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):

@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from own_source import source_file
 from test_package_apply import (  # noqa: F401  (clean_git is autouse, no_model_or_network is asked for by name)
     _files,
     _git,
@@ -479,7 +480,7 @@ def test_choosing_a_python_candidate_never_starts_node(tmp_path: Path, monkeypat
 
 def test_the_new_modules_have_docstrings_and_short_functions() -> None:
     for name in ("package_js_spec", "package_js_files", "package_js_make", "npm_workspace", "package_apply"):
-        tree = ast.parse((ROOT / "src" / "codeseams" / f"{name}.py").read_text(encoding="utf-8"))
+        tree = ast.parse(source_file(name).read_text(encoding="utf-8"))
         assert ast.get_docstring(tree), name
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):

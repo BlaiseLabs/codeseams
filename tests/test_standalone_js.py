@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 import pytest
+from own_source import source_file
 from test_package_apply import _files, _git, _recording_proxy, _seams, clean_git  # noqa: F401
 from test_package_apply_js import SHOP, _repo, node  # noqa: F401  (node puts Node on the PATH for every test)
 from test_standalone import _alive
@@ -337,7 +338,7 @@ def test_a_python_package_runs_the_python_step_and_never_the_npm_one(tmp_path: P
 
 def test_the_step_modules_have_docstrings_and_short_functions() -> None:
     for name in ("proof_standalone_js", "standalone_npm", "standalone_runners"):
-        tree = ast.parse((ROOT / "src" / "codeseams" / f"{name}.py").read_text(encoding="utf-8"))
+        tree = ast.parse(source_file(name).read_text(encoding="utf-8"))
         assert ast.get_docstring(tree), name
         for node_ in ast.walk(tree):
             if isinstance(node_, (ast.FunctionDef, ast.AsyncFunctionDef)):

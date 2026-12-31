@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from model_servers import FIXTURES, fake_server
+from own_source import source_files
 from test_first_run import dead, scored_repo, use_servers
 from test_plan_guess_models import Logged
 
@@ -294,8 +295,9 @@ def test_no_model_request_carries_the_usage_figures(repo, capsys) -> None:
 
 
 def test_no_code_that_speaks_to_a_model_reads_the_usage_or_the_prices() -> None:
-    providers = Path(__file__).parents[1] / "src" / "codeseams" / "models"
-    for path in providers.glob("*.py"):
+    providers = [path for path in source_files() if path.parent.name == "models"]
+    assert providers
+    for path in providers:
         text = path.read_text(encoding="utf-8")
         assert "codeseams.usage" not in text and "codeseams.prices" not in text, path.name
 

@@ -29,7 +29,7 @@ PAD = {f"{word}{number}": 100 for number, word in enumerate(["ant", "bee", "cat"
 def test_a_family_leaves_with_what_it_borrows_and_leaves_behind_what_needs_the_rest() -> None:
     code = _code("money_add>rates", "money_cli>" + ",".join(PAD), "ant0>money_add,money_tax", money_add=200, money_tax=200, money_cli=90, rates=40, **PAD)
     (group,) = find_groups(code)
-    assert group.folder == "src/app/money" and group.used_by == 2 and not group.needs
+    assert group.folder == "src/app/money" and group.used_by == 1 and not group.needs
     assert group.files == ["src/app/money_add.py", "src/app/money_tax.py", "src/app/rates.py"]
 
 

@@ -66,7 +66,7 @@ def executable_path(target: str) -> Path:
 def source_digest() -> str:
     """Hash everything that goes into a build, so an unchanged tree reuses the last one."""
     digest = hashlib.sha256()
-    for path in [*sorted((ROOT / "src" / "codeseams").rglob("*.py")), ROOT / "uv.lock", Path(__file__).resolve()]:
+    for path in [*sorted((ROOT / "src" / "codeseams").rglob("*.py")), *sorted((ROOT / "packages").rglob("*.py")), ROOT / "pyproject.toml", ROOT / "uv.lock", Path(__file__).resolve()]:
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + path.read_bytes())
     return digest.hexdigest()
 

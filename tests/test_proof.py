@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from own_source import source_files
 
 import codeseams.apply
 import codeseams.cli
@@ -592,7 +593,7 @@ def test_a_plan_that_moves_nothing_shows_skipped_with_zero_compared(tmp_path: Pa
 
 def test_the_proof_modules_import_no_model_code() -> None:
     """The proof is plain scripts. None of its modules imports the model package or a vendor SDK."""
-    for path in sorted((ROOT / "src" / "codeseams").glob("proof*.py")):
+    for path in source_files("proof*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
         imported |= {node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}

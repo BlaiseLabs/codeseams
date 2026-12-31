@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 import pytest
+from own_source import source_file
 from test_package_apply import SHOP, _files, _git, _recording_proxy, _repo, _seams, clean_git  # noqa: F401
 
 import codeseams.standalone_env
@@ -258,7 +259,7 @@ def test_a_failing_moved_test_is_named_with_the_counts_and_apply_rolls_back(
 
 def test_the_step_modules_have_docstrings_and_short_functions() -> None:
     for name in ("proof_standalone", "standalone_env"):
-        tree = ast.parse((Path(__file__).parents[1] / "src" / "codeseams" / f"{name}.py").read_text(encoding="utf-8"))
+        tree = ast.parse(source_file(name).read_text(encoding="utf-8"))
         assert ast.get_docstring(tree), name
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):

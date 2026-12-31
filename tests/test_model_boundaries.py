@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from own_source import source_files
 
 from codeseams import models
 from codeseams.models import ModelError, load
@@ -15,11 +16,10 @@ from codeseams.models import ModelError, load
 
 def test_source_never_imports_a_model_vendor_sdk() -> None:
     """Keep the core HTTP-only even if an SDK becomes installed incidentally."""
-    source = Path(__file__).parents[1] / "src" / "codeseams"
     forbidden = {"openai", "anthropic", "google", "ollama"}
     imports = [
         name
-        for path in source.rglob("*.py")
+        for path in source_files()
         for name in _imports(path)
         if name.split(".", 1)[0] in forbidden
     ]
