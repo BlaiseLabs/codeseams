@@ -35,7 +35,7 @@ anthropic = "codeseams.models.anthropic_api:Anthropic"
 gemini = "codeseams.models.gemini_api:Gemini"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/codeseams"]
+packages = ["packages/codeseams-js-files/src/codeseams", "src/codeseams"]
 exclude = ["src/codeseams/pyproject.toml", "src/codeseams/uv.lock"]
 
 # The Node program that reads JS and TS, with the locked packages it needs. Run npm ci --prefix js before a build.
@@ -47,11 +47,11 @@ exclude = ["src/codeseams/pyproject.toml", "src/codeseams/uv.lock"]
 
 # The source package holds what the Python install needs and no study notes.
 [tool.hatch.build.targets.sdist]
-include = ["/src/codeseams", "/README.md", "/LICENSE"]
+include = ["/packages", "/src/codeseams", "/README.md", "/LICENSE"]
 exclude = ["/src/codeseams/pyproject.toml", "/src/codeseams/uv.lock"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["packages/codeseams-js-files/src", "src"]
 testpaths = ["tests"]
 
 [tool.ruff]
@@ -61,3 +61,6 @@ exclude = ["reference"]
 # Fixture trees are inputs and expected outputs of the mover, which must not reformat code.
 extend-exclude = ["tests/fixtures/py_move/before", "tests/fixtures/py_move/expected"]
 
+
+[tool.hatch.build]
+dev-mode-dirs = ["src", "packages/codeseams-js-files/src"]
