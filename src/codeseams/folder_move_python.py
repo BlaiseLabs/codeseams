@@ -218,32 +218,43 @@ class _Reader:
 
     def _module_for(self, node: ast.ImportFrom, base: str, alias: ast.alias) -> str:
         """Return how the module part must be written for one imported name."""
-        old = from_spelling(node.level, node.module or "")
-        sub = self.project.submodule(base, alias.name) if alias.name != "*" else None
-        target = sub or self.project.known.get(base)
-        hidden = self.project.known.get(f"{base}.{alias.name}")
-        if not sub and hidden and target and target.endswith("__init__.py") and self.path.startswith(posixpath.dirname(target) + "/"):
-            self._cannot(hidden, "imports a name that is both this file and something its package passes on, so it could mean either")
+        old, project = from_spelling(node.level, node.module or ""), self.project
+        sub = project.submodule(base, alias.name) if alias.name != "*" else None
         if sub:
             self.names[alias.asname or alias.name] = f"{base}.{alias.name}" if base else alias.name
+        else:
+            self._check_hidden(base, alias)
+        target, leaves = sub or project.known.get(base), bool(node.level) and self.path in self.moves
         if target is None:
-            if node.level and self.path in self.moves:
-                if self._is_folder(base):
-                    return self._relative(base)
-                self._cannot(self.path, "imports something beside it that Seams could not find")
-            return old
+            return self._not_a_file(base, old) if leaves else old
         self._reach(target, f"from {alias.name}")
-        if target not in self.moves and not (node.level and self.path in self.moves):
+        if target not in self.moves and not leaves:
             return old
-        new = self.moves.get(target, target)
-        parts = path_parts(new)[:-1] if sub else path_parts(new)
+        return self._respelled(node, old, target, bool(sub))
+
+    def _respelled(self, node: ast.ImportFrom, old: str, target: str, sub: bool) -> str:
+        """Write the module part for a file's new place, relative or not as it was. *sub* means the file itself is imported."""
+        parts = path_parts(self.moves.get(target, target))
+        parts = parts[:-1] if sub else parts
         if node.level:
             return self._relative(".".join(parts))
-        spelled = renamed(old, _as_file(base, target, bool(sub)), "/".join(parts) + "/__init__.py")
+        spelled = renamed(old, _as_file(target, sub), "/".join(parts) + "/__init__.py")
         if spelled is None:
             self._cannot(target, "imports it in a way Seams could not rewrite")
-            return old
-        return spelled
+        return spelled or old
+
+    def _check_hidden(self, base: str, alias: ast.alias) -> None:
+        """Hold back a file whose name its package also gives to something else, when a file beside it imports that name."""
+        package, hidden = self.project.known.get(base) or "", self.project.known.get(f"{base}.{alias.name}")
+        if hidden and package.endswith("__init__.py") and self.path.startswith(posixpath.dirname(package) + "/"):
+            self._cannot(hidden, "imports a name that is both this file and something its package passes on, so it could mean either")
+
+    def _not_a_file(self, base: str, old: str) -> str:
+        """Respell a relative import of a folder with no __init__.py. Anything else Seams could not find keeps the file in place."""
+        if self._is_folder(base):
+            return self._relative(base)
+        self._cannot(self.path, "imports something beside it that Seams could not find")
+        return old
 
     def _is_folder(self, dotted: str) -> bool:
         return (self.project.root / dotted.replace(".", "/")).is_dir()
@@ -283,25 +294,26 @@ class _Reader:
             return
         dotted = self.names[head.id]
         for step in reversed(steps):
-            target = self.project.submodule(dotted, step.attr)
             before, dotted = dotted, f"{dotted}.{step.attr}"
-            if target is None:
-                if self.project.known.get(dotted) is None and not self._is_prefix(dotted):
-                    return
-                continue
-            if target.endswith("__init__.py"):
-                continue
-            self._reach(target, "use")
-            if target in self.moves:
-                self.found.marks.append((self._span(step)[0], self._span(step)[1]))
-                new = renamed(dotted, target, self.moves[target])
-                if new is None or not new.startswith(f"{before}."):
-                    self._cannot(target, "uses it by its full dotted name")
-                else:
-                    end = self._span(step)[1]
-                    begin = self._span(step.value)[1]
-                    self._edit(begin, end, new[len(before):], "use")
+            target = self.project.submodule(before, step.attr)
+            if target and not target.endswith("__init__.py"):
+                self._used(step, target, before, dotted)
+                return
+            if target is None and dotted not in self.project.known and not self._is_prefix(dotted):
+                return
+
+    def _used(self, step: ast.Attribute, target: str, before: str, dotted: str) -> None:
+        """Respell the end of a dotted use that names a moving file."""
+        self._reach(target, "use")
+        if target not in self.moves:
             return
+        begin, end = self._span(step)
+        self.found.marks.append((begin, end))
+        new = renamed(dotted, target, self.moves[target])
+        if new is None or not new.startswith(f"{before}."):
+            self._cannot(target, "uses it by its full dotted name")
+        else:
+            self._edit(self._span(step.value)[1], end, new[len(before):], "use")
 
     def _is_prefix(self, dotted: str) -> bool:
         return any(name.startswith(f"{dotted}.") for name in self.project.known)
@@ -356,7 +368,7 @@ def _called(node: ast.Call) -> str:
     return called.attr if isinstance(called, ast.Attribute) else called.id if isinstance(called, ast.Name) else ""
 
 
-def _as_file(base: str, target: str, sub: bool) -> str:
+def _as_file(target: str, sub: bool) -> str:
     """Return the path whose module the text before `import` names, which is the folder when a file is imported from it."""
     if not sub:
         return target
@@ -492,20 +504,16 @@ def _named_by_path(project: PythonProject, home: list[str]) -> dict[str, str]:
         return {}
     wanted: dict[str, list[str]] = {}
     for path in home:
-        stem = path.removesuffix(".py")
-        wanted.setdefault("/".join(stem.split("/")[-2:]), []).append(path)
+        wanted.setdefault("/".join(path.removesuffix(".py").split("/")[-2:]), []).append(path)
         name = canonical_name(project.root, path)
         if "." in name:
             wanted.setdefault(name, []).append(path)
     pattern = re.compile(rf"(?<![\w.-])({'|'.join(map(re.escape, sorted(wanted, key=len, reverse=True)))})(?![\w-])")
     named: dict[str, str] = {}
     for path in project.tracked:
-        for text in _outside_text(project, path):
-            for match in pattern.finditer(text):
-                if path in project.trees and "/" not in match[1]:
-                    continue  # dotted names inside Python are read with their meaning, not as text
-                for item in wanted[match[1]]:
-                    named.setdefault(item, path)
+        found = {name for text in _outside_text(project, path) for name in pattern.findall(text)}
+        # Dotted names inside Python are read with their meaning, not as text.
+        named = {**{item: path for name in found if "/" in name or path not in project.trees for item in wanted[name]}, **named}
     return named
 
 

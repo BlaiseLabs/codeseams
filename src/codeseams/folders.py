@@ -29,6 +29,7 @@ from codeseams.source_files import is_js, is_test_path
 CROWDED = 40  # files directly in one folder, more than fit on a screen
 NEARLY = 3  # this many outside files or fewer and a group is close to standing alone
 PACKAGES = ":packages"
+EDIT_HINT = "To change a name or a file's place, save this with --json, edit it and give it back with --use FILE."
 PURPOSE_LENGTH = 140
 ANSWER_TOKENS = 12_000
 VAGUE = ("utils", "helpers", "common", "misc", "core", "shared", "other")
@@ -73,15 +74,22 @@ def run_folders(root: Path, folder: str, settings: Any, groups: Callable[[], Cal
     except (HelperError, ScoreError, ModelError, OSError) as error:
         print(f"{error}", file=stderr)
         return ExitCode.TOOL_ERROR
+    return _finish(root, found, (as_json, move, tests), settings, stdout, stderr, models)
+
+
+def _finish(root: Path, found: list[dict[str, Any]], options: tuple[bool, bool, str | None], settings: Any, stdout: TextIO, stderr: TextIO,
+            models: CallGroups | None = None) -> ExitCode:
+    """Show the folders and, when asked, move the files."""
+    as_json, move, tests = options
     if not as_json:
         print("\n".join(line for item in found for line in _show(item)), file=stdout, flush=True)
-    code, result, said = ExitCode.CLEAN, {}, ["Nothing was moved. Add --move to do it on a new branch."]
+    code, result, said = ExitCode.CLEAN, {}, ["Nothing was moved. Add --move to do it on a new branch.", EDIT_HINT]
     if move:
         code, result, said = _move(root, found, settings, tests, stderr)
     if as_json:
-        print(json.dumps({"folders": found, **result, **models.as_json()}, indent=2), file=stdout)
+        print(json.dumps({"folders": found, **result, **(models.as_json() if models else {})}, indent=2), file=stdout)
     else:
-        print("\n".join([*said, *models.lines()]), file=stdout)
+        print("\n".join([*said, *(models.lines() if models else [])]), file=stdout)
     return code
 
 
@@ -109,14 +117,7 @@ def _run_given(root: Path, folder: str, settings: Any, as_json: bool, stdout: Te
     if not found:
         print(json.dumps({"folders": []}) if as_json else "Nothing has to move.", file=stdout)
         return ExitCode.CLEAN
-    if not as_json:
-        print("\n".join(line for item in found for line in _show(item)), file=stdout, flush=True)
-    code, result, said = ExitCode.CLEAN, {}, ["Nothing was moved. Add --move to do it on a new branch.",
-                                              "To change a name or a file's place, save it with --json, edit it and give it back with --use FILE."]
-    if move:
-        code, result, said = _move(root, found, settings, tests, stderr)
-    print(json.dumps({"folders": found, **result}, indent=2) if as_json else "\n".join(said), file=stdout)
-    return code
+    return _finish(root, found, (as_json, move, tests), settings, stdout, stderr)
 
 
 class FoldersFileError(Exception):

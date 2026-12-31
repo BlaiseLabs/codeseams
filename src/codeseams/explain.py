@@ -26,7 +26,7 @@ from codeseams.models import ModelError, ask_json
 from codeseams.package_groups import LOOSE, Group, _first_word, all_groups, language_code
 from codeseams.package_js import find_js_packages, head_file
 from codeseams.package_text import comment_use, written_use
-from codeseams.packages import find_packages
+from codeseams.packages import Unit, find_packages
 from codeseams.workspace_toml import WorkspaceError, read
 
 VERSION = 6
@@ -129,18 +129,22 @@ def _read(root: Path, settings: Any, warn: Callable[[str], None]) -> Read:
     for code in (language_code(index), language_code(scan)):
         found.lines.update(code.lines)
         found.uses.update(code.uses)
-    for path in found.lines:
-        if path in index.trees:
-            found.says[path] = written_use(index.texts[path], index.trees[path]) or ""
-            if path.endswith("__main__.py") or _has_main(index.trees[path]):
-                found.starts.add(path)
-        else:
-            found.says[path] = comment_use(scan.files[path]["comments"]) or ""
+    own = [path for path in found.lines if path in index.trees]
+    found.starts = {path for path in own if path.endswith("__main__.py") or _has_main(index.trees[path])}
+    found.says = {path: comment_use(scan.files[path]["comments"]) or "" for path in found.lines if path not in index.trees}
+    found.says.update({path: written_use(index.texts[path], index.trees[path]) or "" for path in own})
     for item in [*candidates, *scan.candidates]:
-        head = head_file(item.unit) if item.unit.language != "python" else f"{item.unit.name}/__init__.py" if item.unit.directory else item.unit.name
+        head = _head(item.unit)
         found.ready.append({"name": item.unit.name, "language": item.unit.language, "lines": item.lines, "says": found.says.get(head, ""),
                             "public_names": sorted(item.names), "third_party": sorted(item.third_party), "used_by": sorted(item.callers)})
     return found
+
+
+def _head(unit: Unit) -> str:
+    """Return the file whose first line says what a folder or file is for."""
+    if unit.language != "python":
+        return head_file(unit)
+    return f"{unit.name}/__init__.py" if unit.directory else unit.name
 
 
 def _has_main(tree: ast.Module) -> bool:
@@ -168,28 +172,26 @@ def _parts(found: Read, main: str) -> dict[str, tuple[str, str]]:
 
     A part is a package inside the project, a folder of the main folder, or loose files that start with the same word.
     """
-    start = len(main) + 1 if main else 0
     loose = [path for path in found.lines if posixpath.dirname(path) == main]
-    folders = {path[start:].split("/")[0] for path in found.lines if (not main or path.startswith(f"{main}/")) and "/" in path[start:]}
-    words = Counter(_first_word(path) for path in loose) if len(loose) >= LOOSE else Counter()
-    placed = {}
-    for path in found.lines:
-        home = next((folder for folder in found.homes if path.startswith(f"{folder}/")), "")
-        inside = path.startswith(f"{main}/") if main else True
-        head, _, rest = path[start:].partition("/") if inside else path.partition("/")
+    placed = {path: _part(path, found, main) for path in found.lines}
+    if len(loose) < LOOSE:
+        return placed
+    words = Counter(_first_word(path) for path in loose)
+    folders = {_first_word(name): (name, folder) for name, folder in placed.values() if folder != main and posixpath.dirname(folder) == main}
+    for path in loose:
         word = _first_word(path)
-        beside = next((folder for folder in folders if _first_word(folder) == word), "")
-        if home:
-            placed[path] = (found.homes[home], home)
-        elif rest:
-            placed[path] = (head, posixpath.join(main, head) if inside else head)
-        elif inside and words and beside:
-            placed[path] = (beside, posixpath.join(main, beside))
-        elif inside and words[word] >= 3:
-            placed[path] = (word, main)
-        else:
-            placed[path] = (posixpath.basename(main) or "top", main or ".")
+        placed[path] = folders.get(word) or ((word, main) if words[word] >= 3 else placed[path])
     return placed
+
+
+def _part(path: str, found: Read, main: str) -> tuple[str, str]:
+    """Return the package or folder a file is in, as a name and a path."""
+    home = next((folder for folder in found.homes if path.startswith(f"{folder}/")), "")
+    if home:
+        return found.homes[home], home
+    above = main if not main or path.startswith(f"{main}/") else ""
+    head, _, rest = path[len(above) + 1 if above else 0:].partition("/")
+    return (head, posixpath.join(above, head)) if rest else (posixpath.basename(main) or "top", main or ".")
 
 
 def _describe(found: Read, part_of: dict[str, tuple[str, str]], main: str) -> list[dict[str, Any]]:

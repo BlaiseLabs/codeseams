@@ -1,4 +1,4 @@
-"""Find files that could leave together as a package though no folder holds just them. No model is needed.
+"""Find files that could leave together as a package though no folder holds just them.
 
 Files belong together when they share a folder or the first word of their name. From each such family Seams keeps the files
 that need little from the rest, and adds what those need. A file two groups need goes to one of them or gets its own group.
@@ -144,21 +144,11 @@ def _is_free(code: Code, path: str, family: str, owner: dict[str, str]) -> bool:
 
 def _families(code: Code, folder: str) -> dict[str, set[str]]:
     """Return each folder that is a small enough part of the project, and the loose files of the others by first word."""
-    inside = {path for path in code.lines if not folder or path.startswith(f"{folder}/")}
-    children: dict[str, set[str]] = defaultdict(set)
-    loose = []
-    for path in inside:
-        head, _, rest = path[len(folder) + 1 if folder else 0:].partition("/")
-        if rest:
-            children[head].add(path)
-        else:
-            loose.append(path)
+    children, loose = _inside(code, folder)
     found: dict[str, set[str]] = defaultdict(set)
-    if len(loose) >= LOOSE:
-        for path in loose:
-            word = _first_word(path)
-            if word:
-                found[posixpath.join(folder, word)].add(path)
+    for path in loose if len(loose) >= LOOSE else ():
+        if word := _first_word(path):
+            found[posixpath.join(folder, word)].add(path)
     for child, files in children.items():
         place = posixpath.join(folder, child)
         if code.size(files) > MOST / 2 * code.total or (not folder and child in WRAPPERS):
@@ -166,6 +156,17 @@ def _families(code: Code, folder: str) -> dict[str, set[str]]:
         else:
             found[posixpath.join(folder, _first_word(child) or child)] |= files
     return {name: files for name, files in found.items() if len(files) > 1}
+
+
+def _inside(code: Code, folder: str) -> tuple[dict[str, set[str]], list[str]]:
+    """Return the files below each child of a folder, and those directly in it."""
+    children: dict[str, set[str]] = defaultdict(set)
+    loose = []
+    for path in code.lines:
+        if not folder or path.startswith(f"{folder}/"):
+            head, _, rest = path[len(folder) + 1 if folder else 0:].partition("/")
+            children[head].add(path) if rest else loose.append(path)
+    return children, loose
 
 
 def _first_word(path: str) -> str:

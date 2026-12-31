@@ -415,20 +415,23 @@ def _dispatch(namespace: argparse.Namespace, settings: object, stderr: TextIO | 
         return _run_untangle(namespace, settings, stderr)
     if namespace.command == "split":
         return _run_split(namespace, settings, stderr)
+    if namespace.command in ("folders", "explain"):
+        return _run_reader(namespace, settings, stderr if stderr is not None else _stderr())
+    print(f"seams {namespace.command} is not built yet.")
+    return ExitCode.TOOL_ERROR
+
+
+def _run_reader(namespace: argparse.Namespace, settings: object, output: TextIO) -> ExitCode:
+    """Run seams folders or seams explain."""
     if namespace.command == "explain":
         from codeseams.explain import run_explain
 
-        output = stderr if stderr is not None else _stderr()
         options = {"facts": namespace.facts, "save": namespace.save, "as_json": namespace.as_json}
         return run_explain(_cwd(), namespace.part, settings, lambda: _optional_groups(settings, output), options, sys.stdout, output)
-    if namespace.command == "folders":
-        from codeseams.folders import run_folders
+    from codeseams.folders import run_folders
 
-        output = stderr if stderr is not None else _stderr()
-        return run_folders(_cwd(), namespace.folder, settings, lambda: _optional_groups(settings, output), namespace.as_json,
-                           sys.stdout, output, namespace.move, namespace.tests, namespace.given)
-    print(f"seams {namespace.command} is not built yet.")
-    return ExitCode.TOOL_ERROR
+    return run_folders(_cwd(), namespace.folder, settings, lambda: _optional_groups(settings, output), namespace.as_json,
+                       sys.stdout, output, namespace.move, namespace.tests, namespace.given)
 
 
 def _run_untangle(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
