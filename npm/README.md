@@ -319,6 +319,10 @@ failed and said so.
   leaves it alone.
 - There's no npm build for Intel Macs or Alpine Linux yet.
 
+Want to read the code? [docs/explain.json](https://github.com/BlaiseLabs/codeseams/blob/main/docs/explain.json) is what we got
+by running Seams on itself. It says what each part does, which file to open first and which parts could be packages. It was made
+with a prototype, so there's no command for it yet.
+
 Every command and exit code is in [docs/COMMANDS.md](https://github.com/BlaiseLabs/codeseams/blob/main/docs/COMMANDS.md).
 If something breaks or a split comes out strange, please
 [open an issue](https://github.com/BlaiseLabs/codeseams/issues). The file it struggled with is the most useful thing you
