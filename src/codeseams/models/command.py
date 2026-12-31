@@ -36,8 +36,11 @@ class Command:
             )
         except subprocess.TimeoutExpired as error:
             raise ModelTimeout(f"model command timed out after {self.timeout:g} seconds") from error
-        except (OSError, subprocess.CalledProcessError) as error:
-            detail = getattr(error, "stderr", "") or ""
+        except OSError as error:
+            # Windows leaves the program's name out of its own message.
+            raise ModelError(f"model command failed: {self.argv[0]} could not start. {error}") from error
+        except subprocess.CalledProcessError as error:
+            detail = error.stderr or ""
             if not detail:
                 detail = str(error)
             raise ModelError(f"model command failed: {detail.strip()}") from error

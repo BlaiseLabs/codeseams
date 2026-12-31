@@ -12,7 +12,7 @@ ROOT = Path(__file__).parents[1]
 
 
 def test_every_package_states_the_same_version() -> None:
-    project = re.search(r'^version = "(.+)"$', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)
+    project = re.search(r'^version = "(.+)"$', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE)
     assert project and project[1] == __version__
     manifests = [ROOT / "js/package.json", ROOT / "npm/package.json", *(ROOT / "npm/platforms").glob("*/package.json")]
     assert len(manifests) == 6
