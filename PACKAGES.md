@@ -41,3 +41,13 @@ Folder: packages/codeseams-package-map
 Entry: packages/codeseams-package-map/src/codeseams/package_map/__init__.py
 Public names: none
 Dependencies: `tomli>=2.0; python_version < '3.11'`
+
+## codeseams-split
+
+Use: Split one big file into smaller ones, saying first why it can or cannot be done.
+When to use: Reach for it when you need what its README describes.
+Workspace: uv
+Folder: packages/codeseams-split
+Entry: packages/codeseams-split/src/codeseams/split/__init__.py
+Public names: none
+Dependencies: `codeseams-js-files @ git+https://github.com/BlaiseLabs/codeseams#subdirectory=packages/codeseams-js-files`
