@@ -8,8 +8,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from codeseams.package_map.purpose import docstring_has_purpose
-from codeseams.source_files import is_js, physical_line_count, source_paths
 from codeseams.scoring.structure_js import js_file_facts
+from codeseams.source_files import is_js, physical_line_count, source_paths
 
 _physical_line_count = physical_line_count  # Kept for modules that import the old private name.
 

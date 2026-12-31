@@ -21,21 +21,21 @@ from codeseams.applying.apply import (
 from codeseams.applying.apply_cli import _failed
 from codeseams.exits import ExitCode
 from codeseams.js_files.js_helper import HelperError
+from codeseams.model_rules.usage import Usage
 from codeseams.moves.move_files import MoveError
+from codeseams.package_map.package_map import PackageMapError
+from codeseams.package_map.package_map_file import MAP_FILE, write_map
 from codeseams.packaging.package_bundle import STEP as BUNDLE_STEP
 from codeseams.packaging.package_bundle import WHOLE_STEP, Bundle, alone_check, bundle_spec, make_bundle, whole_check
 from codeseams.packaging.package_js import find_js_packages
 from codeseams.packaging.package_js_make import make_js_package
 from codeseams.packaging.package_js_spec import JsSpec, js_moves, js_package_spec
 from codeseams.packaging.package_make import make_package
-from codeseams.package_map.package_map import PackageMapError
-from codeseams.package_map.package_map_file import MAP_FILE, write_map
 from codeseams.packaging.package_spec import START_VERSION, Spec, chosen, moves, python_spec
 from codeseams.packaging.packages import find_packages
 from codeseams.proving.proof import NO_OUTPUT_WARNING, ProofConfigError, ProofSettings, Step, proof_settings, save
 from codeseams.proving.proof_standalone import STEP, Target, standalone_check
 from codeseams.proving.proof_standalone_js import JsTarget, js_standalone_check
-from codeseams.model_rules.usage import Usage
 
 # Nothing changes its name or its text, so there are no moved definitions, old paths or new loops to compare.
 _NOT_FOR_BUNDLES = frozenset({"syntax trees", "old imports", "cycles"})

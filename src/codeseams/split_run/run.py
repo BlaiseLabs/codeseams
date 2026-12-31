@@ -10,7 +10,6 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, TextIO
 
-from codeseams.model_rules import forecast
 from codeseams.applying.apply import (
     FALLBACK_NOTE,
     TRAILER,
@@ -22,15 +21,16 @@ from codeseams.applying.apply import (
     git,
     git_commit,
 )
-from codeseams.running.asks import split_asks
-from codeseams.model_rules.cost_cap import CostCapReached, CostCapUnpriced
 from codeseams.exits import ExitCode
 from codeseams.js_files.js_helper import HelperError
+from codeseams.model_rules import forecast
+from codeseams.model_rules.cost_cap import CostCapReached, CostCapUnpriced
 from codeseams.model_rules.model_groups import CallGroups
+from codeseams.model_rules.spend import SpendNotKept, TokenLimitReached
 from codeseams.models import ModelError, ask_json
 from codeseams.proving.proof import Baseline, Check, ProofConfigError, ProofSettings, Step, proof_settings, save
+from codeseams.running.asks import split_asks
 from codeseams.source_files import is_js
-from codeseams.model_rules.spend import SpendNotKept, TokenLimitReached
 from codeseams.split.blockers import analyse, code_root
 from codeseams.split.class_check import ClassCheckFailed, class_check
 from codeseams.split.force import force_levels

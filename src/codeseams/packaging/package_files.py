@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 
-from codeseams.packaging.package_spec import START_VERSION, Spec
 from codeseams.package_map.package_text import NO_DESCRIPTION
+from codeseams.packaging.package_spec import START_VERSION, Spec
 
 
 def _toml_string(value: str) -> str:

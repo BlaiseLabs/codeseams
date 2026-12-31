@@ -11,24 +11,27 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, TextIO
 
 from codeseams import __version__
-from codeseams.model_rules import forecast, key_guard
-from codeseams.running import held, usage_report
-from codeseams.scoring.answer_rules import ModelStopped
-from codeseams.running.asks import guess_asks, name_asks, score_asks
 from codeseams.exits import ExitCode
 from codeseams.js_files.js_helper import HelperError
-from codeseams.model_rules.key_guard import HiddenKeys
-from codeseams.planning.layout import layout, render
 from codeseams.model_commands.local_model import NO_MODEL_HINT, find_local_model
+from codeseams.model_rules import forecast, key_guard
+from codeseams.model_rules.key_guard import HiddenKeys
 from codeseams.model_rules.model_groups import CallGroups, group_configs
 from codeseams.model_rules.model_names import lines as model_lines
+from codeseams.model_rules.settings import SettingsError, load_settings
+from codeseams.model_rules.usage import Usage
 from codeseams.models import MissingKey, ModelError
 from codeseams.models import load as load_model
+from codeseams.planning.layout import layout, render
 from codeseams.planning.plan import PlanError, build_plan, definitions_in, write_plan
 from codeseams.planning.plan_check import Module, PlanFileError, check_plan, placement_problems, read_plan
 from codeseams.planning.predict import PredictError, predict
 from codeseams.planning.predict import render as render_prediction
+from codeseams.planning.vague_names import refusals, vague_words
+from codeseams.running import held, usage_report
+from codeseams.running.asks import guess_asks, name_asks, score_asks
 from codeseams.running.run_log import LEVELS, LOG, LogSettingError, chosen_level, logging_to
+from codeseams.scoring.answer_rules import ModelStopped
 from codeseams.scoring.saved_questions import (
     QUESTIONS_FILE,
     load_guesses,
@@ -49,10 +52,7 @@ from codeseams.scoring.score import (
     write_questions,
 )
 from codeseams.scoring.screens import PATIENCE, SCREEN_LINES
-from codeseams.model_rules.settings import SettingsError, load_settings
 from codeseams.scoring.structure import collect_facts
-from codeseams.model_rules.usage import Usage
-from codeseams.planning.vague_names import refusals, vague_words
 
 if TYPE_CHECKING:
     from codeseams.applying.move_dry_run import DryRun
@@ -494,9 +494,9 @@ def _run_check(settings: object, stderr: TextIO | None, allow_model_change: bool
     A workspace config that does not parse, a baseline that cannot be read, or a baseline made with another model
     when a model is set exits 2, the last with nothing on stdout unless *allow_model_change* is true.
     """
-    from codeseams.scoring.baseline_cli import check_baseline
     from codeseams.package_map.package_map import PackageMapError
     from codeseams.package_map.package_map_check import check_map, render_check
+    from codeseams.scoring.baseline_cli import check_baseline
 
     output = stderr if stderr is not None else _stderr()
     try:

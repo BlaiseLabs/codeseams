@@ -24,10 +24,10 @@ from codeseams.proving.proof_standalone import (
     no_tests_outcome,
     outcome_check,
 )
-from codeseams.source_files import JS_SUFFIXES, _walk
 from codeseams.proving.standalone_env import Clock, InstallFailed, TimedOut
 from codeseams.proving.standalone_npm import install_tarball, node_environment
 from codeseams.proving.standalone_runners import NODE, Runner, choose_runner, is_js_test, read_report, runner_command
+from codeseams.source_files import JS_SUFFIXES, _walk
 
 LEAKS = "The package imports repository code from outside itself."
 _PROBE = "await import(process.argv[1]);\n"

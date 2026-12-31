@@ -17,16 +17,7 @@ from pathlib import Path
 
 from codeseams.applying.apply import ApplyRefused, git
 from codeseams.moves.move_paths import canonical_name
-from codeseams.packaging.package_checks import dependencies
-from codeseams.packaging.package_files import _toml_string
-from codeseams.packaging.package_index import STDLIB, SourceIndex, build_index, is_test_file, is_test_path, references
-from codeseams.packaging.package_make import PackageError
-from codeseams.packaging.package_spec import PACKAGES_FOLDER, START_VERSION, _root_data
 from codeseams.package_map.package_text import NO_DESCRIPTION, written_use
-from codeseams.packaging.packages import used_names
-from codeseams.proving.proof import Check
-from codeseams.proving.proof_commands import tail
-from codeseams.proving.standalone_env import Clock, InstallFailed, TimedOut, clean_environment, env_python
 from codeseams.package_map.workspace_toml import (
     WorkspaceError,
     _append_table,
@@ -36,6 +27,15 @@ from codeseams.package_map.workspace_toml import (
     normalize,
     read,
 )
+from codeseams.packaging.package_checks import dependencies
+from codeseams.packaging.package_files import _toml_string
+from codeseams.packaging.package_index import STDLIB, SourceIndex, build_index, is_test_file, is_test_path, references
+from codeseams.packaging.package_make import PackageError
+from codeseams.packaging.package_spec import PACKAGES_FOLDER, START_VERSION, _root_data
+from codeseams.packaging.packages import used_names
+from codeseams.proving.proof import Check
+from codeseams.proving.proof_commands import tail
+from codeseams.proving.standalone_env import Clock, InstallFailed, TimedOut, clean_environment, env_python
 
 WHEEL, SDIST, HATCH = "tool.hatch.build.targets.wheel", "tool.hatch.build.targets.sdist", "tool.hatch.build"
 PYTEST = "tool.pytest.ini_options"

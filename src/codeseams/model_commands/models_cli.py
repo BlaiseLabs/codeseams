@@ -7,22 +7,22 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, TextIO
 
-from codeseams.model_rules import forecast, model_names
-from codeseams.running.asks import guess_asks
 from codeseams.exits import ExitCode
-from codeseams.model_rules.key_guard import mask_config
 from codeseams.model_commands.local_model import find_local_model
-from codeseams.model_rules.model_groups import group_configs
-from codeseams.model_rules.model_marks import MARKS_FILE, is_unreliable, model_label, record
 from codeseams.model_commands.model_sample import load_sample
 from codeseams.model_commands.model_test import ModelTestError, render, run_test, summary
+from codeseams.model_rules import forecast, model_names
+from codeseams.model_rules.key_guard import mask_config
+from codeseams.model_rules.model_groups import group_configs
+from codeseams.model_rules.model_marks import MARKS_FILE, is_unreliable, model_label, record
+from codeseams.model_rules.prices import price_for
+from codeseams.model_rules.settings import SettingsError
+from codeseams.model_rules.usage import Counted, Usage
 from codeseams.models import ModelError
 from codeseams.models import load as load_model
 from codeseams.models.registry import providers
-from codeseams.model_rules.prices import price_for
+from codeseams.running.asks import guess_asks
 from codeseams.running.run_log import LOG
-from codeseams.model_rules.settings import SettingsError
-from codeseams.model_rules.usage import Counted, Usage
 
 NO_MODEL = ("No model was found, so there is nothing to test. Set one in [tool.seams.model] or start Ollama "
             "(localhost:11434) or LM Studio (localhost:1234) with a model.")

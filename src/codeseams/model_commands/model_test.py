@@ -6,11 +6,11 @@ import statistics
 import time
 from typing import Any
 
-from codeseams.scoring.answer_rules import GUESS_SCHEMA, guess_check, shown_name, too_many_unusable
 from codeseams.model_commands.model_sample import Sample
-from codeseams.models import ModelError, ModelTimeout, UnusableAnswer, ask_json
-from codeseams.scoring.score import GUESS_MAX_TOKENS, SourceFile, guess_prompt, lines_read, ranked_files
 from codeseams.model_rules.usage import Counted
+from codeseams.models import ModelError, ModelTimeout, UnusableAnswer, ask_json
+from codeseams.scoring.answer_rules import GUESS_SCHEMA, guess_check, shown_name, too_many_unusable
+from codeseams.scoring.score import GUESS_MAX_TOKENS, SourceFile, guess_prompt, lines_read, ranked_files
 
 THRESHOLD_PCT = 10
 LAYOUTS = ("better", "worse")

@@ -6,22 +6,22 @@ import json
 from pathlib import Path
 from typing import TextIO
 
-from codeseams.model_rules import forecast
-from codeseams.scoring.answer_rules import ModelStopped
 from codeseams.applying.apply import ApplyRefused
 from codeseams.exits import ExitCode
-from codeseams.model_rules.forecast import Ask, OneModel
 from codeseams.js_files.js_helper import HelperError
+from codeseams.model_rules import forecast
+from codeseams.model_rules.forecast import Ask, OneModel
+from codeseams.model_rules.usage import Usage
 from codeseams.models import MissingKey, Model, ModelError, UnusableAnswer, ask_json
+from codeseams.package_map.package_text import NO_DESCRIPTION, model_use, written_use
 from codeseams.packaging.package_cli import PROMPT_SOURCE_LIMIT, _model
 from codeseams.packaging.package_index import is_test_path
 from codeseams.packaging.package_js import PackageScan, find_js_packages
 from codeseams.packaging.package_js_spec import js_package_spec
 from codeseams.packaging.package_spec import chosen, python_spec
-from codeseams.package_map.package_text import NO_DESCRIPTION, model_use, written_use
 from codeseams.packaging.packages import Facts, find_packages, module_tree
+from codeseams.scoring.answer_rules import ModelStopped
 from codeseams.scoring.source_outline import outline
-from codeseams.model_rules.usage import Usage
 
 ANSWER_MAX_TOKENS = 200
 SHOWN_CALLERS = 5

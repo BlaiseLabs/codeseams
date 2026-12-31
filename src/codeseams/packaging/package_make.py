@@ -11,9 +11,9 @@ import libcst as cst
 
 from codeseams.moves.move_files import MoveError, dotted
 from codeseams.moves.move_text import insert_imports, is_import
+from codeseams.package_map.workspace_toml import WorkspaceError, add_member
 from codeseams.packaging.package_files import pyproject_text, readme_text, shim_text
 from codeseams.packaging.package_spec import Spec
-from codeseams.package_map.workspace_toml import WorkspaceError, add_member
 
 UV_LOCK_TIMEOUT = 300
 

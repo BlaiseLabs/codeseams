@@ -11,8 +11,8 @@ from pathlib import Path
 
 from codeseams.js_files.js_helper import HelperError
 from codeseams.scoring.score_js import js_score_facts
-from codeseams.source_files import is_js, physical_line_count, source_paths
 from codeseams.scoring.structure_js import readable_text
+from codeseams.source_files import is_js, physical_line_count, source_paths
 
 NO_PURPOSE = "No one-line purpose is available."
 # Questions are about what the code does, so test files stay out of the score unless include_tests is set, the

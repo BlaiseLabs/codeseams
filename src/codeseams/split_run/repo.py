@@ -9,23 +9,23 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, TextIO
 
-from codeseams.model_rules import forecast, spend
 from codeseams.applying.apply import ApplyFailed, ApplyRefused, check_start, git
-from codeseams.running.asks import split_asks
-from codeseams.model_rules.cost_cap import CostCapReached
 from codeseams.exits import ExitCode
 from codeseams.folder_sorting.folders import crowded_folders
 from codeseams.js_files.js_helper import HelperError
+from codeseams.model_rules import forecast, spend
+from codeseams.model_rules.cost_cap import CostCapReached
 from codeseams.model_rules.model_groups import CallGroups
+from codeseams.model_rules.settings import Settings
+from codeseams.model_rules.spend import TokenLimitReached
 from codeseams.models import ModelError
 from codeseams.proving.proof import Baseline, ProofConfigError
-from codeseams.model_rules.settings import Settings
+from codeseams.running.asks import split_asks
 from codeseams.source_files import is_js, physical_line_count, source_paths
-from codeseams.model_rules.spend import TokenLimitReached
 from codeseams.split.link import fetch, read_link
 from codeseams.split.reasons import SplitRefused
-from codeseams.split_run.run import NO_MODEL, analyse_file, levels_for, run_split, split_file
 from codeseams.split.tests_guess import guess_tests
+from codeseams.split_run.run import NO_MODEL, analyse_file, levels_for, run_split, split_file
 
 SHOWN = 25  # rows before the table is cut short
 _SAY = {"split": "split it", "your_call": "your call", "leave": "leave it", "no_proof": "no tests to prove it",

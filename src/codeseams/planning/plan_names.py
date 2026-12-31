@@ -8,10 +8,10 @@ import re
 from collections.abc import Iterable, Sequence
 from typing import Any
 
-from codeseams.scoring.answer_rules import ModelStopped
 from codeseams.models import MissingKey, Model, ModelError, UnusableAnswer, ask_json
 from codeseams.models.answer_check import Check
 from codeseams.planning.vague_names import JS_RESERVED, is_vague, suggest_name
+from codeseams.scoring.answer_rules import ModelStopped
 
 _MODULE_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
 # A naming answer is {"modules": [{...}, ...]} with one object per module, in order.

@@ -8,8 +8,6 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import codeseams
-
 HELPER_TIMEOUT_SECONDS = 600
 _HELPER_FILE = "helper.mjs"
 
@@ -42,17 +40,11 @@ def find_node() -> str:
 def helper_script() -> Path:
     """Return the helper's entry file, from `SEAMS_JS_HELPER`, the installed package or the source tree's `js` folder."""
     configured = os.environ.get("SEAMS_JS_HELPER")
-    places = [Path(configured)] if configured else [folder / "js" / _HELPER_FILE for folder in _above()]
+    places = [Path(configured)] if configured else [folder / "js" / _HELPER_FILE for folder in list(Path(__file__).resolve().parents)[1:7]]
     script = next((place for place in places if place.is_file()), None)
     if script is None:
         raise HelperError(f"The JavaScript helper is missing. Seams looked for it at {places[0]}.")
     return script
-
-
-def _above() -> list[Path]:
-    """Return the folders Seams is installed in, then those above them, up to the project's top in a source tree."""
-    installed = [Path(place).resolve() for place in codeseams.__path__]
-    return [*installed, *(parent for place in installed for parent in list(place.parents)[:5])]
 
 
 def run_helper(command: str, payload: dict[str, object]) -> dict[str, object]:

@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from codeseams.applying.apply import git
+from codeseams.folder_sorting.other_files import read_other
 from codeseams.moves.move_paths import (
     canonical_name,
     from_spelling,
@@ -26,7 +27,6 @@ from codeseams.moves.move_paths import (
     renamed,
     resolve,
 )
-from codeseams.folder_sorting.other_files import read_other
 from codeseams.source_files import is_test_path
 
 STAYS = {"__init__": "it is the folder's own file", "__main__": "Python runs it by its place", "conftest": "pytest finds it by its place",

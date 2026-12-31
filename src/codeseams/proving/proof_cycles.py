@@ -5,8 +5,8 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from codeseams.planning.module_cycles import close, components, grouped, rotate
 from codeseams.moves.move_paths import module_names, resolve
+from codeseams.planning.module_cycles import close, components, grouped, rotate
 
 
 def import_graph(work: Path, files: list[str]) -> dict[str, list[str]]:

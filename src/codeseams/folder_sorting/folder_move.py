@@ -17,9 +17,9 @@ from typing import Any
 from codeseams.applying.apply import TRAILER, ApplyReport, apply_moves, git, git_commit
 from codeseams.folder_sorting.folder_move_python import PythonProject, plan_python
 from codeseams.folder_sorting.folder_move_python import differences as python_differences
+from codeseams.folder_sorting.other_files import WORDS, read_other, read_text
 from codeseams.js_files.js_helper import run_helper
 from codeseams.js_files.js_paths import SpecifierResolver
-from codeseams.folder_sorting.other_files import WORDS, read_other, read_text
 from codeseams.proving.proof import Check, ProofSettings
 from codeseams.source_files import is_js, is_test_path
 

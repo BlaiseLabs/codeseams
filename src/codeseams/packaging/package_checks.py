@@ -8,9 +8,9 @@ import shlex
 from importlib import metadata
 from pathlib import Path
 
+from codeseams.package_map.workspace_toml import WorkspaceError, normalize, read, requirement_name
 from codeseams.packaging.package_index import SourceIndex, is_test_path, references
 from codeseams.packaging.packages import Unit, used_names
-from codeseams.package_map.workspace_toml import WorkspaceError, normalize, read, requirement_name
 
 _ERROR_CATEGORIES = frozenset({"", "Warning", "DeprecationWarning", "builtins.Warning", "builtins.DeprecationWarning"})
 

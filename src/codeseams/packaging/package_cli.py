@@ -6,21 +6,21 @@ import json
 from pathlib import Path
 from typing import TextIO
 
-from codeseams.model_rules import forecast, model_names
-from codeseams.scoring.answer_rules import ModelStopped
 from codeseams.exits import ExitCode
+from codeseams.model_rules import forecast, model_names
 from codeseams.model_rules.forecast import Ask, OneModel
+from codeseams.model_rules.prices import price_for
+from codeseams.model_rules.usage import Counted, Usage
 from codeseams.models import MissingKey, Model, ModelError, UnusableAnswer, ask_json
 from codeseams.models import load as load_model
-from codeseams.packaging.package_groups import Group, all_groups
-from codeseams.packaging.package_js import PackageScan, find_js_packages
 from codeseams.package_map.package_map import PackageMapError
 from codeseams.package_map.package_map_file import MAP_FILE, map_entries, render_map, write_map
 from codeseams.package_map.package_text import NO_DESCRIPTION, model_use, written_use
+from codeseams.packaging.package_groups import Group, all_groups
+from codeseams.packaging.package_js import PackageScan, find_js_packages
 from codeseams.packaging.packages import Facts, by_lines, find_packages, merge_target, module_tree
-from codeseams.model_rules.prices import price_for
+from codeseams.scoring.answer_rules import ModelStopped
 from codeseams.scoring.source_outline import outline
-from codeseams.model_rules.usage import Counted, Usage
 
 PROMPT_SOURCE_LIMIT = 6_000
 _STDLIB_LABEL = {"python": "Standard library", "javascript": "Node built-ins"}

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from codeseams.model_rules.key_guard import scrub
+from codeseams.model_rules.runtime import python_or_empty
 from codeseams.moves.move_paths import source_root
 from codeseams.moves.move_python import Move
 from codeseams.proving.proof_commands import Ran, compare_output, describe, run_command, tail
@@ -25,7 +26,6 @@ from codeseams.proving.proof_js import (
     python_moves,
 )
 from codeseams.proving.proof_trees import compare_trees, tree_snapshot
-from codeseams.model_rules.runtime import python_or_empty
 
 CHECKS = ("tests", "syntax trees", "old imports", "cycles", "output commands")
 DEFAULT_TIMEOUT = 600

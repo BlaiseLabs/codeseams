@@ -8,8 +8,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TextIO
 
-from codeseams.model_rules import cost_cap, forecast, spend
 from codeseams.exits import ExitCode
+from codeseams.model_rules import cost_cap, forecast, spend
 from codeseams.model_rules.usage import Usage
 
 CAP_STOP_FILES = {

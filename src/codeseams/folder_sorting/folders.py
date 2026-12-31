@@ -13,16 +13,16 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TextIO
 
-from codeseams.model_rules import forecast
-from codeseams.running.asks import folder_ask
 from codeseams.exits import ExitCode
 from codeseams.js_files.js_helper import HelperError
 from codeseams.js_files.js_paths import SpecifierResolver
+from codeseams.model_rules import forecast
 from codeseams.model_rules.model_groups import CallGroups
 from codeseams.models import ModelError, ask_json
 from codeseams.proving.proof import python_files
 from codeseams.proving.proof_cycles import import_graph
 from codeseams.proving.proof_js import read_facts
+from codeseams.running.asks import folder_ask
 from codeseams.scoring.score_sources import ScoreError, SourceFile, source_files
 from codeseams.source_files import is_js, is_test_path
 

@@ -10,9 +10,10 @@ from typing import Any
 
 from codeseams.js_files.js_helper import NodeMissing, run_helper
 from codeseams.js_files.js_paths import SpecifierResolver
-from codeseams.packaging.package_index import JS_INDEX_FILES, Ref
 from codeseams.package_map.package_text import comment_use
+from codeseams.packaging.package_index import JS_INDEX_FILES, Ref
 from codeseams.packaging.packages import Facts, Unit, gather, select, units
+from codeseams.scoring.structure_js import readable_text
 from codeseams.source_files import (
     JS_SUFFIXES,
     _git_ignored,
@@ -21,7 +22,6 @@ from codeseams.source_files import (
     _walk,
     is_minified_name,
 )
-from codeseams.scoring.structure_js import readable_text
 
 LANGUAGE = "javascript"
 

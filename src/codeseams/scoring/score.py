@@ -14,6 +14,9 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
+from codeseams.model_rules.model_calls import in_order, workers_of
+from codeseams.model_rules.model_names import safe_name
+from codeseams.models import MissingKey, Model, ModelError, UnusableAnswer, ask_json
 from codeseams.scoring.answer_rules import (
     GUESS_SCHEMA,
     ModelStopped,
@@ -22,13 +25,10 @@ from codeseams.scoring.answer_rules import (
     relative_path,
     too_many_unusable,
 )
-from codeseams.model_rules.model_calls import in_order, workers_of
-from codeseams.model_rules.model_names import safe_name
-from codeseams.models import MissingKey, Model, ModelError, UnusableAnswer, ask_json
 from codeseams.scoring.score_sources import ScoreError, SourceFile, source_files
 from codeseams.scoring.screens import PATIENCE, screens_read
-from codeseams.source_files import is_js
 from codeseams.scoring.source_outline import outline
+from codeseams.source_files import is_js
 
 __all__ = ["ScoreError", "SourceFile", "TooManyUnusable", "held_out_count", "mark_split", "score_project",
            "source_files", "split_questions", "write_questions"]

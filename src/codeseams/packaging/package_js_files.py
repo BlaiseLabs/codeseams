@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 import posixpath
 
+from codeseams.package_map.package_text import NO_DESCRIPTION
 from codeseams.packaging.package_js_spec import TYPESCRIPT_SUFFIXES, JsSpec
 from codeseams.packaging.package_spec import START_VERSION
-from codeseams.package_map.package_text import NO_DESCRIPTION
 
 _RUNTIME = {".ts": ".js", ".tsx": ".js", ".mts": ".mjs", ".cts": ".cjs"}
 

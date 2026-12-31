@@ -7,9 +7,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TextIO
 
-from codeseams.scoring import baseline
 from codeseams.exits import ExitCode
 from codeseams.model_rules.model_names import lines as model_lines
+from codeseams.scoring import baseline
 
 
 def run_baseline(
@@ -91,14 +91,14 @@ def run_mcp(root: Path, settings: object, groups: Callable[[], Any], stdin: Text
     *gate* holds a callable for the current models and allow_model_change, as Tools takes them. Only the developer
     who starts the server can allow a model change. No tool takes it as an argument.
     """
-    from codeseams.scoring.baseline_check import RefError
     from codeseams.js_files.js_helper import HelperError
     from codeseams.mcp_server import serve
     from codeseams.mcp_tools import Tools
+    from codeseams.model_rules.spend import SpendNotKept, TokenLimitReached
     from codeseams.models import ModelError
     from codeseams.package_map.package_map import PackageMapError
+    from codeseams.scoring.baseline_check import RefError
     from codeseams.scoring.score import ScoreError
-    from codeseams.model_rules.spend import SpendNotKept, TokenLimitReached
 
     tools = Tools(root, settings, groups, lambda message: print(message, file=stderr), **(gate or {}))
     expected = (TokenLimitReached, SpendNotKept, ModelError, ScoreError, ValueError, baseline.BaselineError, RefError, HelperError, PackageMapError)

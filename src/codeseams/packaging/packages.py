@@ -8,6 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from codeseams.package_map.package_text import code_lines
 from codeseams.packaging.package_index import (
     ENTRY_FILES,
     NEVER_MODULES,
@@ -21,7 +22,6 @@ from codeseams.packaging.package_index import (
     public_top_names,
     references,
 )
-from codeseams.package_map.package_text import code_lines
 
 NAMES_PER_LINES = 10
 WHOLE, WHOLE_FILES = 0.6, 20  # a folder with this much of the code in this many files is the project, not a part of it

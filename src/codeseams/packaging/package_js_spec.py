@@ -14,11 +14,11 @@ from codeseams.applying.apply import ApplyRefused
 from codeseams.js_files.js_helper import run_helper
 from codeseams.js_files.js_paths import SpecifierResolver, alias_settings
 from codeseams.moves.move_python import Move
+from codeseams.package_map.package_text import NO_DESCRIPTION
 from codeseams.packaging.npm_workspace import NpmWorkspaceError, add_npm_member, read_manifest
 from codeseams.packaging.package_index import is_test_path
 from codeseams.packaging.package_js import PackageScan, head_file
 from codeseams.packaging.package_spec import PACKAGES_FOLDER, START_VERSION
-from codeseams.package_map.package_text import NO_DESCRIPTION
 from codeseams.packaging.packages import Facts, Unit
 
 _NPM_NAME = re.compile(r"^(?:@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*$")

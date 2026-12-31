@@ -12,8 +12,8 @@ from codeseams.model_rules.key_guard import scrub
 from codeseams.models import Model
 from codeseams.planning.plan_cycles import PlanError, untangle
 from codeseams.planning.plan_names import label_groups, suggest_names, valid_label
-from codeseams.source_files import is_js, source_paths
 from codeseams.planning.vague_names import vague_words
+from codeseams.source_files import is_js, source_paths
 
 __all__ = ["Definition", "PlanError", "build_plan", "definitions_in", "write_plan"]
 

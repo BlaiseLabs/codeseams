@@ -8,9 +8,9 @@ from typing import Any
 
 from codeseams.model_rules import cost_cap, model_names
 from codeseams.model_rules.key_guard import mask_config
-from codeseams.models import Model, ModelError
 from codeseams.model_rules.prices import price_for
 from codeseams.model_rules.usage import BusyClock, Counted, Usage
+from codeseams.models import Model, ModelError
 
 # Every model call belongs to one group. Plan covers planning, module naming, question writing and untangle
 # proposals. Guess covers the calls that pick the file a newcomer would open.

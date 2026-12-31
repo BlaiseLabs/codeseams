@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from codeseams.model_rules.usage import Usage
 from codeseams.moves.move_files import MoveError
 from codeseams.moves.move_js import js_suffix, move_js
 from codeseams.moves.move_python import Move, move
@@ -29,7 +30,6 @@ from codeseams.proving.proof import (
     verify,
 )
 from codeseams.source_files import JS_SUFFIXES, is_js
-from codeseams.model_rules.usage import Usage
 
 TRAILER = "Seams-Apply"
 

@@ -12,6 +12,8 @@ from pathlib import Path
 from codeseams.applying.apply import ApplyRefused
 from codeseams.moves.move_paths import canonical_name, module_names
 from codeseams.moves.move_python import Move
+from codeseams.package_map.package_text import NO_DESCRIPTION, written_use
+from codeseams.package_map.workspace_toml import WorkspaceError, add_member, normalize, read
 from codeseams.packaging.package_checks import (
     bound_top_names,
     check_import_forms,
@@ -20,10 +22,8 @@ from codeseams.packaging.package_checks import (
     warnings_as_errors,
 )
 from codeseams.packaging.package_index import STDLIB, SourceIndex, is_test_path
-from codeseams.package_map.package_text import NO_DESCRIPTION, written_use
 from codeseams.packaging.packages import Facts, Unit, find_packages, module_tree
 from codeseams.proving.proof_trees import defined_names
-from codeseams.package_map.workspace_toml import WorkspaceError, add_member, normalize, read
 
 PACKAGES_FOLDER = "packages"
 START_VERSION = "0.1.0"

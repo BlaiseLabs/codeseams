@@ -9,8 +9,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, TextIO
 
-from codeseams.model_rules import spend
 from codeseams.exits import ExitCode
+from codeseams.model_rules import spend
 from codeseams.model_rules.forecast import duration
 
 NOTHING = "Seams has used no tokens on this codebase yet."

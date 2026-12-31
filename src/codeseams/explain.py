@@ -17,18 +17,18 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from codeseams import __version__
-from codeseams.model_rules import forecast
 from codeseams.applying.apply import ApplyRefused, git
 from codeseams.exits import ExitCode
-from codeseams.model_rules.forecast import Ask
 from codeseams.js_files.js_helper import HelperError
+from codeseams.model_rules import forecast
+from codeseams.model_rules.forecast import Ask
 from codeseams.model_rules.model_groups import CallGroups
 from codeseams.models import ModelError, ask_json
+from codeseams.package_map.package_text import comment_use, written_use
+from codeseams.package_map.workspace_toml import WorkspaceError, read
 from codeseams.packaging.package_groups import LOOSE, Group, _first_word, all_groups, language_code
 from codeseams.packaging.package_js import find_js_packages, head_file
-from codeseams.package_map.package_text import comment_use, written_use
 from codeseams.packaging.packages import Unit, find_packages
-from codeseams.package_map.workspace_toml import WorkspaceError, read
 
 VERSION = 6
 SHOWN_FILES, SHOWN_PARTS, SHOWN_STEPS = 6, 30, 8

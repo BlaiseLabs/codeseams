@@ -6,8 +6,8 @@ import json
 from typing import Any, TextIO
 
 from codeseams import __version__
-from codeseams.model_rules.key_guard import scrub
 from codeseams.mcp_tools import TOOLS, ToolError, Tools
+from codeseams.model_rules.key_guard import scrub
 
 PROTOCOL_VERSION = "2025-06-18"
 _PARSE_ERROR, _NO_METHOD, _BAD_PARAMS = -32700, -32601, -32602

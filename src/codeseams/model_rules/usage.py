@@ -13,9 +13,9 @@ from codeseams.model_rules.cost_cap import CostCapUnpriced, worst_case
 from codeseams.model_rules.cost_cap import active as active_cap
 from codeseams.model_rules.key_guard import scrub
 from codeseams.model_rules.model_names import safe_name
+from codeseams.model_rules.prices import Price
 from codeseams.models import Message, Model, ThreadUsage
 from codeseams.models import Usage as CallUsage
-from codeseams.model_rules.prices import Price
 
 CHARACTERS_PER_TOKEN = 4  # the local estimate when a provider reports no token count, rounded up
 

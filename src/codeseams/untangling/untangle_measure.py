@@ -6,8 +6,8 @@ import ast
 from dataclasses import dataclass
 
 from codeseams.js_files.js_helper import run_helper
-from codeseams.source_files import is_js
 from codeseams.scoring.structure import cognitive_complexity, function_nodes
+from codeseams.source_files import is_js
 
 _JS_COMMENT_STARTS = ("//", "/*", "*")
 

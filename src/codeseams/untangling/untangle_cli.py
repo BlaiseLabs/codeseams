@@ -6,16 +6,16 @@ import json
 from pathlib import Path
 from typing import TextIO
 
-from codeseams.model_rules import forecast
 from codeseams.exits import ExitCode
-from codeseams.model_rules.forecast import Ask, text_tokens
 from codeseams.js_files.js_helper import HelperError
+from codeseams.model_rules import forecast
+from codeseams.model_rules.forecast import Ask, text_tokens
 from codeseams.model_rules.model_groups import CallGroups
+from codeseams.model_rules.usage import Usage
 from codeseams.models import ModelError
 from codeseams.proving.proof import ProofConfigError
 from codeseams.untangling.untangle import MAX_ATTEMPTS, Budget, Outcome, Refused, Untangler, untangle_proof
 from codeseams.untangling.untangle_target import Target, TargetError, find_target, tests_mention
-from codeseams.model_rules.usage import Usage
 
 NO_MODEL = ("seams untangle needs a model to propose the split. Set one in [tool.seams.model], or start Ollama or "
             "LM Studio.")

@@ -17,12 +17,12 @@ from codeseams.applying.apply import (
 )
 from codeseams.exits import ExitCode
 from codeseams.js_files.js_helper import NodeMissing, find_node
+from codeseams.model_rules.runtime import PythonMissing, find_python
+from codeseams.model_rules.usage import Usage
 from codeseams.moves.move_files import MoveError
 from codeseams.planning.plan_check import PlanFileError, read_plan
 from codeseams.proving.proof import NO_OUTPUT_WARNING, ProofConfigError, ProofResult, proof_settings, save
-from codeseams.model_rules.runtime import PythonMissing, find_python
 from codeseams.source_files import is_js
-from codeseams.model_rules.usage import Usage
 
 
 def run_apply(root: Path, plan_name: str, settings: object, as_json: bool, output: TextIO,

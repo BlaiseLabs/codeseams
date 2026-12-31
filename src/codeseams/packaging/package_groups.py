@@ -12,9 +12,9 @@ from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from codeseams.package_map.package_text import code_lines
 from codeseams.packaging.package_index import STDLIB, Ref, SourceIndex, is_test_path, references
 from codeseams.packaging.package_js import PackageScan
-from codeseams.package_map.package_text import code_lines
 from codeseams.packaging.packages import used_names
 
 SMALLEST = 300  # lines of its own a group needs to be worth a package
@@ -87,13 +87,19 @@ def find_groups(code: Code) -> list[Group]:
         if code.size(kept) >= SMALLEST and code.size(whole - kept) <= MOST_BORROWED * code.size(kept) and code.size(whole) <= MOST * code.total:
             free[name] = kept
     placed = _join_loops(code, _place(code, free))
-    groups = [_group(code, name, files) for name, files in placed.items() if files]
+    groups = [_group(code, _own_folder(code, files) or name, files) for name, files in placed.items() if files]
     home = {path: group.name for group in groups for path in group.files}
     for group in groups:
         mine = set(group.files)
         group.needs = sorted({home[path] for item in mine for path in code.uses[item] if path not in mine})
         group.used_by = sum(1 for path, used in code.uses.items() if path not in mine and used & mine)
     return sorted((group for group in groups if group.used_by), key=lambda group: (-group.lines, group.name))
+
+
+def _own_folder(code: Code, files: set[str]) -> str:
+    """Return the folder that already holds these files and no others, or nothing."""
+    folder = posixpath.commonpath([posixpath.dirname(path) for path in files])
+    return folder if folder and files == {path for path in code.lines if path.startswith(f"{folder}/")} else ""
 
 
 def language_code(source: SourceIndex | PackageScan) -> Code:
