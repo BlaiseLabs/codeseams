@@ -301,12 +301,12 @@ def _put_into_words(found: dict[str, Any], models: CallGroups) -> None:
     forecast.before([Ask(len(prompt), 80 + PART_TOKENS * len(batch)) for prompt, batch in zip(prompts, batches)], models)
     for number, (prompt, batch) in enumerate(zip(prompts, batches)):
         check = _Check([item["name"] for item in batch], number == 0)
-        answer = ask_json(models.model("plan"), [{"role": "user", "content": prompt}], schema={"type": "object"}, max_tokens=ANSWER_TOKENS, check=check)
+        ask_json(models.model("plan"), [{"role": "user", "content": prompt}], schema={"type": "object"}, max_tokens=ANSWER_TOKENS, check=check)
         if number == 0:
-            found["purpose"]["model_written"] = {key: str(answer[key]).strip() for key in ("one_line", "who")}
+            found["purpose"]["model_written"] = check.overall
         for item in batch:
-            if item["name"] not in check.left_out:
-                item["model_written"] = {key: str(answer["parts"][item["name"]][key]).strip() for key in ("does", "how")}
+            if item["name"] in check.words:
+                item["model_written"] = check.words[item["name"]]
 
 
 def _batches(found: dict[str, Any]) -> list[list[dict[str, Any]]]:
@@ -338,24 +338,31 @@ def _question(found: dict[str, Any], batch: list[dict[str, Any]], first: bool) -
 
 
 class _Check:
-    """Read a model's answer. A part it left out is asked for once more, and after that it simply has no words."""
+    """Read a model's answers. A part it left out is asked for once more, and after that it simply has no words.
+
+    The second answer often holds only what was missing, so what the first one said is kept.
+    """
 
     def __init__(self, names: list[str], first: bool) -> None:
         self.names, self.first, self.asked = names, first, False
-        self.left_out: set[str] = set()
+        self.words: dict[str, dict[str, str]] = {}
+        self.overall: dict[str, str] = {}
 
     def __call__(self, value: dict[str, Any]) -> str | None:
         """Return what is wrong with the answer, or nothing."""
-        if self.first and not _has_text(value, "one_line", "who"):
-            return "Return one_line and who as text."
+        if _has_text(value, "one_line", "who"):
+            self.overall = {key: value[key].strip() for key in ("one_line", "who")}
         parts = value.get("parts")
-        if not isinstance(parts, dict):
-            return "Return a parts object."
-        self.left_out = {name for name in self.names if not _has_text(parts.get(name), "does", "how")}
-        if not self.left_out or (self.asked and len(self.left_out) < len(self.names)):
+        for name in self.names if isinstance(parts, dict) else ():
+            if _has_text(parts.get(name), "does", "how"):
+                self.words[name] = {key: parts[name][key].strip() for key in ("does", "how")}
+        missing = [name for name in self.names if name not in self.words]
+        no_start = self.first and not self.overall
+        if not no_start and (not missing or (self.asked and self.words)):
             return None
         self.asked = True
-        return f"These parts need does and how as text. {', '.join(sorted(self.left_out))}"
+        return " ".join([*(["Return one_line and who as text."] if no_start else []),
+                         *([f"Return parts with does and how as text for {', '.join(missing)}."] if missing else [])])
 
 
 def _has_text(item: Any, *keys: str) -> bool:

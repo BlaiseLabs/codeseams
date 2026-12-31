@@ -2,19 +2,19 @@
  "about": "What codeseams is made of, read from its code by seams explain. Anything under model_written was put into words by a model.",
  "version": 6,
  "seams": "0.1.4",
- "commit": "4d2c510",
+ "commit": "44811ab",
  "name": "codeseams",
  "purpose": {
   "description": "Split the files that got too big, sort crowded folders, and check with your own tests that nothing broke.",
   "readme": "I build a lot of my own self-hosted tools, and some of the files in them had grown to thousands of lines. Finding one thing in a file like that means a lot of scrolling, and it only gets worse as the project grows.",
   "model_written": {
-   "one_line": "Splits files that got too big, sorts crowded folders, and uses your own tests to check that nothing broke.",
-   "who": "Developers use it when files in their project have grown so long that finding one thing means a lot of scrolling."
+   "one_line": "Splits files that got too big, sorts crowded folders, and checks with your own tests that nothing broke.",
+   "who": "Developers use it when their files have grown so long, or their folders so crowded, that finding one thing takes a lot of effort."
   }
  },
  "size": {
   "files": 193,
-  "lines": 21718,
+  "lines": 21722,
   "main_folder": "src/codeseams",
   "largest_file": {
    "file": "src/codeseams/cli.py",
@@ -260,8 +260,8 @@
     }
    ],
    "model_written": {
-    "does": "Handles everything around asking an AI model for an answer, including which model to use, what it costs and whether the answer is usable.",
-    "how": "It talks to several kinds of model servers, or runs a command or replays recorded answers. It also enforces spending limits and hides model keys."
+    "does": "Handles everything around asking an AI model a question, including settings, costs, limits and hidden keys.",
+    "how": "It can talk to several kinds of model servers or run a command as a model. It checks each answer, counts tokens and can stop a run before it passes a cost limit."
    }
   },
   {
@@ -269,7 +269,7 @@
    "folder": "src/codeseams",
    "says": "",
    "files_count": 8,
-   "lines": 1450,
+   "lines": 1454,
    "start_here": "src/codeseams/source_files.py",
    "start_here_why": "24 files in other parts use it",
    "uses": {
@@ -282,16 +282,16 @@
     "codeseams-package-map": 4,
     "model_commands": 2,
     "codeseams-js-files": 2,
+    "folder_sorting": 1,
     "split_run": 1,
-    "untangling": 1,
-    "folder_sorting": 1
+    "untangling": 1
    },
    "used_by": {
     "scoring": 8,
     "packaging": 6,
     "applying": 5,
-    "split_run": 4,
     "folder_sorting": 4,
+    "split_run": 4,
     "running": 3,
     "untangling": 3,
     "proving": 3,
@@ -307,7 +307,7 @@
     },
     {
      "file": "src/codeseams/explain.py",
-     "lines": 330,
+     "lines": 334,
      "says": "Run seams explain: say what a codebase is for, which parts it has, where to start reading and what could be a package.",
      "imported_by": 1
     },
@@ -349,8 +349,8 @@
     }
    ],
    "model_written": {
-    "does": "Gives you the commands you type to use Seams and connects them to the other parts.",
-    "how": "It finds the code files to scan and can explain what a codebase contains. It can also offer three read-only tools to other programs through the Model Context Protocol (MCP)."
+    "does": "Gives you the commands you use to run Seams.",
+    "how": "It finds the source files to scan and can give you a tour of a codebase. It also serves three read-only tools to other programs through the Model Context Protocol."
    }
   },
   {
@@ -364,15 +364,15 @@
    "uses": {},
    "used_by": {
     "packaging": 8,
-    "folder_sorting": 4,
     "scoring": 4,
     "proving": 4,
+    "folder_sorting": 4,
     "codeseams-split": 4,
-    "untangling": 2,
-    "split_run": 2,
+    "codeseams-moves": 2,
     "applying": 2,
     "codeseams": 2,
-    "codeseams-moves": 2,
+    "split_run": 2,
+    "untangling": 2,
     "planning": 2
    },
    "files": [
@@ -396,8 +396,8 @@
     }
    ],
    "model_written": {
-    "does": "Reads JavaScript and TypeScript files and finds which file an import points to.",
-    "how": "It starts a small Node helper only when these files need it. It sends messages back and forth with the helper as JSON."
+    "does": "Reads JavaScript and TypeScript files and finds which file each import points to.",
+    "how": "It starts a Node helper only when there are JS or TS files. It follows relative paths and the shortcuts set in the project's config files."
    }
   },
   {
@@ -471,8 +471,8 @@
     }
    ],
    "model_written": {
-    "does": "Keeps PACKAGES.md, a written list of your project's packages, matching the code.",
-    "how": "It finds the packages and reads what each one offers and depends on. It writes the list, keeps your hand edits to the usage notes and points out entries that are out of date."
+    "does": "Keeps a written list of the project's packages matching the real code.",
+    "how": "It reads each package's code and writes the list to PACKAGES.md, keeping lines you edited by hand. It can also point out entries that are out of date or lack a use line."
    }
   },
   {
@@ -561,8 +561,8 @@
     }
    ],
    "model_written": {
-    "does": "Moves Python, JavaScript and TypeScript definitions to other files and fixes the imports.",
-    "how": "It uses LibCST for Python, which keeps comments and layout, and the Node helper for JavaScript and TypeScript. It also looks for references it cannot rewrite, such as dynamic imports."
+    "does": "Moves Python and JavaScript definitions into other files and fixes the imports.",
+    "how": "It rewrites each import of a moved name to point to its new home. It also looks for references it can't rewrite, such as names written inside strings."
    }
   },
   {
@@ -584,8 +584,8 @@
     "packaging": 5,
     "planning": 3,
     "running": 1,
-    "model_commands": 1,
     "folder_sorting": 1,
+    "model_commands": 1,
     "untangling": 1
    },
    "files": [
@@ -675,8 +675,8 @@
     }
    ],
    "model_written": {
-    "does": "Scores how well a newcomer could guess where things are in the code.",
-    "how": "It asks models where they would look and works out a score from their guesses. It can save the result as a baseline for later checks or write it to an HTML report."
+    "does": "Measures how well a newcomer could guess where code lives.",
+    "how": "It asks models where they would look and works out a score from their guesses. It can save that score as a baseline, compare later code with it and write a report."
    }
   },
   {
@@ -877,8 +877,8 @@
     }
    ],
    "model_written": {
-    "does": "Splits one big file into smaller ones, and first says why it can or cannot be done.",
-    "how": "It works out what holds code in place, then moves methods or groups of code into new files. For big Python classes, a model can suggest the groups and plain checks fix the plan."
+    "does": "Splits one big Python, JavaScript or TypeScript file into smaller ones, and first says why it can or cannot be done.",
+    "how": "It works out what holds code in place and how small the file could get. For a big Python class, a model suggests groups of methods by job, plain checks fix that plan, and the methods move word for word into new files."
    }
   },
   {
@@ -901,8 +901,8 @@
     "packaging": 7,
     "folder_sorting": 4,
     "untangling": 3,
-    "split_run": 2,
-    "applying": 2
+    "applying": 2,
+    "split_run": 2
    },
    "files": [
     {
@@ -983,7 +983,11 @@
      "says": "Check that a code move changed nothing, with tests, cycle checks and standalone installs.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Checks that moving code did not change anything.",
+    "how": "It runs checks before and after a move, without using a model. These include comparing the code itself, checking that old imports still work, looking for new import loops, running tests and installing new packages on their own."
+   }
   },
   {
    "name": "applying",
@@ -1038,7 +1042,11 @@
      "says": "Run seams apply and seams undo on a branch of their own.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Carries out the planned code moves on a new branch, and can undo them.",
+    "how": "It first refuses to start if that is unsafe, then makes one commit for each module in the plan. A dry run can list what would block the moves without changing anything."
+   }
   },
   {
    "name": "packaging",
@@ -1053,8 +1061,8 @@
     "codeseams-models": 9,
     "codeseams-js-files": 8,
     "codeseams-moves": 8,
-    "proving": 7,
     "applying": 7,
+    "proving": 7,
     "codeseams": 6,
     "scoring": 5
    },
@@ -1166,7 +1174,11 @@
      "says": "Find the parts of a project that could be packages, and make them.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Finds parts of a project that could be packages of their own, and turns them into packages.",
+    "how": "It reads the code to see what each file depends on and shows a card for each module that could stand alone. Once you agree to one, it moves the code on a new branch, leaves small files so old paths still work, and checks the result."
+   }
   },
   {
    "name": "planning",
@@ -1248,7 +1260,11 @@
      "says": "Build, check and predict the module plan that says how code should be grouped.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Builds a plan for how code should be grouped into modules, before any file moves.",
+    "how": "It groups definitions by what uses what, and a model names and describes the groups. You can edit the plan, have it checked against the code and see the new file layout next to today's."
+   }
   },
   {
    "name": "running",
@@ -1303,8 +1319,8 @@
     }
    ],
    "model_written": {
-    "does": "Looks after what every command shares, such as logs, limits, size estimates and the usage report.",
-    "how": "It lists model calls before they are sent and stops a command cleanly when it reaches a limit. It hides every key in the log and can show the tokens used so far."
+    "does": "Gives every command the same logs, limits, size estimates and usage report.",
+    "how": "It lists model calls before they are sent and stops a command cleanly when it reaches a limit. It hides every key before a log line is written."
    }
   },
   {
@@ -1320,16 +1336,16 @@
     "codeseams-js-files": 4,
     "proving": 4,
     "applying": 3,
-    "packaging": 3,
     "codeseams-models": 3,
+    "packaging": 3,
     "codeseams-moves": 1,
     "running": 1,
-    "split_run": 1,
-    "scoring": 1
+    "scoring": 1,
+    "split_run": 1
    },
    "used_by": {
-    "codeseams": 1,
-    "split_run": 1
+    "split_run": 1,
+    "codeseams": 1
    },
    "files": [
     {
@@ -1364,8 +1380,8 @@
     }
    ],
    "model_written": {
-    "does": "Sorts a folder with too many files to look through into smaller subfolders.",
-    "how": "It suggests the subfolders and moves the files when you ask. It rewrites import paths to match and changes nothing else."
+    "does": "Sorts a crowded folder into smaller subfolders.",
+    "how": "`seams folders` suggests the subfolders and moves the files when you ask. A move changes import paths and nothing else."
    }
   },
   {
@@ -1412,8 +1428,8 @@
     }
    ],
    "model_written": {
-    "does": "Lets you test the model Seams uses and finds one already running on your machine.",
-    "how": "The test has the model guess on a small sample app laid out a better way and a worse way. You can also store or clear a mark that says a model is unreliable."
+    "does": "Helps you test your model and find one already running on your machine.",
+    "how": "`seams models test` has the model guess on a small sample app that comes in a better and a worse layout. The command can also store or clear a mark that says a model is unreliable."
    }
   },
   {
@@ -1430,13 +1446,13 @@
     "codeseams": 4,
     "running": 2,
     "applying": 2,
-    "codeseams-js-files": 2,
     "proving": 2,
+    "codeseams-js-files": 2,
     "folder_sorting": 1
    },
    "used_by": {
-    "codeseams": 1,
-    "folder_sorting": 1
+    "folder_sorting": 1,
+    "codeseams": 1
    },
    "files": [
     {
@@ -1459,8 +1475,8 @@
     }
    ],
    "model_written": {
-    "does": "Splits files that got too big and checks that nothing broke.",
-    "how": "It says why a file can or can't be split, then does the split on a new branch and proves it without allowing test edits. You can point it at a file, a folder, a whole project or a link to one."
+    "does": "Splits files that are too big and checks that the split is safe.",
+    "how": "`seams split` takes a file, a folder, a project or a link to one. It says why a file can or can't be split, then splits it on a new branch, proves the result and allows no test edits."
    }
   },
   {
@@ -1515,7 +1531,7 @@
    ],
    "model_written": {
     "does": "Breaks one long function into smaller ones.",
-    "how": "It asks a model for a rewrite and puts it in place of the old function. It keeps the change only if it stays within budget and the tests and output stay the same."
+    "how": "`seams untangle` asks a model for a rewrite, within a budget. It keeps the split only if tests and output stay the same."
    }
   },
   {
@@ -1545,8 +1561,8 @@
     }
    ],
    "model_written": {
-    "does": "Gives a sample model provider for checking that Seams can take plug-ins.",
-    "how": "The sample never uses the network. It is used to check the public plug-in interface."
+    "does": "Provides a sample provider to check the public plug-in interface of Seams.",
+    "how": "The sample never uses the network."
    }
   },
   {
@@ -1671,7 +1687,7 @@
    ],
    "model_written": {
     "does": "Reads and changes JavaScript and TypeScript files for Seams.",
-    "how": "A helper takes a request as JSON and answers in JSON. Other scripts measure the code, split files and classes, move code, fix imports and check the results."
+    "how": "Its scripts gather facts about the code, split classes, move code and fix imports, and check the results. A helper takes one request as JSON and writes back JSON."
    }
   },
   {
@@ -1693,8 +1709,8 @@
     }
    ],
    "model_written": {
-    "does": "Starts the Seams program on your platform when you use the npm package.",
-    "how": "It passes along the Node it is running on, so Seams can use it to read JavaScript and TypeScript."
+    "does": "Starts Seams when it is installed through npm.",
+    "how": "It picks the program built for your platform. It passes along the Node it runs on, so Seams can read JS and TS."
    }
   },
   {
@@ -1728,8 +1744,8 @@
     }
    ],
    "model_written": {
-    "does": "Holds helper scripts for building, checking and timing Seams.",
-    "how": "They build the npm packages and reject model vendor code in the core. One times the plan score on a large made-up project with a real local model."
+    "does": "Helps the people who work on Seams build and check it.",
+    "how": "The scripts build the npm packages and reject model vendor SDK imports in the core. One also times `seams plan --score` on a large generated repo."
    }
   }
  ],

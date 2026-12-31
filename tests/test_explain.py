@@ -53,7 +53,7 @@ def test_a_models_words_are_kept_apart_and_a_missing_part_is_asked_again(shop: P
     answer = {"one_line": "It sells.", "who": "Shopkeepers.", "parts": {"shop": {"does": "Runs it.", "how": "Simply."}}}
     model = shop / "model.py"
     model.write_text("import json, pathlib\nseen = pathlib.Path('seen')\n"
-                     f"answer = {answer!r}\nif seen.exists():\n    answer['parts']['money'] = {{'does': 'Adds money.', 'how': 'By adding.'}}\n"
+                     f"answer = {answer!r}\nif seen.exists():\n    answer = {{'parts': {{'money': {{'does': 'Adds money.', 'how': 'By adding.'}}}}}}\n"
                      "seen.write_text('1')\nprint(json.dumps(answer))\n")
     (shop / "seams.toml").write_text(f"[model]\nprovider = 'command'\nargv = [{sys.executable!r}, 'model.py']\n[limits]\n")
     assert main(["explain", "--estimate"]) == 0 and "Estimate. 1 call" in capsys.readouterr().out and not (shop / "seen").exists()
@@ -65,6 +65,7 @@ def test_a_models_words_are_kept_apart_and_a_missing_part_is_asked_again(shop: P
     found = json.loads(capsys.readouterr().out)
     money = next(item for item in found["parts"] if item["name"] == "money")
     assert money["model_written"]["does"] == "Adds money." and money["says"] == "Everything about money."
+    assert found["purpose"]["model_written"]["one_line"] == "It sells." and all("model_written" in item for item in found["parts"])
 
 
 def test_a_folder_with_no_code_says_so(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
