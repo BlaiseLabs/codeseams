@@ -51,7 +51,8 @@ def _offered(text: str, tree: ast.Module, stmt: ast.ImportFrom, alias: ast.alias
         if any(alias.name in bound_names(x) for x in tree.body):
             raise SplitRefused(f"can't export {alias.asname}: {alias.name} is already used in the file")
         new += f"{frm} import {alias.name}\n"
-        lines.insert(_imports_end(tree), f"\n# named here, not in the import, so split-out helpers can read it as "
+        # below its own import, which can come after other code
+        lines.insert(max(_imports_end(tree), stmt.end_lineno), f"\n# named here, not in the import, so split-out helpers can read it as "
                                          f"{module}.{alias.asname}\n{alias.asname} = {alias.name}\n")
     _replace_lines(lines, stmt, new)
     return "".join(lines)

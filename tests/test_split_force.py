@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from codeseams.split.python_split import split_all
+from codeseams.split.tidy import export_swapped
 
 
 def _package(tmp_path: Path, source: str, test: str = "") -> Path:
@@ -119,3 +120,15 @@ class Thing:
         "own_file",
         "from pkg.core import Thing; print(Thing().method())",
     )
+
+
+def test_a_swapped_name_imported_below_other_code_leaves_that_code_alone() -> None:
+    """The line that names it goes below its import, so it never lands on, or runs before, a line that isn't its own."""
+    text = "import os\nLIMIT = 1\nfrom json import (\n    dumps as write,\n    loads,\n)\nDONE = write(LIMIT)\n"
+
+    new = export_swapped(text, ["write"], {"file": "core.py"})
+
+    assert "LIMIT = 1\n" in new and "from json import loads\n" in new
+    found: dict[str, object] = {}
+    exec(new, found)  # noqa: S102 - the text above, rewritten
+    assert found["DONE"] == "1"
