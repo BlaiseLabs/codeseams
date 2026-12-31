@@ -12,8 +12,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from codeseams.package_map.package_text import code_lines
-from codeseams.packaging.package_index import STDLIB, Ref, SourceIndex, is_test_path, references
+from codeseams.packaging.package_index import STDLIB, Ref, SourceIndex, is_test_path, lines_of, references
 from codeseams.packaging.package_js import PackageScan
 from codeseams.packaging.packages import used_names
 
@@ -105,7 +104,7 @@ def _own_folder(code: Code, files: set[str]) -> str:
 def language_code(source: SourceIndex | PackageScan) -> Code:
     """Return the code files of one language, tests left out, with what each one uses."""
     if isinstance(source, SourceIndex):
-        lines = {path: code_lines(source.texts[path], tree) for path, tree in source.trees.items() if not is_test_path(path)}
+        lines = {path: lines_of(source, path) for path in source.trees if not is_test_path(path)}
         return Code(lines, {path: {ref.target for ref in references(source, path) if ref.target} for path in lines}, "python")
     lines = {path: item["lines"] for path, item in source.files.items() if not is_test_path(path)}
     return Code(lines, {path: {ref.target for ref in source.refs[path] if ref.target} for path in lines}, "javascript")
@@ -197,9 +196,9 @@ def _place(code: Code, free: dict[str, set[str]]) -> dict[str, set[str]]:
             placed[next(iter(names))].add(path)
     shared = {path for path, names in wanted.items() if len(names) > 1}
     for piece in _joined(code, shared):
-        users = sorted(set().union(*(wanted[path] for path in piece)), key=lambda name: code.size(placed[name]))
+        users = sorted(set().union(*(wanted[path] for path in piece)), key=lambda name: (code.size(placed[name]), name))
         if code.size(piece) >= SHARED_ALONE:
-            first = Counter(_first_word(path) for path in piece).most_common(1)[0][0] or "shared"
+            first = Counter(_first_word(path) for path in sorted(piece)).most_common(1)[0][0] or "shared"
             place = posixpath.join(posixpath.dirname(min(piece, key=lambda path: (path.count("/"), path))), first)
             placed[place if place not in placed else f"{place}_files"] = piece
         else:
@@ -233,10 +232,10 @@ def _join_loops(code: Code, placed: dict[str, set[str]]) -> dict[str, set[str]]:
         home = {path: name for name, files in placed.items() for path in files}
         needs = {name: {home[item] for path in files for item in code.uses[path] if item in home} - {name}
                  for name, files in placed.items()}
-        loop = next(((one, other) for one in placed for other in _reach(needs, one) if one != other and one in _reach(needs, other)), None)
+        loop = next(((one, other) for one in placed for other in sorted(_reach(needs, one)) if one != other and one in _reach(needs, other)), None)
         if loop is None:
             return placed
-        big, small = sorted(loop, key=lambda name: -code.size(placed[name]))
+        big, small = sorted(loop, key=lambda name: (-code.size(placed[name]), name))
         placed = {name: files | placed[small] if name == big else files for name, files in placed.items() if name != small}
 
 

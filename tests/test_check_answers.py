@@ -11,13 +11,13 @@ from model_servers import FIXTURES, fake
 
 import codeseams.cli
 import codeseams.model_commands.models_cli
-from codeseams.scoring.answer_rules import GUESS_SCHEMA, ModelStopped, guess_check
 from codeseams.cli import run
 from codeseams.exits import ExitCode
+from codeseams.model_rules.usage import Counted, Usage
 from codeseams.models import ModelError, ModelTimeout, UnusableAnswer, ask_json, load
 from codeseams.models.answer_check import EMPTY, NOT_JSON, retry_message
+from codeseams.scoring.answer_rules import GUESS_SCHEMA, ModelStopped, guess_check
 from codeseams.scoring.score import ScoreError, SourceFile, guess_all
-from codeseams.model_rules.usage import Counted, Usage
 
 GOOD = '{"files": [1]}'
 PROSE = "I would open the main module first and then look around."

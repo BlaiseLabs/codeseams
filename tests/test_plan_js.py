@@ -12,16 +12,16 @@ from pathlib import Path
 import pytest
 import tomllib
 
-from codeseams.planning import plan_js
 from codeseams.cli import run
 from codeseams.exits import ExitCode
 from codeseams.js_files.js_helper import HelperError, NodeMissing, find_node
+from codeseams.model_rules.settings import load_settings
+from codeseams.planning import plan_js
 from codeseams.planning.plan import build_plan, definitions_in, write_plan
 from codeseams.planning.plan_check import Module
 from codeseams.planning.plan_names import valid_name
 from codeseams.planning.predict import planned_layout
 from codeseams.scoring.score import source_files
-from codeseams.model_rules.settings import load_settings
 
 FIXTURE = Path(__file__).parent / "fixtures" / "js_plan"
 EXPECTED = (FIXTURE / "expected_definitions.txt").read_text(encoding="utf-8").split()

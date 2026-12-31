@@ -186,5 +186,6 @@ def package_lines(report: ApplyReport, saved: str) -> list[str]:
 def _install_hint(spec: Spec | JsSpec) -> str:
     """Say how the developer installs the package into their own checkout."""
     if isinstance(spec, JsSpec):
-        return "Run npm install to link the package into node_modules."
+        carried = " Your main package carries it, so npm publishes one package with this one inside." if spec.bundled else ""
+        return f"Run npm install to link the package into node_modules.{carried}"
     return "Run uv sync to install the package into your environment."

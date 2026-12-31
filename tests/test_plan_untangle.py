@@ -15,10 +15,10 @@ import tomllib
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
+from codeseams.model_rules.settings import load_settings
 from codeseams.planning.plan import _groups, build_plan, definitions_in, write_plan
 from codeseams.planning.plan_check import Module, check_plan
 from codeseams.planning.plan_cycles import TINY_LINES, PlanError, untangle
-from codeseams.model_rules.settings import load_settings
 from codeseams.planning.vague_names import DEFAULT_VAGUE_NAMES, suggest_name
 
 FIXTURE = Path(__file__).parent / "fixtures" / "py_tangle"

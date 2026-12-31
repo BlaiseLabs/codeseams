@@ -8,7 +8,6 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from codeseams.package_map.package_text import code_lines
 from codeseams.packaging.package_index import (
     ENTRY_FILES,
     NEVER_MODULES,
@@ -19,6 +18,7 @@ from codeseams.packaging.package_index import (
     build_index,
     is_test_file,
     is_test_path,
+    lines_of,
     public_top_names,
     references,
 )
@@ -61,7 +61,7 @@ def find_packages(root: Path, settings: object) -> tuple[SourceIndex, list[Facts
     """Return the index, the candidates and the merge suggestions, each sorted by lines from most to fewest."""
     index = build_index(root, settings)
     refs = {path: references(index, path) for path in index.trees}
-    lines = {path: code_lines(index.texts[path], index.trees[path]) for path in index.trees}
+    lines = {path: lines_of(index, path) for path in index.trees}
     found = [unit for unit in units([*index.trees, *index.skipped], index.skipped) if not index.package_of(unit.name)]
     facts = gather(found, refs, lines, lambda path, ref: used_names(index, path, ref), STDLIB, index.package_of)
     candidates, merges = select(facts, settings.get("package_min_lines", 50))
@@ -148,7 +148,7 @@ def used_names(index: SourceIndex, path: str, ref: Ref) -> set[str]:
         if "*" in ref.names:
             return set(public_top_names(index.trees[ref.target]))
         return set(ref.names)
-    found, whole = attribute_names(index.trees[path], ref.dotted)
+    found, whole = attribute_names(index, path, ref.dotted)
     if whole or not found:
         found.add(Path(ref.target).stem if not ref.target.endswith("__init__.py") else Path(ref.target).parent.name)
     return found

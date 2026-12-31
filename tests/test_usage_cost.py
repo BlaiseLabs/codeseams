@@ -16,13 +16,13 @@ from test_plan_guess_models import Logged
 
 import codeseams.cli
 import codeseams.model_commands.models_cli
-from codeseams.model_rules import prices
 from codeseams.cli import run
 from codeseams.exits import ExitCode
-from codeseams.models import Usage as CallUsage
+from codeseams.model_rules import prices
 from codeseams.model_rules.prices import Price, check_prices, price_for
 from codeseams.model_rules.settings import SettingsError, load_settings
 from codeseams.model_rules.usage import Counted, Usage, estimate_tokens
+from codeseams.models import Usage as CallUsage
 
 COMMAND_MODEL = json.dumps([sys.executable, str(FIXTURES / "fake_command_model.py"), "1000000"])
 FIGURES = ("calls", "input_tokens", "output_tokens", "tokens_estimated", "cost_usd")

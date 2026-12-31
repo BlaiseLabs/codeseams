@@ -17,11 +17,11 @@ import codeseams.model_commands.models_cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
 from codeseams.model_commands.local_model import find_local_model
-from codeseams.model_rules.model_marks import MARKS_FILE, config_key
 from codeseams.model_commands.model_sample import UNITS, load_sample
 from codeseams.model_commands.model_test import BIGGER_MODEL, NEEDS_PURPOSES, ranks_right, run_test, summary
-from codeseams.scoring.score import guess_prompt
+from codeseams.model_rules.model_marks import MARKS_FILE, config_key
 from codeseams.model_rules.usage import Counted, Usage
+from codeseams.scoring.score import guess_prompt
 
 FIXTURES = Path(__file__).parent / "fixtures"
 GUESSER = FIXTURES / "sample_guesser.py"

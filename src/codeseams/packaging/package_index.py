@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import ast
 import sys
+import warnings
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from codeseams.moves.move_paths import module_names, resolve
 from codeseams.package_map.package_homes import package_homes
+from codeseams.package_map.package_text import code_lines
 from codeseams.source_files import _SKIPPED_DIRECTORIES, _git_ignored, _is_virtual_environment, _matches_exclude
 
 JS_INDEX_FILES = frozenset(f"index{suffix}" for suffix in (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"))
@@ -38,6 +42,14 @@ class SourceIndex:
     dotted: dict[str, str] = field(default_factory=dict)
     skipped: list[str] = field(default_factory=list)
     homes: dict[str, str] = field(default_factory=dict)
+    _kept: dict[tuple[str, str], Any] = field(default_factory=dict, repr=False, compare=False)
+
+    def once(self, kind: str, path: str, work: Callable[[], Any]) -> Any:
+        """Do a piece of reading once for a file and give the same answer after that."""
+        key = (kind, path)
+        if key not in self._kept:
+            self._kept[key] = work()
+        return self._kept[key]
 
     def package_of(self, path: str) -> str:
         """Return the package inside the project that a file belongs to, or an empty string."""
@@ -72,7 +84,9 @@ def build_index(root: Path, settings: object) -> SourceIndex:
         relative = path.relative_to(root).as_posix()
         try:
             text = path.read_text(encoding="utf-8")
-            index.trees[relative] = ast.parse(text, filename=relative)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)  # an odd escape in their code is not news here
+                index.trees[relative] = ast.parse(text, filename=relative)
         except (OSError, SyntaxError, UnicodeDecodeError, ValueError):
             index.skipped.append(relative)
             continue
@@ -100,6 +114,15 @@ def _python_paths(root: Path, settings: object) -> list[Path]:
 
 def references(index: SourceIndex, path: str) -> list[Ref]:
     """Return every import in a file, at any depth, including function-level and TYPE_CHECKING imports."""
+    return index.once("references", path, lambda: _references(index, path))
+
+
+def lines_of(index: SourceIndex, path: str) -> int:
+    """Return how many lines of a file hold code."""
+    return index.once("lines", path, lambda: code_lines(index.texts[path], index.trees[path]))
+
+
+def _references(index: SourceIndex, path: str) -> list[Ref]:
     refs: list[Ref] = []
     for node in ast.walk(index.trees[path]):
         if isinstance(node, ast.Import):
@@ -142,20 +165,27 @@ def _from_import(index: SourceIndex, path: str, node: ast.ImportFrom) -> list[Re
     return refs
 
 
-def attribute_names(tree: ast.Module, prefix: str) -> tuple[set[str], bool]:
-    """Return the names used as `prefix.name`, and whether the prefix is also used as a whole."""
+def attribute_names(index: SourceIndex, path: str, prefix: str) -> tuple[set[str], bool]:
+    """Return the names a file uses as `prefix.name`, and whether it also uses the prefix as a whole."""
+    chains, plain = index.once("chains", path, lambda: _chains(index.trees[path]))
     names: set[str] = set()
     inside: set[int] = set()
+    for spelled, ids in chains:
+        if spelled.startswith(f"{prefix}."):
+            names.add(spelled[len(prefix) + 1:].split(".")[0])
+            inside.update(ids)
+    return names, "." not in prefix and bool(plain.get(prefix, set()) - inside)
+
+
+def _chains(tree: ast.Module) -> tuple[list[tuple[str, list[int]]], dict[str, set[int]]]:
+    """Return every attribute chain in a file, and the nodes of each plain name."""
+    chains, plain = [], {}
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Attribute):
-            continue
-        chain = _chain(node)
-        if chain is not None and chain[0].startswith(prefix + "."):
-            names.add(chain[0][len(prefix) + 1:].split(".")[0])
-            inside.update(chain[1])
-    head = prefix.split(".")[0]
-    whole = any(isinstance(node, ast.Name) and node.id == head and id(node) not in inside for node in ast.walk(tree))
-    return names, whole and "." not in prefix
+        if isinstance(node, ast.Attribute) and (chain := _chain(node)) is not None:
+            chains.append(chain)
+        elif isinstance(node, ast.Name):
+            plain.setdefault(node.id, set()).add(id(node))
+    return chains, plain
 
 
 def _chain(node: ast.Attribute) -> tuple[str, list[int]] | None:

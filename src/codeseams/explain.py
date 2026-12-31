@@ -211,16 +211,18 @@ def _describe(found: Read, part_of: dict[str, tuple[str, str]], main: str) -> li
         opener = next((found.says[path] for path in files if posixpath.dirname(path) == part[1] and part[1] != main
                        and posixpath.basename(path).partition(".")[0] in ("__init__", "index")), "")
         parts.append({"name": part[0], "folder": part[1], "says": opener, "files_count": len(files), "lines": sum(found.lines[path] for path in files),
-                      "start_here": first, "start_here_why": _why(outside[first], first in found.starts),
+                      "start_here": first, "start_here_why": _why(outside[first], first in found.starts, len(files)),
                       "uses": dict(needs.most_common()), "used_by": dict(by.most_common()),
                       "files": [{"file": path, "lines": found.lines[path], "says": found.says[path], "imported_by": len(users[path])}
                                 for path in sorted(files, key=lambda path: -found.lines[path])]})
     return sorted(parts, key=lambda item: (-sum(item["used_by"].values()), item["name"]))
 
 
-def _why(outside: int, starts: bool) -> str:
+def _why(outside: int, starts: bool, files: int) -> str:
     if outside:
         return f"{outside} file{'s' * (outside != 1)} in other parts use{'s' * (outside == 1)} it"
+    if files == 1:
+        return "it is the only file"
     return "the program starts here" if starts else "nothing imports it and it brings in the rest"
 
 
@@ -348,13 +350,17 @@ def _show(found: dict[str, Any]) -> list[str]:
     written = purpose.get("model_written", {})
     lines = [f"{found['name']}. {written.get('one_line') or purpose['description'] or purpose['readme'] or 'Nothing says what it is for.'}"]
     lines += [written["who"]] if written else []
-    lines += ["", f"{size['files']:,} files and {size['lines']:,} lines of code in {len(found['parts'])} parts. Tests are left out."]
+    lines += ["", f"{size['files']:,} files and {size['lines']:,} lines of code in {len(found['parts'])} part{'s' * (len(found['parts']) != 1)}. Tests are left out."]
     if found["ways_in"]:
         lines += ["", "WHERE IT STARTS"]
         for way in found["ways_in"][:SHOWN_FILES]:
             steps = way["parts_in_order"]
             more = f" and {len(steps) - SHOWN_STEPS} more" if len(steps) > SHOWN_STEPS else ""
             lines.append(f"  {way['file']}, {way['what']}. It goes through {', '.join(steps[:SHOWN_STEPS])}{more}.")
+    if len(found["parts"]) == 1:
+        lines += ["", "FILES, largest first", *_files(found["parts"][0]["files"][:SHOWN_PARTS])]
+        lines += [f"  and {more} smaller ones"] if (more := len(found["parts"][0]["files"]) - SHOWN_PARTS) > 0 else []
+        return [*lines, *_show_packages(found["packages"]), ""]
     lines += ["", "THE PARTS, most used first"]
     for item in found["parts"][:SHOWN_PARTS]:
         says = item.get("model_written", {}).get("does") or item["says"]
@@ -386,7 +392,11 @@ def _show_part(item: dict[str, Any]) -> list[str]:
     lines += [written["how"]] if written else []
     lines += ["", f"Start with {item['start_here']}, because {item['start_here_why']}.",
               f"It uses {_and_counts(item['uses'])}.", f"It is used by {_and_counts(item['used_by'])}.", "", "FILES, largest first"]
-    return [*lines, *(f"  {entry['file']}, {entry['lines']:,} lines. {entry['says']}".rstrip() for entry in item["files"]), ""]
+    return [*lines, *_files(item["files"]), ""]
+
+
+def _files(entries: list[dict[str, Any]]) -> list[str]:
+    return [f"  {entry['file']}, {entry['lines']:,} line{'s' * (entry['lines'] != 1)}. {entry['says']}".rstrip() for entry in entries]
 
 
 def _and_counts(counts: dict[str, int]) -> str:

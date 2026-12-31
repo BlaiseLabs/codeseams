@@ -20,15 +20,15 @@ from test_plan_guess_models import Logged
 
 import codeseams.cli
 import codeseams.model_commands.models_cli
-from codeseams.model_rules import cost_cap
 from codeseams.cli import run
-from codeseams.model_rules.cost_cap import CostCap, CostCapReached, max_cost, worst_case
 from codeseams.exits import ExitCode
+from codeseams.model_rules import cost_cap
+from codeseams.model_rules.cost_cap import CostCap, CostCapReached, max_cost, worst_case
 from codeseams.model_rules.model_calls import in_order
-from codeseams.models import Usage as CallUsage
 from codeseams.model_rules.prices import Price
-from codeseams.scoring.score import GUESS_MAX_TOKENS
 from codeseams.model_rules.usage import Counted, Usage
+from codeseams.models import Usage as CallUsage
+from codeseams.scoring.score import GUESS_MAX_TOKENS
 
 # Free input and $1,000 per million output tokens, so a call's worst case is its max_tokens times $0.001.
 DEAR = '\n[tool.seams.prices."ollama/gemma3:4b"]\ninput_per_mtok = 0.0\noutput_per_mtok = 1000.0\n'

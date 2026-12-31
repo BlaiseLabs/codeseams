@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 
 from codeseams.js_files.js_helper import HelperError, find_node, run_helper
-from codeseams.package_map.purpose import comments_have_purpose, docstring_has_purpose, is_one_sentence
 from codeseams.model_rules.settings import load_settings
+from codeseams.package_map.purpose import comments_have_purpose, docstring_has_purpose, is_one_sentence
 from codeseams.scoring.structure import cognitive_complexity, collect_facts
 
 FIXTURES = Path(__file__).parent / "fixtures" / "structure_js"

@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 
 from codeseams.exits import ExitCode
-from codeseams.models import ModelError, load, registry
-from codeseams.models.api import PROVIDER_API_VERSION, SCHEMA_SUPPORT_VALUES, Usage
 from codeseams.model_commands.models_cli import run_models_list
 from codeseams.model_rules.settings import load_settings
+from codeseams.models import ModelError, load, registry
+from codeseams.models.api import PROVIDER_API_VERSION, SCHEMA_SUPPORT_VALUES, Usage
 
 
 class Point:

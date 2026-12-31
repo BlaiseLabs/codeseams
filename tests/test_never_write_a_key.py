@@ -22,8 +22,8 @@ from urllib.parse import quote, quote_plus, unquote, unquote_plus
 import pytest
 from model_servers import fake_server, free_port
 
-from codeseams.model_rules import key_guard
 from codeseams.js_files.js_helper import NodeMissing, find_node
+from codeseams.model_rules import key_guard
 from codeseams.model_rules.key_guard import PLACEHOLDER, mask_config, mask_headers, scrub
 
 ROOT = Path(__file__).parents[1]

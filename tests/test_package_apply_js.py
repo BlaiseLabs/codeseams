@@ -461,9 +461,9 @@ def test_undo_after_the_package_restores_the_starting_tree(tmp_path: Path, monke
 def test_choosing_a_python_candidate_never_starts_node(tmp_path: Path, monkeypatch) -> None:
     from test_package_apply import SHOP as PYTHON_SHOP
 
+    from codeseams.model_rules.settings import load_settings
     from codeseams.packaging.package_apply import _spec
     from codeseams.packaging.package_spec import Spec
-    from codeseams.model_rules.settings import load_settings
 
     def refuse(*_: object, **__: object) -> None:
         raise AssertionError("a Python repository must never start Node")

@@ -17,8 +17,8 @@ import pytest
 from model_servers import fake_server, free_port
 
 from codeseams import cli
-from codeseams.model_commands import local_model
 from codeseams.cli import run
+from codeseams.model_commands import local_model
 from codeseams.model_commands.local_model import NO_MODEL_HINT, find_local_model
 
 ROOT = Path(__file__).resolve().parents[1]

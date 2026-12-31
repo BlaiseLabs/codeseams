@@ -124,3 +124,16 @@ def test_a_failing_test_changes_nothing(shop: Path) -> None:
     with pytest.raises(ApplyFailed):
         move_folders(shop, GROUPS, ProofSettings(["git", "show", "HEAD:src/shop/cart.py"]))
     assert (shop / "src/shop/cart.py").is_file()
+
+
+def test_a_file_never_lands_beside_a_folder_or_file_of_its_name(shop: Path) -> None:
+    for name in ("src/shop/deep/names/__init__.py", "src/shop/deep/__init__.py", "src/shop/other/__init__.py", "src/shop/other/twin.py", "src/shop/twin.py"):
+        (shop / name).parent.mkdir(parents=True, exist_ok=True)
+        (shop / name).write_text("X = 1\n")
+    (shop / "tests/test_twin.py").write_text("from shop import twin as one\nfrom shop.other import twin as two\n\n\ndef test_x():\n    assert one.X == two.X\n")
+    _git(shop, "add", "-A")
+    groups = [{"folder": "src/shop", "groups": [{"folder": "src/shop/deep", "files": ["src/shop/names.py"]},
+                                                {"folder": "src/shop/both", "files": ["src/shop/twin.py", "src/shop/other/twin.py"]}]}]
+    plan = plan_all(shop, groups)[2]
+    assert plan.stays["src/shop/names.py"] == "a folder of that name is already there"
+    assert list(plan.moves.values()) == ["src/shop/both/twin.py"] and "a file of that name is already there" in plan.stays.values()

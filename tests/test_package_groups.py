@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -109,3 +110,14 @@ def test_a_sample_project_in_the_tests_is_never_on_the_import_path(tmp_path: Pat
     subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
     roots = import_roots(tmp_path)
     assert "packages/shop-tax/src" in roots and not any("fixtures" in root for root in roots)
+
+
+def test_the_same_code_always_gets_the_same_groups(tmp_path: Path) -> None:
+    script = ("from test_package_groups import _code, PAD\nfrom codeseams.packaging.package_groups import find_groups\n"
+              "names = {f'{w}_{n}': 100 for w in ('money', 'text', 'tax', 'rate') for n in 'abc'} | {'zed': 20} | PAD\n"
+              "links = ['money_a>zed', 'text_a>zed', 'ant0>money_a,text_a,tax_a,rate_a']\n"
+              "print([(g.name, g.files, g.needs) for g in find_groups(_code(*links, **names))])")
+    environment = {**os.environ, "PYTHONPATH": os.pathsep.join(item for item in [str(Path(__file__).parent), *sys.path] if item)}
+    said = {subprocess.run([sys.executable, "-c", script], env={**environment, "PYTHONHASHSEED": str(seed)}, capture_output=True,
+                           text=True, check=True).stdout for seed in range(6)}
+    assert len(said) == 1

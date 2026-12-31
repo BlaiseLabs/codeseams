@@ -11,17 +11,17 @@ from test_packages import SHOP
 
 import codeseams.cli
 import codeseams.packaging.package_cli
-from codeseams.model_rules import forecast, spend
 from codeseams.cli import run
 from codeseams.exits import ExitCode
+from codeseams.model_rules import forecast, spend
 from codeseams.model_rules.forecast import Ask, Forecaster, History, OneModel, duration, open_seconds, rounded
-from codeseams.models import Usage as CallUsage
 from codeseams.model_rules.prices import Price
 from codeseams.model_rules.settings import SettingsError, load_settings
 from codeseams.model_rules.spend import Ledger, Limits, Meter, SpendNotKept, TokenLimitReached
+from codeseams.model_rules.usage import Counted, Usage
+from codeseams.models import Usage as CallUsage
 from codeseams.split.link import _own_records
 from codeseams.split.reasons import SplitRefused
-from codeseams.model_rules.usage import Counted, Usage
 
 
 class Fixed:

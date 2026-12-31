@@ -17,13 +17,13 @@ import codeseams.applying.apply
 import codeseams.cli
 from codeseams.cli import run
 from codeseams.exits import ExitCode
+from codeseams.model_rules.settings import Settings
 from codeseams.moves.move_python import Move
 from codeseams.proving.proof import CHECKS, NO_OUTPUT_WARNING, ProofConfigError, proof_settings
 from codeseams.proving.proof_commands import compare_output, first_difference, run_command
 from codeseams.proving.proof_cycles import arrow, cycles, import_graph, new_cycles
 from codeseams.proving.proof_imports import checked_names
 from codeseams.proving.proof_trees import compare_trees, tree_snapshot
-from codeseams.model_rules.settings import Settings
 
 ROOT = Path(__file__).parents[1]
 IDENTITY = {"GIT_AUTHOR_NAME": "Seams Test", "GIT_AUTHOR_EMAIL": "test@example.invalid",

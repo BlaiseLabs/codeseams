@@ -11,7 +11,6 @@ from pathlib import Path
 import pytest
 
 from codeseams.cli import run as main
-from codeseams.packaging.package_apply import _bundled_spec  # noqa: F401 - the JS route starts here
 from codeseams.packaging.package_bundle import _url
 
 FILES = {
@@ -95,3 +94,38 @@ def test_a_login_in_the_git_address_is_never_written(tmp_path: Path) -> None:
     assert _url(tmp_path, {}) == "https://github.com/a/b"
     _git(tmp_path, "remote", "set-url", "origin", "git@github.com:a/b.git")
     assert _url(tmp_path, {}) == "https://github.com/a/b"
+
+
+JS_FILES = {
+    "package.json": '{\n  "name": "shop",\n  "version": "1.0.0",\n  "type": "module",\n  "exports": "./src/shop.js",\n  "files": ["src"]\n}\n',
+    "src/shop.js": '/** Sell. */\nimport { add } from "./money/index.js";\n\nexport const sell = () => add(1, 2);\n',
+    "src/buy.js": '/** Buy. */\nimport { add } from "./money/index.js";\n\nexport const buy = () => add(2, 2);\n',
+    "src/money/index.js": '/** Everything about money. */\nexport { add } from "./add.js";\n',
+    "src/money/add.js": "/** Add. */\nexport const add = (a, b) => a + b;\n" + "".join(f"const coin{n} = {n};\n" for n in range(60)),
+    "seams.toml": '[proof]\ntest_command = "node src/shop.js"\n',
+}
+
+
+def test_npm_packs_the_small_package_inside_the_main_one(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                         capsys: pytest.CaptureFixture[str]) -> None:
+    if shutil.which("npm") is None:
+        pytest.skip("npm is not installed here.")
+    monkeypatch.setenv("npm_config_cache", str(tmp_path / "cache"))
+    root, away = tmp_path / "shop", tmp_path / "away"
+    for name, text in JS_FILES.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    for command in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
+        _git(root, *command)
+    monkeypatch.chdir(root)
+    assert main(["apply", "--package", "src/money", "--bundled", "--no-tests-ok"]) == 0, capsys.readouterr()
+    assert "npm publishes one package with this one inside" in capsys.readouterr().out
+    assert json.loads((root / "package.json").read_text())["bundleDependencies"] == ["shop-money"]
+    away.mkdir()
+    (away / "package.json").write_text('{"name": "away", "type": "module"}')
+    quiet = ["--offline", "--ignore-scripts", "--no-audit", "--no-fund"]
+    subprocess.run(["npm", "install", *quiet], cwd=root, check=True, capture_output=True)
+    subprocess.run(["npm", "pack", "--ignore-scripts", "--pack-destination", str(away)], cwd=root, check=True, capture_output=True)
+    subprocess.run(["npm", "install", *quiet, "./shop-1.0.0.tgz"], cwd=away, check=True, capture_output=True)
+    ran = subprocess.run(["node", "-e", 'import("shop").then((shop) => console.log(shop.sell()))'], cwd=away, capture_output=True, text=True, check=False)
+    assert ran.stdout.strip() == "3", ran.stderr

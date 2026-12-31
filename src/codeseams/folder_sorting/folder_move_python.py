@@ -446,7 +446,19 @@ def _tests_beside(project: PythonProject, home: dict[str, str]) -> None:
 
 
 def _taken(project: PythonProject, moves: dict[str, str]) -> dict[str, str]:
-    return {path: "a file of that name is already there" for path, new in moves.items() if new in project.tracked and new not in moves}
+    """Hold a file whose new place is taken, also by a folder of that name, since Python would only see one of the two."""
+    there = {path for path in project.tracked if path not in moves}
+    folders = {parent.as_posix() for path in there if path.endswith(".py") for parent in Path(path).parents}
+    folders |= {posixpath.dirname(new) for new in moves.values()}
+    held, seen = {}, set()
+    for path, new in moves.items():
+        if new in there or new in seen:
+            held[path] = "a file of that name is already there"
+        elif new.removesuffix(".py") in folders:
+            held[path] = "a folder of that name is already there"
+        else:
+            seen.add(new)
+    return held
 
 
 def _held(project: PythonProject, home: dict[str, str]) -> dict[str, str]:

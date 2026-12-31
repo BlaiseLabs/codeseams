@@ -18,6 +18,7 @@ import codeseams.cli
 import codeseams.planning.predict
 from codeseams.cli import run
 from codeseams.exits import ExitCode
+from codeseams.model_rules.settings import load_settings
 from codeseams.planning.plan import definitions_in
 from codeseams.planning.plan_check import Module
 from codeseams.planning.predict import (
@@ -30,7 +31,6 @@ from codeseams.planning.predict import (
     verdict,
 )
 from codeseams.scoring.score import score_project, source_files, split_questions
-from codeseams.model_rules.settings import load_settings
 
 
 def _function(name: str, body_lines: int) -> str:

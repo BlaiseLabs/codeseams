@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 
 from codeseams import cli
-from codeseams.cli import run
-from codeseams.moves.entry_points import published
-from codeseams.exits import ExitCode
 from codeseams.applying.move_dry_run import find_blockers
-from codeseams.planning.plan_check import Module, check_plan
+from codeseams.cli import run
+from codeseams.exits import ExitCode
 from codeseams.model_rules.settings import load_settings
+from codeseams.moves.entry_points import published
+from codeseams.planning.plan_check import Module, check_plan
 
 PYPROJECT = '''[project]
 name = "pkg"
