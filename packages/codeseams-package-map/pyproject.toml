@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codeseams-package-map"
+version = "0.1.0"
+description = "Keep PACKAGES.md, the written list of a project's packages, true to the code."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+  "tomli>=2.0; python_version < '3.11'",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codeseams"]

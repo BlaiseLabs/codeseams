@@ -31,3 +31,13 @@ Folder: packages/codeseams-moves
 Entry: packages/codeseams-moves/src/codeseams/moves/__init__.py
 Public names: none
 Dependencies: `codeseams-js-files @ git+https://github.com/BlaiseLabs/codeseams#subdirectory=packages/codeseams-js-files`, `libcst>=1.1`, `tomli>=2.0; python_version < '3.11'`
+
+## codeseams-package-map
+
+Use: Keep PACKAGES.md, the written list of a project's packages, true to the code.
+When to use: Reach for it when you need what its README describes.
+Workspace: uv
+Folder: packages/codeseams-package-map
+Entry: packages/codeseams-package-map/src/codeseams/package_map/__init__.py
+Public names: none
+Dependencies: `tomli>=2.0; python_version < '3.11'`
