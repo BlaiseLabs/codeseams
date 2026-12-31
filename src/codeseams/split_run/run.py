@@ -1,4 +1,4 @@
-"""Run seams split. Say why a file can or can't be split, then split it on a new branch, prove it and allow no test edits."""
+"""Say why a file can or can't be split, then split it on a new branch, prove it and allow no test edits."""
 
 from __future__ import annotations
 

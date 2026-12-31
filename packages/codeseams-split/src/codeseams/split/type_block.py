@@ -10,10 +10,14 @@ Nothing in it runs. The moved methods themselves are never touched.
 from __future__ import annotations
 
 import ast
+import contextlib
+from collections.abc import Callable
 
 from codeseams.split.blockers import mangled, me
 
 KEEP_DECOS = {"property", "classmethod", "staticmethod", "overload", "typing.overload", "abstractmethod"}
+
+_INDENT = "        "
 
 
 def _is(name: str):
@@ -22,21 +26,27 @@ def _is(name: str):
 
 def self_attrs(fns: list[ast.AST]) -> set[str]:
     """self.x names, plus the special methods that self[k], len(self), `for _ in self`, `in self` and `with self` use."""
-    out = {x.attr for f in fns for x in ast.walk(f) if isinstance(x, ast.Attribute) and _is(me(f))(x.value)}
+    out: set[str] = set()
     for f in fns:
-        _is_self = _is(me(f))
+        is_self = _is(me(f))
         for x in ast.walk(f):
-            if isinstance(x, ast.Subscript) and _is_self(x.value):
-                out.add({ast.Load: "__getitem__", ast.Store: "__setitem__", ast.Del: "__delitem__"}[type(x.ctx)])
-            elif isinstance(x, (ast.For, ast.comprehension)) and _is_self(x.iter):
-                out.add("__iter__")
-            elif isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id == "len" and x.args and _is_self(x.args[0]):
-                out.add("__len__")
-            elif isinstance(x, ast.Compare) and any(isinstance(o, (ast.In, ast.NotIn)) for o in x.ops) and any(_is_self(c) for c in x.comparators):
-                out.add("__contains__")
-            elif isinstance(x, ast.withitem) and _is_self(x.context_expr):
-                out |= {"__enter__", "__exit__"}
+            out |= {x.attr} if isinstance(x, ast.Attribute) and is_self(x.value) else _special_methods(x, is_self)
     return out
+
+
+def _special_methods(x: ast.AST, is_self: Callable[[ast.AST], bool]) -> set[str]:
+    """The special methods Python calls on self for one piece of code."""
+    if isinstance(x, ast.Subscript) and is_self(x.value):
+        return {{ast.Load: "__getitem__", ast.Store: "__setitem__", ast.Del: "__delitem__"}[type(x.ctx)]}
+    if isinstance(x, (ast.For, ast.comprehension)) and is_self(x.iter):
+        return {"__iter__"}
+    if isinstance(x, ast.Call) and _is("len")(x.func) and x.args and is_self(x.args[0]):
+        return {"__len__"}
+    if isinstance(x, ast.Compare) and any(isinstance(o, (ast.In, ast.NotIn)) for o in x.ops) and any(map(is_self, x.comparators)):
+        return {"__contains__"}
+    if isinstance(x, ast.withitem) and is_self(x.context_expr):
+        return {"__enter__", "__exit__"}
+    return set()
 
 
 def _deco_ok() -> bool:
@@ -89,33 +99,36 @@ def _params(f: ast.FunctionDef) -> dict[str, ast.expr]:
 
 def attr_type(classes: list[ast.ClassDef], name: str) -> str | None:
     """The type to declare for attribute *name*, looking through the class and its bases in order."""
-    for c in classes:
-        for s in c.body:
-            if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name) and mangled(c.name, s.target.id) == name:
-                return ast.unparse(s.annotation)
-        for s in c.body:
-            if isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and mangled(c.name, t.id) == name for t in s.targets):
-                return _value_type(s.value, {}) or "Any"
-        found = None
-        for f in c.body:
-            if not isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            ps = _params(f)
-            for x in ast.walk(f):
-                if isinstance(x, ast.AnnAssign) and isinstance(x.target, ast.Attribute) and mangled(c.name, x.target.attr) == name \
-                        and isinstance(x.target.value, ast.Name) and x.target.value.id in ("self", "cls"):
-                    return ast.unparse(x.annotation)
-                if isinstance(x, ast.Assign) and found is None:
-                    for t in x.targets:
-                        if isinstance(t, ast.Attribute) and mangled(c.name, t.attr) == name and isinstance(t.value, ast.Name) \
-                                and t.value.id in ("self", "cls"):
-                            found = _value_type(x.value, ps)
-        if found:
-            return found
-        if any(isinstance(x, ast.Attribute) and mangled(c.name, x.attr) == name and isinstance(x.ctx, ast.Store)
-               for f in c.body for x in ast.walk(f)):
-            return "Any"
-    return None
+    return next((found for c in classes if (found := _type_in_body(c, name) or _type_in_methods(c, name))), None)
+
+
+def _type_in_body(c: ast.ClassDef, name: str) -> str | None:
+    """The type of an attribute written straight in the class body, a declared one first."""
+    def named(t: ast.AST) -> bool:
+        return isinstance(t, ast.Name) and mangled(c.name, t.id) == name
+    for s in c.body:
+        if isinstance(s, ast.AnnAssign) and named(s.target):
+            return ast.unparse(s.annotation)
+    value = next((s.value for s in c.body if isinstance(s, ast.Assign) and any(map(named, s.targets))), None)
+    return None if value is None else _value_type(value, {}) or "Any"
+
+
+def _type_in_methods(c: ast.ClassDef, name: str) -> str | None:
+    """The type of an attribute the methods set on self, from a written type first, then from a value they give it."""
+    def named(t: ast.AST) -> bool:
+        return isinstance(t, ast.Attribute) and mangled(c.name, t.attr) == name
+
+    def on_self(t: ast.AST) -> bool:
+        return named(t) and isinstance(t.value, ast.Name) and t.value.id in ("self", "cls")
+    inside = [(f, x) for f in c.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) for x in ast.walk(f)]
+    declared = [x.annotation for _, x in inside if isinstance(x, ast.AnnAssign) and on_self(x.target)]
+    if declared:
+        return ast.unparse(declared[0])
+    given = (_value_type(x.value, _params(f)) for f, x in inside if isinstance(x, ast.Assign) and any(map(on_self, x.targets)))
+    if found := next(filter(None, given), None):
+        return found
+    set_somewhere = any(named(x) and isinstance(x.ctx, ast.Store) for f in c.body for x in ast.walk(f))
+    return "Any" if set_somewhere else None
 
 
 def _value_type(v: ast.expr, ps: dict[str, ast.expr]) -> str | None:
@@ -141,62 +154,71 @@ def _sig_names(f: ast.FunctionDef) -> set[str]:
 def block(moved: list[ast.FunctionDef], own: set[str], classes: list[ast.ClassDef], cls_name: str,
           selfish: set[str] = frozenset(), whole: bool = False) -> tuple[str, set[str], list[str]]:
     """Return the block text, the names it mentions, and what it couldn't find."""
-    need = sorted(self_attrs(moved) - own)
-    attrs, defs_out, missing, names = [], [], [], set()
-    ind = "        "
-    for n in need:
-        defs = []
-        for c in classes:
-            defs = [f for f in c.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and mangled(c.name, f.name) == n]
-            if defs:
-                break
+    attrs, stubs, missing, names = [], [], [], set()
+    for n in sorted(self_attrs(moved) - own):
+        defs, home = _definitions(classes, n)
+        for f in defs:
+            # only the class itself has methods known to give back self, a base class's method of that name is another one
+            text, used = _stub(f, n, cls_name, selfish if home is classes[0] else frozenset(), whole and n not in selfish)
+            stubs.append(text)
+            names |= used
         if defs:
-            for f in defs:
-                sf = f.returns is None and f.name in selfish and c is classes[0]
-                # in a helper that treats self as the whole class (forced), a method returning a new Self returns that class
-                wide = whole and f.returns is not None and n not in selfish and ast.unparse(f.returns).split(".")[-1] == "Self"
-                defs_out.append(signature(f, ind, selfish=sf, returns=cls_name if wide else None, called=n))
-                if wide:
-                    names.add(cls_name)
-                names |= _sig_names(f) | ({"Self"} if sf else set() if f.returns else {"Any"})
             continue
         t = attr_type(classes, n)
         if t is None:
             missing.append(n)
             continue
-        attrs.append(f"{ind}{n}: {t}")
-        names |= {x.id for x in ast.walk(ast.parse(t, mode="eval")) if isinstance(x, ast.Name)}
-        names |= string_annotation_names_expr(t)
-    if not attrs and not defs_out:
+        attrs.append(f"{_INDENT}{n}: {t}")
+        names |= _names_in_type(ast.parse(t, mode="eval"))
+    if not attrs and not stubs:
         return "", set(), missing
     text = (f"    if TYPE_CHECKING:\n        # for type checkers only, never runs: what these methods use from "
-            f"{cls_name}.\n" + "".join(x + "\n" for x in attrs) + "".join("\n" + x + "\n" for x in defs_out))
+            f"{cls_name}.\n" + "".join(x + "\n" for x in attrs) + "".join("\n" + x + "\n" for x in stubs))
     return text, names, missing
 
 
-def string_annotation_names_expr(t: str) -> set[str]:
-    out = set()
-    for c in ast.walk(ast.parse(t, mode="eval")):
+def _definitions(classes: list[ast.ClassDef], name: str) -> tuple[list[ast.FunctionDef], ast.ClassDef | None]:
+    """The definitions of method *name* in the first class that has it, and that class."""
+    for c in classes:
+        defs = [f for f in c.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and mangled(c.name, f.name) == name]
+        if defs:
+            return defs, c
+    return [], None
+
+
+def _stub(f: ast.FunctionDef, called: str, cls_name: str, selfish: set[str], whole: bool) -> tuple[str, set[str]]:
+    """One method as a signature with no body, and the names that signature mentions."""
+    gives_self = f.returns is None and f.name in selfish
+    # in a helper that treats self as the whole class (forced), a method returning a new Self returns that class
+    wide = whole and f.returns is not None and ast.unparse(f.returns).split(".")[-1] == "Self"
+    names = _sig_names(f) | ({cls_name} if wide else set())
+    if f.returns is None:
+        names.add("Self" if gives_self else "Any")
+    return signature(f, _INDENT, selfish=gives_self, returns=cls_name if wide else None, called=called), names
+
+
+def _names_in_type(t: ast.AST) -> set[str]:
+    """Every name a written type mentions, inside strings too."""
+    return {x.id for x in ast.walk(t) if isinstance(x, ast.Name)} | _names_in_strings(t)
+
+
+def _names_in_strings(t: ast.AST) -> set[str]:
+    """Names inside the parts of a type written as strings, like "Table"."""
+    out: set[str] = set()
+    for c in ast.walk(t):
         if isinstance(c, ast.Constant) and isinstance(c.value, str):
-            try:
+            with contextlib.suppress(SyntaxError):
                 out |= {x.id for x in ast.walk(ast.parse(c.value, mode="eval")) if isinstance(x, ast.Name)}
-            except SyntaxError:
-                pass
     return out
 
 
 def string_annotation_names(fns: list[ast.FunctionDef]) -> set[str]:
     """Names inside annotations written as strings, like -> "Table"."""
-    out: set[str] = set()
-    for f in fns:
-        anns = [a.annotation for a in ast.walk(f) if isinstance(a, ast.arg) and a.annotation is not None]
-        anns += [x.returns for x in ast.walk(f) if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)) and x.returns]
-        anns += [x.annotation for x in ast.walk(f) if isinstance(x, ast.AnnAssign)]
-        for a in anns:
-            for c in ast.walk(a):
-                if isinstance(c, ast.Constant) and isinstance(c.value, str):
-                    try:
-                        out |= {x.id for x in ast.walk(ast.parse(c.value, mode="eval")) if isinstance(x, ast.Name)}
-                    except SyntaxError:
-                        pass
-    return out
+    return set().union(*(_names_in_strings(t) for f in fns for x in ast.walk(f) if (t := _annotation(x)) is not None))
+
+
+def _annotation(x: ast.AST) -> ast.expr | None:
+    """The type written on a parameter, a variable or a function's return value."""
+    if isinstance(x, (ast.arg, ast.AnnAssign)):
+        return x.annotation
+    return x.returns if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)) else None

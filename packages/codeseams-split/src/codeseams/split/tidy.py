@@ -10,100 +10,111 @@ from codeseams.split.reasons import SplitRefused
 from codeseams.split.style import Style
 
 
+def _spelled(alias: ast.alias) -> str:
+    """Write one imported name as it stands in an import, such as `a as b`."""
+    return alias.name + (f" as {alias.asname}" if alias.asname else "")
+
+
+def _source(stmt: ast.ImportFrom) -> str:
+    """Write the module a from-import reads, leading dots included."""
+    return "." * stmt.level + (stmt.module or "")
+
+
+def _replace_lines(lines: list[str], stmt: ast.stmt, new: str) -> None:
+    """Put *new* where a statement starts and empty its other lines, so the line numbers below stay right."""
+    lines[stmt.lineno - 1 : stmt.end_lineno] = [new] + [""] * (stmt.end_lineno - stmt.lineno)
+
+
 def export_swapped(text: str, names: list[str], report: dict, style: Style | None = None) -> str:
     """Forced helpers read swapped names as core._ , so core.py has to offer them openly or strict type checkers
     complain. `from x import A` becomes `from x import A as A`; `from x import a as b` becomes `from x import a` plus
     `b = a` after the imports. The same objects, under the same names."""
     report["exported_names"] = []
-    for n in names:
+    for name in names:
         tree = ast.parse(text)
-        hit = next(((s, a) for s in tree.body if isinstance(s, ast.ImportFrom) for a in s.names if (a.asname or a.name) == n), None)
+        hit = next(((s, a) for s in tree.body if isinstance(s, ast.ImportFrom) for a in s.names if (a.asname or a.name) == name), None)
         if hit is None or hit[1].asname == hit[1].name:
             continue
-        s, a = hit
-        lines = text.splitlines(keepends=True)
-        frm = "from " + "." * s.level + (s.module or "")
-        rest = [x.name + (f" as {x.asname}" if x.asname else "") for x in s.names if x is not a]
-        new = wrap_import(f"{frm} import {', '.join(rest)}", style) + "\n" if rest else ""
-        if a.asname is None:
-            new += f"{frm} import {n} as {n}\n"
-        else:
-            if any(a.name in bound_names(x) for x in tree.body):
-                raise SplitRefused(f"can't export {n}: {a.name} is already used in the file")
-            new += f"{frm} import {a.name}\n"
-            last = 0
-            for x in tree.body:
-                doc = isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant)
-                if not (isinstance(x, (ast.Import, ast.ImportFrom)) or doc):
-                    break
-                last = x.end_lineno
-            lines.insert(last, f"\n# named here, not in the import, so split-out helpers can read it as {Path(report['file']).stem}.{n}\n{n} = {a.name}\n")
-        lines[s.lineno - 1] = new
-        for k in range(s.lineno, s.end_lineno):
-            lines[k] = ""
-        text = "".join(lines)
-        report["exported_names"].append({"name": n, "in": report["file"]})
+        text = _offered(text, tree, hit[0], hit[1], Path(report["file"]).stem, style)
+        report["exported_names"].append({"name": name, "in": report["file"]})
     return text
+
+
+def _offered(text: str, tree: ast.Module, stmt: ast.ImportFrom, alias: ast.alias, module: str, style: Style | None) -> str:
+    """Rewrite one import so the name it brings in is openly the file's own."""
+    lines, frm = text.splitlines(keepends=True), f"from {_source(stmt)}"
+    rest = [_spelled(x) for x in stmt.names if x is not alias]
+    new = wrap_import(f"{frm} import {', '.join(rest)}", style) + "\n" if rest else ""
+    if alias.asname is None:
+        new += f"{frm} import {alias.name} as {alias.name}\n"
+    else:
+        if any(alias.name in bound_names(x) for x in tree.body):
+            raise SplitRefused(f"can't export {alias.asname}: {alias.name} is already used in the file")
+        new += f"{frm} import {alias.name}\n"
+        lines.insert(_imports_end(tree), f"\n# named here, not in the import, so split-out helpers can read it as "
+                                         f"{module}.{alias.asname}\n{alias.asname} = {alias.name}\n")
+    _replace_lines(lines, stmt, new)
+    return "".join(lines)
+
+
+def _imports_end(tree: ast.Module) -> int:
+    """Return the last line of the docstring and imports a file opens with."""
+    last = 0
+    for x in tree.body:
+        doc = isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant)
+        if not (isinstance(x, (ast.Import, ast.ImportFrom)) or doc):
+            break
+        last = x.end_lineno
+    return last
 
 
 def tidy_import_block(text: str, style: Style | None = None) -> str:
     """Merge top-level from-imports of the same module: one line for used names, one marked line for kept ones."""
-    tree = ast.parse(text)
     lines = text.splitlines(keepends=True)
     groups: dict[tuple[str, bool], list[ast.ImportFrom]] = {}
-    for st in tree.body:
+    for st in ast.parse(text).body:
         if isinstance(st, ast.ImportFrom):
-            kept = "noqa: F401" in lines[st.lineno - 1]
-            groups.setdefault(("." * st.level + (st.module or ""), kept), []).append(st)
+            groups.setdefault((_source(st), "noqa: F401" in lines[st.lineno - 1]), []).append(st)
     for (mod, kept), sts in groups.items():
         if len(sts) < 2:
             continue
-        names = []
-        for st in sts:
-            names += [a.name + (f" as {a.asname}" if a.asname else "") for a in st.names]
-        merged = list(dict.fromkeys(names))
-        text_ = marked_import(f"from {mod}", merged) if kept else wrap_import(
-            f"from {mod} import {', '.join(merged)}", style
-        )
-        first = sts[0]
-        lines[first.lineno - 1] = text_ + "\n"
-        for k in range(first.lineno, first.end_lineno):
-            lines[k] = ""
+        names = list(dict.fromkeys(_spelled(a) for st in sts for a in st.names))
+        merged = marked_import(f"from {mod}", names) if kept else wrap_import(f"from {mod} import {', '.join(names)}", style)
+        _replace_lines(lines, sts[0], merged + "\n")
         for st in sts[1:]:
-            for k in range(st.lineno - 1, st.end_lineno):
-                lines[k] = ""
+            _replace_lines(lines, st, "")
     return "".join(lines)
 
 
 def tidy_imports(old_text: str, new_text: str, report: dict, style: Style | None = None) -> str:
     """Imports the original file used only for the moved methods: drop plain module imports; keep from-imports, marked,
     so `from <file> import name` still works for anyone outside."""
-    old_used, tree = used_names(ast.parse(old_text)), ast.parse(new_text)
-    new_used = used_names(tree)
+    tree = ast.parse(new_text)
+    unused = used_names(ast.parse(old_text)) - used_names(tree)
     lines = new_text.splitlines(keepends=True)
-    edits = []
     for s in tree.body:
         if not isinstance(s, (ast.Import, ast.ImportFrom)):
             continue
-        names = [(a, a.asname or a.name.split(".")[0]) for a in s.names]
-        gone = [(a, n) for a, n in names if n in old_used and n not in new_used and a.asname != a.name]
-        if not gone:
-            continue
-        stay = [(a, n) for a, n in names if (a, n) not in gone]
-        def render(items):
-            return ", ".join(a.name + (f" as {a.asname}" if a.asname else "") for a, _ in items)
-        if isinstance(s, ast.Import):
-            new = f"import {render(stay)}\n" if stay else ""
-            report["removed_imports"] += [n for _, n in gone]
-        else:
-            frm = "from " + "." * s.level + (s.module or "")
-            new = (wrap_import(f"{frm} import {render(stay)}", style) + "\n") if stay else ""
-            new += marked_import(frm, [a.name + (f" as {a.asname}" if a.asname else "") for a, _ in gone]) + "\n"
-            report["kept_imports"] += [n for _, n in gone]
-        edits.append((s.lineno - 1, s.end_lineno, new))
-    for a, b, new in sorted(edits, reverse=True):
-        lines[a:b] = [new]
+        gone = [a for a in s.names if _name_of(a) in unused and a.asname != a.name]
+        if gone:
+            _replace_lines(lines, s, _without(s, gone, style))
+            report["removed_imports" if isinstance(s, ast.Import) else "kept_imports"] += [_name_of(a) for a in gone]
     return "".join(lines)
+
+
+def _name_of(alias: ast.alias) -> str:
+    """Return the name an import makes in the file."""
+    return alias.asname or alias.name.split(".")[0]
+
+
+def _without(stmt: ast.Import | ast.ImportFrom, gone: list[ast.alias], style: Style | None) -> str:
+    """Write an import again without the names no longer used here. A from-import keeps them on a marked line."""
+    stay = ", ".join(_spelled(a) for a in stmt.names if a not in gone)
+    if isinstance(stmt, ast.Import):
+        return f"import {stay}\n" if stay else ""
+    frm = f"from {_source(stmt)}"
+    new = wrap_import(f"{frm} import {stay}", style) + "\n" if stay else ""
+    return new + marked_import(frm, [_spelled(a) for a in gone]) + "\n"
 
 
 def write_types(new_text: str, report: dict) -> str:

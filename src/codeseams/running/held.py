@@ -61,22 +61,25 @@ def run_held(work: Callable[[], ExitCode], namespace: argparse.Namespace, settin
     except (cost_cap.CostCapReached, spend.TokenLimitReached) as error:
         print(f"{error}{CAP_STOP_FILES.get(namespace.command, '')}", file=stderr)
         if as_json:
-            print(json.dumps((cap if isinstance(error, cost_cap.CostCapReached) else meter).stop_record(error), sort_keys=True),
-                  file=stdout)
+            keeper = cap if isinstance(error, cost_cap.CostCapReached) else meter
+            print(json.dumps(keeper.stop_record(error), sort_keys=True), file=stdout)
         return ExitCode.STOPPED_AT_CAP
-    except cost_cap.CostCapUnpriced as error:
-        print(f"Cost cap error. {error}", file=stderr)
+    except (cost_cap.CostCapUnpriced, spend.SpendNotKept) as error:
+        print(f"{'Cost cap' if isinstance(error, cost_cap.CostCapUnpriced) else 'Token limit'} error. {error}", file=stderr)
         return ExitCode.TOOL_ERROR
-    except spend.SpendNotKept as error:
-        print(f"Token limit error. {error}", file=stderr)
-        return ExitCode.TOOL_ERROR
-    if only and code is ExitCode.CLEAN and not as_json:
-        print("Estimate. No model calls, so no tokens.", file=stdout)
     ahead.learn(finished=code in (ExitCode.CLEAN, ExitCode.PROBLEMS_FOUND))
-    if meter.used and not as_json:
+    if not as_json:
+        _say_after(meter, only and code is ExitCode.CLEAN, stdout, stderr)
+    return code
+
+
+def _say_after(meter: spend.Meter, no_calls: bool, stdout: TextIO, stderr: TextIO) -> None:
+    """Say that an estimate found nothing to ask a model, or what is left of each limit after a run that used some."""
+    if no_calls:
+        print("Estimate. No model calls, so no tokens.", file=stdout)
+    if meter.used:
         for line in left_lines(meter):
             print(line, file=stderr)
-    return code
 
 
 def left_lines(meter: spend.Meter) -> list[str]:

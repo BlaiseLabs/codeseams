@@ -16,6 +16,8 @@ import json
 import re
 import subprocess
 import tempfile
+from collections import Counter
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -147,71 +149,106 @@ def probe(root: Path, pkg: str, python: str, forced: dict | None = None) -> dict
 def class_check(repo: Path, base: str, pkg: str, python: str, reports: list[dict]) -> dict:
     """Compare every class of *pkg* at *base* and now. *reports* lists the only edits that are allowed."""
     repo = repo.resolve()
-    wt = Path(tempfile.mkdtemp(prefix="classcheck-")) / "base"
-    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(wt), base], cwd=repo, check=True)
-    listed = [e for r in reports for e in r.get("forced_edits", [])]
-    forced = None
-    if listed:
-        count: dict[str, int] = {}
-        for e in listed:
-            m_ = e["method"].split(".")[-1]
-            count[m_] = count.get(m_, 0) + 1
-        forced = {"edits": count, "classes": sorted({e["method"].split(".")[0] for e in listed}),
-                  "names": sorted({e["before"] for e in listed if e["why"] in ("swapped", "own_file")}),
-                  "private": sorted({e["method"].split(".")[0] for e in listed if e["why"] == "private"}),
-                  "module": next((e["after"].split(".")[0] for e in listed if e["why"] in ("swapped", "own_file") and "." in e["after"]), "")}
-    try:
-        was = {"no_global": [e["method"].split(".")[-1] for e in listed if e["before"].startswith("global ")]}
-        old, new = probe(wt, pkg, python, was), probe(repo, pkg, python, forced)
-    finally:
-        subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=repo, check=False)
-    problems, notes, moved, classes, methods = [], [], 0, 0, 0
-    for m, o in old.items():
-        if "error" in o:  # didn't import before either (a Windows-only module, say)
+    old, new = _before_and_now(repo, base, pkg, python, [e for r in reports for e in r.get("forced_edits", [])])
+    found = _Found()
+    for m, was in old.items():
+        if "error" in was:  # didn't import before either (a Windows-only module, say)
             continue
-        n = new.get(m)
-        if n is None or "error" in n:
-            problems.append(f"module {m} no longer imports: {n and n.get('error')}")
+        now = new.get(m)
+        if now is None or "error" in now:
+            found.problems.append(f"module {m} no longer imports: {now and now.get('error')}")
             continue
-        for k, kind in o["names"].items():
-            if k not in n["names"] and kind == "module":
-                notes.append(f"{m}.{k} (a module it imported) is no longer imported there")
-            elif k not in n["names"]:
-                problems.append(f"{m}.{k} can no longer be imported from {m}")
-            elif n["names"][k] != kind:
-                problems.append(f"{m}.{k} was a {kind}, now a {n['names'][k]}")
-        for c, oc in o["classes"].items():
-            nc = n["classes"].get(c)
-            if nc is None:  # moved elsewhere but still importable from here: compare where it went
-                hit = next((x["classes"][c] for x in new.values() if "classes" in x and c in x["classes"]), None)
-                if hit is None:
-                    problems.append(f"class {m}.{c} is gone")
-                    continue
-                nc, moved = hit, moved + 1
-            classes += 1
-            for a, d in oc["attrs"].items():
-                methods += 1
-                if a not in nc["attrs"]:
-                    problems.append(f"{c}.{a} is gone")
-                elif [_plain(x) for x in nc["attrs"][a]] == [_plain(x) for x in d]:
-                    if nc["attrs"][a] != d:
-                        what = []
-                        hit = re.search(r"\[(\d+) forced\]", str(nc["attrs"][a]))
-                        if hit:
-                            what.append(f"{hit.group(1)} forced edits, all listed in split.json")
-                        if "[returns Self]" in str(nc["attrs"][a]):
-                            what.append("return type written as Self (it only returns self)")
-                        if "[late import]" in str(nc["attrs"][a]):
-                            what.append("imports a class defined later in the file when it runs")
-                        notes.append(f"{c}.{a}: " + "; ".join(what))
-                elif nc["attrs"][a] != d:
-                    problems.append(f"{c}.{a} changed: was {d[0]}, now {nc['attrs'][a][0]}"
-                                    + (" with different code" if d[0] == nc["attrs"][a][0] else ""))
-            for a in set(nc["attrs"]) - set(oc["attrs"]):
-                problems.append(f"{c}.{a} is new")
-    helpers = sorted({x for v in new.values() if "classes" in v for c in v["classes"].values() for x in c["mro"]}
-                     - {x for v in old.values() if "classes" in v for c in v["classes"].values() for x in c["mro"]})
-    out = {"base": base, "classes": classes, "attributes": methods, "problems": problems, "notes": notes, "new_helper_classes": helpers}
+        _compare_names(m, was["names"], now["names"], found)
+        for c, before in was["classes"].items():
+            after = now["classes"].get(c) or _class_elsewhere(c, new)
+            if after is None:
+                found.problems.append(f"class {m}.{c} is gone")
+            else:
+                _compare_class(c, before["attrs"], after["attrs"], found)
+    out = {"base": base, "classes": found.classes, "attributes": found.attributes, "problems": found.problems,
+           "notes": found.notes, "new_helper_classes": sorted(_searched(new) - _searched(old))}
     (repo / ".seams").mkdir(exist_ok=True)
     (repo / ".seams" / "classcheck.json").write_text(json.dumps(out, indent=1))
     return out
+
+
+@dataclass
+class _Found:
+    """What the comparison has seen so far."""
+
+    classes: int = 0
+    attributes: int = 0
+    problems: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+
+def _before_and_now(repo: Path, base: str, pkg: str, python: str, listed: list[dict]) -> tuple[dict, dict]:
+    """Read the classes at *base*, in a copy that is taken away again, and the classes as they are now."""
+    wt = Path(tempfile.mkdtemp(prefix="classcheck-")) / "base"
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(wt), base], cwd=repo, check=True)
+    was = {"no_global": [e["method"].split(".")[-1] for e in listed if e["before"].startswith("global ")]}
+    try:
+        return probe(wt, pkg, python, was), probe(repo, pkg, python, _allowed(listed))
+    finally:
+        subprocess.run(["git", "worktree", "remove", "--force", str(wt)], cwd=repo, check=False)
+
+
+def _allowed(listed: list[dict]) -> dict | None:
+    """Tell the probe which forced edits the split listed, so it reads those back to what they were."""
+    if not listed:
+        return None
+    through = [e for e in listed if e["why"] in ("swapped", "own_file")]
+    return {"edits": dict(Counter(e["method"].split(".")[-1] for e in listed)),
+            "classes": sorted({e["method"].split(".")[0] for e in listed}),
+            "names": sorted({e["before"] for e in through}),
+            "private": sorted({e["method"].split(".")[0] for e in listed if e["why"] == "private"}),
+            "module": next((e["after"].split(".")[0] for e in through if "." in e["after"]), "")}
+
+
+def _compare_names(m: str, was: dict[str, str], now: dict[str, str], found: _Found) -> None:
+    """Check that every name module *m* had can still be imported from it."""
+    for k, kind in was.items():
+        if k not in now and kind == "module":
+            found.notes.append(f"{m}.{k} (a module it imported) is no longer imported there")
+        elif k not in now:
+            found.problems.append(f"{m}.{k} can no longer be imported from {m}")
+        elif now[k] != kind:
+            found.problems.append(f"{m}.{k} was a {kind}, now a {now[k]}")
+
+
+def _class_elsewhere(c: str, new: dict) -> dict | None:
+    """Find a class that moved to another module, to compare it where it went."""
+    return next((x["classes"][c] for x in new.values() if c in x.get("classes", {})), None)
+
+
+def _compare_class(c: str, was: dict[str, list], now: dict[str, list], found: _Found) -> None:
+    """Check that class *c* has the same attributes with the same code."""
+    found.classes += 1
+    found.attributes += len(was)
+    for a, before in was.items():
+        after = now.get(a)
+        if after is None:
+            found.problems.append(f"{c}.{a} is gone")
+        elif [_plain(x) for x in after] != [_plain(x) for x in before]:
+            found.problems.append(f"{c}.{a} changed: was {before[0]}, now {after[0]}"
+                                  + (" with different code" if before[0] == after[0] else ""))
+        elif after != before:
+            found.notes.append(f"{c}.{a}: " + "; ".join(_allowed_changes(str(after))))
+    found.problems += [f"{c}.{a} is new" for a in sorted(set(now) - set(was))]
+
+
+def _allowed_changes(after: str) -> list[str]:
+    """Say which of the changes a split is allowed to make were made to one method."""
+    what = []
+    if hit := re.search(r"\[(\d+) forced\]", after):
+        what.append(f"{hit.group(1)} forced edits, all listed in split.json")
+    if "[returns Self]" in after:
+        what.append("return type written as Self (it only returns self)")
+    if "[late import]" in after:
+        what.append("imports a class defined later in the file when it runs")
+    return what
+
+
+def _searched(modules: dict) -> set[str]:
+    """Every class Python searches for the attributes of the classes in these modules."""
+    return {x for m in modules.values() for c in m.get("classes", {}).values() for x in c["mro"]}

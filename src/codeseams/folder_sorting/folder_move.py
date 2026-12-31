@@ -155,18 +155,19 @@ def _held(project: Project, folder: str, home: dict[str, str]) -> dict[str, str]
 def _built_elsewhere(project: Project, home: dict[str, str]) -> dict[str, str]:
     """Find files another file may load by a path it puts together. The unknown parts could stand for anything."""
     found: dict[str, str] = {}
+    names = {path: (path, stem := posixpath.splitext(path)[0], f"{stem}.js") for path in home}
     for by, fact in project.facts.items():
-        for written in fact.get("built", []):
-            whole = (posixpath.normpath(posixpath.join(posixpath.dirname(by), written)) if written.startswith(".")
-                     else project.resolver.aliased_path(written))
-            if not whole:
-                continue
-            pattern = re.compile(".*".join(map(re.escape, whole.split("\0"))))
-            for path in home:
-                stem = posixpath.splitext(path)[0]
-                if path not in found and any(pattern.fullmatch(item) for item in (path, stem, f"{stem}.js")):
-                    found[path] = by
+        for pattern in _built_patterns(project, by, fact.get("built", [])):
+            hits = (path for path in home if any(map(pattern.fullmatch, names[path])))
+            found.update({path: by for path in hits if path not in found})
     return found
+
+
+def _built_patterns(project: Project, by: str, built: list[str]) -> list[re.Pattern[str]]:
+    """Turn the paths one file puts together into patterns, with the parts it only knows when it runs left open."""
+    whole = [posixpath.normpath(posixpath.join(posixpath.dirname(by), written)) if written.startswith(".")
+             else project.resolver.aliased_path(written) for written in built]
+    return [re.compile(".*".join(map(re.escape, path.split("\0")))) for path in whole if path]
 
 
 def _named_elsewhere(project: Project, folder: str, home: dict[str, str]) -> dict[str, str]:

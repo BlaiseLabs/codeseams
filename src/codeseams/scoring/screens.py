@@ -56,13 +56,18 @@ def _python_places(text: str) -> dict[str, int]:
     except SyntaxError:
         return {}
     places: dict[str, int] = {}
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            places.setdefault(node.name, node.lineno)
-        for target in getattr(node, "targets", [getattr(node, "target", None)]):
-            if isinstance(target, ast.Name):
-                places.setdefault(target.id, node.lineno)
-        for item in node.body if isinstance(node, ast.ClassDef) else []:
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                places.setdefault(f"{node.name}.{item.name}", item.lineno)
+    for name, line in (place for node in tree.body for place in _places_of(node)):
+        places.setdefault(name, line)
     return places
+
+
+def _places_of(node: ast.stmt) -> list[tuple[str, int]]:
+    """List the names one top-level statement makes, with the line each starts on."""
+    functions = (ast.FunctionDef, ast.AsyncFunctionDef)
+    if isinstance(node, functions):
+        return [(node.name, node.lineno)]
+    if isinstance(node, ast.ClassDef):
+        methods = [item for item in node.body if isinstance(item, functions)]
+        return [(node.name, node.lineno), *((f"{node.name}.{item.name}", item.lineno) for item in methods)]
+    targets = getattr(node, "targets", [getattr(node, "target", None)])
+    return [(target.id, node.lineno) for target in targets if isinstance(target, ast.Name)]

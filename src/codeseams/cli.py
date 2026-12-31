@@ -384,47 +384,42 @@ def _dispatch_capped(namespace: argparse.Namespace, settings: object, stderr: Te
 
 def _dispatch(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
     """Run the command that needs settings."""
-    if namespace.command == "score" and namespace.facts:
+    runners = {
+        "score": _run_score_or_facts, "plan": _run_plan, "apply": _run_apply, "packages": _run_packages,
+        "check": _run_check, "baseline": _run_baseline, "mcp": _run_mcp, "usage": _run_usage, "models": _run_models,
+        "untangle": _run_untangle, "split": _run_split, "folders": _run_reader, "explain": _run_reader,
+    }
+    return runners[namespace.command](namespace, settings, stderr)
+
+
+def _run_score_or_facts(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
+    """Run seams score, or only the part of it that needs no model."""
+    if namespace.facts:
         return _run_facts(namespace, settings, stderr)
-    if namespace.command == "score":
-        if settings is None:  # Compatibility for embedders that have not supplied settings yet.
-            print("seams score is not built yet.")
-            return ExitCode.TOOL_ERROR
-        return _run_score(namespace, settings, stderr)
-    if namespace.command == "plan":
-        return _run_plan(namespace, settings, stderr)
-    if namespace.command == "apply":
-        return _run_apply(namespace, settings, stderr)
-    if namespace.command == "packages":
-        return _run_packages(namespace, settings, stderr)
-    if namespace.command == "check":
-        return _run_check(settings, stderr, namespace.allow_model_change)
-    if namespace.command == "baseline":
-        return _run_baseline(namespace, settings, stderr)
-    if namespace.command == "mcp":
-        from codeseams.scoring.baseline_cli import run_mcp
-
-        output = stderr if stderr is not None else _stderr()
-        gate = {"current": lambda: _current_models(settings, output), "allow_model_change": namespace.allow_model_change}
-        return run_mcp(_cwd(), settings, lambda: _optional_groups(settings, output), sys.stdin, sys.stdout, output,
-                       gate)
-    if namespace.command == "usage":
-        return usage_report.run_usage(_cwd(), settings, namespace.as_json, sys.stdout,
-                                      stderr if stderr is not None else _stderr())
-    if namespace.command == "models":
-        return _run_models(namespace, settings, stderr)
-    if namespace.command == "untangle":
-        return _run_untangle(namespace, settings, stderr)
-    if namespace.command == "split":
-        return _run_split(namespace, settings, stderr)
-    if namespace.command in ("folders", "explain"):
-        return _run_reader(namespace, settings, stderr if stderr is not None else _stderr())
-    print(f"seams {namespace.command} is not built yet.")
-    return ExitCode.TOOL_ERROR
+    if settings is None:  # Compatibility for embedders that have not supplied settings yet.
+        print("seams score is not built yet.")
+        return ExitCode.TOOL_ERROR
+    return _run_score(namespace, settings, stderr)
 
 
-def _run_reader(namespace: argparse.Namespace, settings: object, output: TextIO) -> ExitCode:
+def _run_mcp(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
+    """Answer an agent's questions over standard input and output."""
+    from codeseams.scoring.baseline_cli import run_mcp
+
+    output = stderr if stderr is not None else _stderr()
+    gate = {"current": lambda: _current_models(settings, output), "allow_model_change": namespace.allow_model_change}
+    return run_mcp(_cwd(), settings, lambda: _optional_groups(settings, output), sys.stdin, sys.stdout, output, gate)
+
+
+def _run_usage(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
+    """Show the tokens used so far and what is left of each limit."""
+    return usage_report.run_usage(_cwd(), settings, namespace.as_json, sys.stdout,
+                                  stderr if stderr is not None else _stderr())
+
+
+def _run_reader(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
     """Run seams folders or seams explain."""
+    output = stderr if stderr is not None else _stderr()
     if namespace.command == "explain":
         from codeseams.explain import run_explain
 
@@ -488,11 +483,11 @@ def _run_models(namespace: argparse.Namespace, settings: object, stderr: TextIO 
     return run_models_test(_cwd(), settings, namespace.sample, namespace.format == "json", sys.stdout, output)
 
 
-def _run_check(settings: object, stderr: TextIO | None, allow_model_change: bool = False) -> ExitCode:
+def _run_check(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
     """Compare the code with the saved baseline, then check that PACKAGES.md matches the packages in the code.
 
     A workspace config that does not parse, a baseline that cannot be read, or a baseline made with another model
-    when a model is set exits 2, the last with nothing on stdout unless *allow_model_change* is true.
+    when a model is set exits 2, the last with nothing on stdout unless --allow-model-change is given.
     """
     from codeseams.package_map.package_map import PackageMapError
     from codeseams.package_map.package_map_check import check_map, render_check
@@ -500,7 +495,7 @@ def _run_check(settings: object, stderr: TextIO | None, allow_model_change: bool
 
     output = stderr if stderr is not None else _stderr()
     try:
-        gate = {"current": _current_models(settings, output), "allow_model_change": allow_model_change}
+        gate = {"current": _current_models(settings, output), "allow_model_change": namespace.allow_model_change}
         compared, lines = check_baseline(_cwd(), settings, gate, output)
         if compared is ExitCode.TOOL_ERROR:
             return compared

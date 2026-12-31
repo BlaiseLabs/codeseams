@@ -214,14 +214,9 @@ def apply_moves(root: Path, moves: list[Move], config: ProofSettings, now: datet
     scratch = Path(tempfile.mkdtemp(prefix="seams-apply-"))
     tree = scratch / "tree"
     work = tree / _relative(root, top) if _relative(root, top) != "." else tree
-    before = _start_proof(root, scratch, tree, work, start_commit, moves, config, link, proven)
-    report.before = before
+    before = report.before = _start_proof(root, scratch, tree, work, start_commit, moves, config, link, proven)
     try:
-        _clean(tree)
-        if link:
-            _link_installed(root, work)
-        git(tree, "switch", "--quiet", "-c", branch)
-        report.fallback_identity = not _has_git_identity(tree)
+        _start_branch(root, tree, work, report, link)
         (change or (lambda tip, name, made: _commit_all(
             tip, moves, name, made, checked, move_published)))(work, branch, report)
         report.proof = verify(work, moves, config, before, extra, skip)
@@ -233,6 +228,15 @@ def apply_moves(root: Path, moves: list[Move], config: ProofSettings, now: datet
         _remove_worktree(root, scratch, tree)
         git(root, "switch", "--quiet", branch)
     return report
+
+
+def _start_branch(root: Path, tree: Path, work: Path, report: ApplyReport, link: bool) -> None:
+    """Clear away what the tests left in the scratch worktree and put it on the new branch."""
+    _clean(tree)
+    if link:
+        _link_installed(root, work)
+    git(tree, "switch", "--quiet", "-c", report.branch)
+    report.fallback_identity = not _has_git_identity(tree)
 
 
 def _roll_back(root: Path, scratch: Path, tree: Path, report: ApplyReport, stamp: str,

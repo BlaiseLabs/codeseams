@@ -166,39 +166,59 @@ def _split_each(root: Path, rows: list[dict[str, Any]], options: dict[str, Any],
                 groups: Callable[[], CallGroups | None], results: list[dict[str, Any]], out: TextIO, stderr: TextIO) -> ExitCode:
     """Split one file after another on one branch. A file that fails its proof is left as it was and the next one goes on."""
     try:
-        if not forecast.only():
-            check_start(root, root / "seams.plan.toml")
-        models = groups()
-        if models is None or not models.has("plan"):
-            raise SplitRefused(NO_MODEL)
-        forecast.before([ask for row in rows for ask in _asks(root, row["file"], options)], models)
+        models = _ready(root, rows, options, groups)
     except (ApplyRefused, SplitRefused) as error:
         print(f"\n{str(error).rstrip('.')}. Nothing was changed.", file=stderr)
         return ExitCode(getattr(error, "code", ExitCode.TOOL_ERROR))
     stopped = False
     began, proven = git(root, "rev-parse", "--abbrev-ref", "HEAD").strip(), {}
     for number, row in enumerate(rows, 1):
-        name, script = row["file"], is_js(row["file"])
-        print(f"\nSplitting {name}, {number} of {len(rows)}.", file=out, flush=True)
-        ready = settings if options.get("link") else with_guess(settings, root, script)
+        print(f"\nSplitting {row['file']}, {number} of {len(rows)}.", file=out, flush=True)
         try:
-            results.append({"file": name, **_one(root, name, options, ready, models, began, proven, script)})
-            print(f"  {row['lines']:,} to {results[-1]['after']:,} lines, and {len(results[-1]['files'])} new files. {results[-1]['proof']}",
-                  file=out, flush=True)
+            results.append(_split_or_leave(root, row, options, settings, models, began, proven))
         except (CostCapReached, TokenLimitReached) as error:
             if not any("after" in item for item in results):
                 raise
             print(f"  Left as it was. {error}", file=out, flush=True)  # what is already split stays, each file proven on its own
             stopped = True
             break
-        except (ApplyRefused, ApplyFailed, SplitRefused, ProofConfigError, HelperError, ModelError, ValueError, SyntaxError) as error:
-            kept = getattr(error, "failed_branch", "")
-            results.append({"file": name, "failed": str(error), "branch": kept})
-            print(f"  Left as it was. {error}{f' The attempt is on branch {kept}.' if kept else ''}", file=out, flush=True)
+        print(f"  {_result_line(row, results[-1])}", file=out, flush=True)
     print("\n".join(["", *models.lines()]), file=out)
     if stopped:
         return ExitCode.STOPPED_AT_CAP
     return ExitCode.CLEAN if any("after" in item for item in results) else ExitCode.PROBLEMS_FOUND
+
+
+def _ready(root: Path, rows: list[dict[str, Any]], options: dict[str, Any], groups: Callable[[], CallGroups | None]) -> CallGroups:
+    """Check that the splitting can start, and say what it will take. Returns the models to ask."""
+    if not forecast.only():
+        check_start(root, root / "seams.plan.toml")
+    models = groups()
+    if models is None or not models.has("plan"):
+        raise SplitRefused(NO_MODEL)
+    forecast.before([ask for row in rows for ask in _asks(root, row["file"], options)], models)
+    return models
+
+
+def _split_or_leave(root: Path, row: dict[str, Any], options: dict[str, Any], settings: Any, models: CallGroups, began: str,
+                    proven: dict[bool, Baseline]) -> dict[str, Any]:
+    """Split one file and say what came of it, or why it was left as it was."""
+    name, script = row["file"], is_js(row["file"])
+    ready = settings if options.get("link") else with_guess(settings, root, script)
+    try:
+        return {"file": name, **_one(root, name, options, ready, models, began, proven, script)}
+    except (CostCapReached, TokenLimitReached):
+        raise
+    except (ApplyRefused, ApplyFailed, SplitRefused, ProofConfigError, HelperError, ModelError, ValueError, SyntaxError) as error:
+        return {"file": name, "failed": str(error), "branch": getattr(error, "failed_branch", "")}
+
+
+def _result_line(row: dict[str, Any], result: dict[str, Any]) -> str:
+    """Say in one line how a file came out."""
+    if "failed" in result:
+        kept = f" The attempt is on branch {result['branch']}." if result["branch"] else ""
+        return f"Left as it was. {result['failed']}{kept}"
+    return f"{row['lines']:,} to {result['after']:,} lines, and {len(result['files'])} new files. {result['proof']}"
 
 
 def _asks(root: Path, name: str, options: dict[str, Any]) -> list[forecast.Ask]:

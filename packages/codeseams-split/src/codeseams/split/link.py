@@ -1,4 +1,7 @@
-"""Turn a link to a git repository into a folder on this machine. Cloning only copies files, and nothing in them is run."""
+"""Turn a link to a git repository into a folder on this machine.
+
+Cloning only copies files, and nothing in them is run.
+"""
 
 from __future__ import annotations
 

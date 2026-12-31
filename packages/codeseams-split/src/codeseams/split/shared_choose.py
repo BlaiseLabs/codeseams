@@ -120,17 +120,19 @@ def find_source_facts(state: SharedState) -> None:
     """Index imports, type-only imports, and definitions in the source."""
     state.imports_idx = [i for i, stmt in enumerate(state.body) if isinstance(stmt, (ast.Import, ast.ImportFrom))]
     state.tc_idx = [i for i, stmt in enumerate(state.body) if is_type_checking(stmt)]
-    for i in state.tc_idx:
-        for item in state.body[i].body:
-            if isinstance(item, (ast.Import, ast.ImportFrom)):
-                for name in bound_names(item):
-                    state.tc_import_of[name] = (i, item)
+    state.tc_import_of |= type_only_imports(state)
     state.future = any(isinstance(item, ast.ImportFrom) and item.module == "__future__" for item in state.body)
     for i, stmt in enumerate(state.body):
-        if not isinstance(stmt, (ast.Import, ast.ImportFrom)) and i not in state.tc_idx:
+        if i not in state.imports_idx and i not in state.tc_idx:
             for name in bound_names(stmt):
                 state.defined.setdefault(name, i)
     state.import_of = {name: i for i in state.imports_idx for name in bound_names(state.body[i])}
+
+
+def type_only_imports(state: SharedState) -> dict[str, tuple[int, ast.stmt]]:
+    """Map each name imported only for type checkers to its block and its import."""
+    imports = [(i, item) for i in state.tc_idx for item in state.body[i].body if isinstance(item, (ast.Import, ast.ImportFrom))]
+    return {name: (i, item) for i, item in imports for name in bound_names(item)}
 
 
 def find_statement_owners(state: SharedState) -> None:

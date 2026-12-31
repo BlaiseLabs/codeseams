@@ -31,31 +31,42 @@ def patched_names(path: Path) -> dict[str, list[str]]:
     """name -> the tests that swap it on this module, by module object, by dotted string, or through an alias."""
     leaf = path.stem if path.stem != "__init__" else path.parent.name
     out: dict[str, list[str]] = defaultdict(list)
-    for t in _test_files(path):
-        text = t.read_text(errors="replace")
-        if leaf not in text:
-            continue
-        names = {leaf} | set(re.findall(rf"import\s+[\w.]*\b{re.escape(leaf)}\s+as\s+(\w+)", text))
-        alt = "|".join(map(re.escape, sorted(names)))
-        pats = [rf"(?:setattr|patch\.object|delattr)\(\s*(?:[\w.]*\.)?(?:{alt})\s*,\s*[\'\"](\w+)[\'\"]",
-                rf"(?:patch|setattr|delattr)\(\s*[\'\"][\w.]*\b{re.escape(leaf)}\.(\w+)[\'\"]"]
-        for p in pats:
-            for m in re.finditer(p, text):
-                out[m.group(1)].append(f"{t.name}:{text.count(chr(10), 0, m.start()) + 1}")
+    for test in _test_files(path):
+        for name, place in _swaps_in(test, leaf):
+            out[name].append(place)
     # another module can share this file's name; keep only names this file really has
-    here = set()
-    for s in ast.parse(path.read_text()).body:
-        for x in ast.walk(s) if not isinstance(s, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) else [s]:
-            if isinstance(x, (ast.Import, ast.ImportFrom)):
-                here |= {a.asname or a.name.split(".")[0] for a in x.names}
-            elif isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store):
-                here.add(x.id)
-            elif isinstance(x, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-                here.add(x.name)
+    here = _names_made_in(ast.parse(path.read_text()))
     return {n: t for n, t in out.items() if n in here}
 
 
-def _parents(node: ast.AST) -> dict:
+def _swaps_in(test: Path, leaf: str) -> list[tuple[str, str]]:
+    """every name one test file swaps on the module called *leaf*, with the place it does so"""
+    text = test.read_text(errors="replace")
+    if leaf not in text:
+        return []
+    names = {leaf} | set(re.findall(rf"import\s+[\w.]*\b{re.escape(leaf)}\s+as\s+(\w+)", text))
+    alt = "|".join(map(re.escape, sorted(names)))
+    pats = [rf"(?:setattr|patch\.object|delattr)\(\s*(?:[\w.]*\.)?(?:{alt})\s*,\s*[\'\"](\w+)[\'\"]",
+            rf"(?:patch|setattr|delattr)\(\s*[\'\"][\w.]*\b{re.escape(leaf)}\.(\w+)[\'\"]"]
+    return [(m.group(1), f"{test.name}:{text.count(chr(10), 0, m.start()) + 1}") for p in pats for m in re.finditer(p, text)]
+
+
+def _names_made_in(tree: ast.Module) -> set[str]:
+    """the names a file has at its top level, without looking inside its classes and functions"""
+    defs = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+    here: set[str] = set()
+    for x in (x for s in tree.body for x in ([s] if isinstance(s, defs) else ast.walk(s))):
+        if isinstance(x, (ast.Import, ast.ImportFrom)):
+            here |= {a.asname or a.name.split(".")[0] for a in x.names}
+        elif isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store):
+            here.add(x.id)
+        elif isinstance(x, defs):
+            here.add(x.name)
+    return here
+
+
+def parents_of(node: ast.AST) -> dict:
+    """each piece of code inside *node* -> the piece right around it"""
     return {ch: n for n in ast.walk(node) for ch in ast.iter_child_nodes(n)}
 
 
@@ -84,7 +95,7 @@ def self_places(d: ast.AST, cls_name: str) -> list[ast.Name]:
     r = getattr(d, "returns", None)
     ok = r is None or (isinstance(r, ast.Name) and r.id in (cls_name, "Self")) or \
         (isinstance(r, ast.Constant) and r.value == cls_name)
-    par, mine = _parents(d), me(d)
+    par, mine = parents_of(d), me(d)
     out = []
     for x in ast.walk(d):
         if not (isinstance(x, ast.Name) and x.id == mine):
@@ -194,56 +205,72 @@ def span(n: ast.AST) -> int:
 
 
 def analyse(repo: Path, file: str, only: list[str] = (), cover: Path | None = None) -> dict:
+    """Report on one file: its big classes, what holds each method in place, and how small a split could make it."""
     path = repo / file
     text = path.read_text()
     tree = ast.parse(text)
     total = len(text.splitlines())
     patched = patched_names(path)
-    mod_names = {n for s in tree.body for n in ([getattr(s, "name", "")] if hasattr(s, "name") else [])}
-    classes = [c for c in tree.body if isinstance(c, ast.ClassDef)]
-    big = [c for c in classes if (c.name in only if only else span(c) >= BIG_CLASS)]
-    out = {"file": file, "lines": total, "tests_found": len(_test_files(path)), "swapped_names": patched, "classes": [],
-           "long_functions": python_long(path)}
-    free = forced = 0
-    held = defaultdict(lambda: {"methods": 0, "lines": 0, "places": 0, "examples": []})
-    for c in big:
-        row = {"name": c.name, "lines": span(c), "methods": [], "free_lines": 0, "force_lines": 0}
-        for name, defs in group_methods(c).items():
-            r = reasons(defs, c, patched, mod_names, path.stem, rebound(tree))
-            n = sum(span(d) for d in defs)
-            kind = "free" if not r else "force" if set(r) <= set(FORCE) else "own" if "special" in r else "person"
-            row["methods"].append({"name": name, "lines": n, "line": defs[0].lineno, "kind": kind, "reasons": r})
-            if kind == "free":
-                row["free_lines"] += n
-            if kind == "force":
-                row["force_lines"] += n
-            for k in ({"special"} if "special" in r else r):
-                h = held[k]
-                h["methods"] += 1
-                h["lines"] += n
-                h["places"] += r[k]
-                h["examples"].append((n, f"{c.name}.{name}"))
-        free += row["free_lines"]
-        forced += row["force_lines"]
-        out["classes"].append(row)
-    for h in held.values():
-        h["examples"] = [e for _, e in sorted(h["examples"], reverse=True)[:3]]
+    big = [c for c in tree.body if isinstance(c, ast.ClassDef) and (c.name in only if only else span(c) >= BIG_CLASS)]
+    out = {"file": file, "lines": total, "tests_found": len(_test_files(path)), "swapped_names": patched,
+           "classes": [_class_row(c, tree, patched, path.stem) for c in big], "long_functions": python_long(path)}
     ms = [m for c in out["classes"] for m in c["methods"]]
-    out["held"] = {k: held[k] for k in WHY if k in held}
+    free, forced = (sum(c[key] for c in out["classes"]) for key in ("free_lines", "force_lines"))
+    out["held"] = _held(out["classes"])
     out["free_lines"], out["force_lines"] = free, forced
     out["person_lines"] = sum(m["lines"] for m in ms if m["kind"] == "person")
     out["outside_big_classes"] = total - sum(c["lines"] for c in out["classes"])
     out["after_free"], out["after_force"] = total - free, total - free - forced
     out["force_edits"] = {k: sum(m["reasons"].get(k, 0) for m in ms if m["kind"] == "force") for k in FORCE}
     if cover:
-        j = json.loads(cover.read_text())["files"]
-        hit = next((v for k, v in j.items() if (repo / file).as_posix().endswith(k) or k.endswith(file)), None)
-        out["tests_reach_pct"] = round(hit["summary"]["percent_covered"]) if hit else 0
-    out["stands_alone"] = stands_alone(repo, path) if big else []
-    if len(out["stands_alone"]) < 2:  # one sign alone isn't enough to say so
-        out["stands_alone"] = []
+        out["tests_reach_pct"] = _tests_reach(repo, file, cover)
+    signs = stands_alone(repo, path) if big else []
+    out["stands_alone"] = signs if len(signs) >= 2 else []  # one sign alone isn't enough to say so
     out["verdict"], out["say"] = verdict(out)
     return out
+
+
+def _class_row(cls: ast.ClassDef, tree: ast.Module, patched: dict[str, list[str]], orig_mod: str) -> dict:
+    """one big class: each method with what holds it, and how many lines could leave freely or by force"""
+    module_names, again = {s.name for s in tree.body if hasattr(s, "name")}, rebound(tree)
+    methods = []
+    for name, defs in group_methods(cls).items():
+        why = reasons(defs, cls, patched, module_names, orig_mod, again)
+        methods.append({"name": name, "lines": sum(span(d) for d in defs), "line": defs[0].lineno, "kind": _kind(why),
+                        "reasons": why})
+    lines = {kind: sum(m["lines"] for m in methods if m["kind"] == kind) for kind in ("free", "force")}
+    return {"name": cls.name, "lines": span(cls), "methods": methods, "free_lines": lines["free"], "force_lines": lines["force"]}
+
+
+def _kind(why: dict[str, int]) -> str:
+    """who can move a method held by these reasons"""
+    if not why:
+        return "free"
+    if set(why) <= set(FORCE):
+        return "force"
+    return "own" if "special" in why else "person"
+
+
+def _held(classes: list[dict]) -> dict[str, dict]:
+    """reason -> how much it holds in place, with the three longest methods as examples"""
+    held: dict[str, dict] = {}
+    for cls, m in ((c, m) for c in classes for m in c["methods"]):
+        for k in ({"special"} if "special" in m["reasons"] else m["reasons"]):
+            h = held.setdefault(k, {"methods": 0, "lines": 0, "places": 0, "examples": []})
+            h["methods"] += 1
+            h["lines"] += m["lines"]
+            h["places"] += m["reasons"][k]
+            h["examples"].append((m["lines"], f"{cls['name']}.{m['name']}"))
+    for h in held.values():
+        h["examples"] = [e for _, e in sorted(h["examples"], reverse=True)[:3]]
+    return {k: held[k] for k in WHY if k in held}
+
+
+def _tests_reach(repo: Path, file: str, cover: Path) -> int:
+    """how much of the file the tests run, in percent, from a coverage report"""
+    files = json.loads(cover.read_text())["files"]
+    hit = next((v for k, v in files.items() if (repo / file).as_posix().endswith(k) or k.endswith(file)), None)
+    return round(hit["summary"]["percent_covered"]) if hit else 0
 
 
 def stands_alone(repo: Path, path: Path) -> list[str]:

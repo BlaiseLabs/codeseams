@@ -10,24 +10,22 @@ from codeseams.split.style import Style
 
 def bound_names(stmt: ast.stmt) -> set[str]:
     """Return the names a top-level statement binds, including simple nested blocks."""
-    out: set[str] = set()
     if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        out.add(stmt.name)
-    elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
-        out |= {(a.asname or a.name.split(".")[0]) for a in stmt.names if a.name != "*"}
-    elif isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+        return {stmt.name}
+    if isinstance(stmt, (ast.Import, ast.ImportFrom)):
+        return {(a.asname or a.name.split(".")[0]) for a in stmt.names if a.name != "*"}
+    if isinstance(stmt, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
         targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
-        for target in targets:
-            out |= {name.id for name in ast.walk(target) if isinstance(name, ast.Name)}
-    elif isinstance(stmt, (ast.Try, ast.If, ast.With)):
-        for part in ("body", "orelse", "finalbody", "handlers"):
-            for child in getattr(stmt, part, []) or []:
-                if isinstance(child, ast.ExceptHandler):
-                    for body in child.body:
-                        out |= bound_names(body)
-                else:
-                    out |= bound_names(child)
-    return out
+        return {name.id for target in targets for name in ast.walk(target) if isinstance(name, ast.Name)}
+    if isinstance(stmt, (ast.Try, ast.If, ast.With)):
+        return set().union(*map(bound_names, _inner_statements(stmt)))
+    return set()
+
+
+def _inner_statements(stmt: ast.stmt) -> list[ast.stmt]:
+    """Return the statements directly inside every branch of a try, if or with."""
+    branches = [stmt, *getattr(stmt, "handlers", [])]
+    return [inner for branch in branches for part in ("body", "orelse", "finalbody") for inner in getattr(branch, part, [])]
 
 
 def import_line(stmt: ast.stmt, name: str) -> str:

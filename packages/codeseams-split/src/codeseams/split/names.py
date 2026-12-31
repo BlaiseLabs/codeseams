@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import ast
+import copy
+import symtable
 
-from codeseams.split.blockers import is_cast_self, me
+from codeseams.split.blockers import parents_of, self_places
 from codeseams.split.imports import bound_names, marked_import, wrap_import
 from codeseams.split.style import Style
 
@@ -17,39 +19,45 @@ def module_names_used(fn: ast.AST, annotations_run: bool) -> set[str]:
     """The module-level names a method reads, by Python's own scoping (symtable): locals, parameters and names
     imported inside the method don't count. Decorators and defaults run when the class is built; annotations run
     then too, unless the file has `from __future__ import annotations`."""
-    import copy
-    import symtable
     node = copy.deepcopy(fn)
-    built = [*node.decorator_list, *node.args.defaults, *[d for d in node.args.kw_defaults if d is not None]]
-    anns = [a.annotation for a in node.args.posonlyargs + node.args.args + node.args.kwonlyargs + [node.args.vararg, node.args.kwarg]
-            if a is not None and a.annotation is not None] + ([node.returns] if node.returns else [])
-    node.decorator_list, node.returns = [], None
+    run_early = [*node.decorator_list, *node.args.defaults, *[d for d in node.args.kw_defaults if d is not None]]
+    if annotations_run:
+        run_early += [a.annotation for a in _all_args(node) if a.annotation is not None] + ([node.returns] if node.returns else [])
+    node.decorator_list = []
     node.args.defaults = [ast.Constant(None) for _ in node.args.defaults]
     node.args.kw_defaults = [ast.Constant(None) if d is not None else None for d in node.args.kw_defaults]
-    for a in node.args.posonlyargs + node.args.args + node.args.kwonlyargs + [node.args.vararg, node.args.kwarg]:
-        if a is not None:
-            a.annotation = None
-    for x in ast.walk(node):  # a local variable's annotation never runs
-        if isinstance(x, ast.AnnAssign):
+    _drop_annotations(node)
+    for x in ast.walk(node):
+        if isinstance(x, ast.AnnAssign):  # a local variable's annotation never runs
             x.annotation = ast.Constant(None)
         # nested functions' annotations run when the nested def runs, unless annotations are deferred
-        if not annotations_run and isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)) and x is not node:
-            x.returns = None
-            for a in x.args.posonlyargs + x.args.args + x.args.kwonlyargs + [x.args.vararg, x.args.kwarg]:
-                if a is not None:
-                    a.annotation = None
-    top = symtable.symtable(ast.unparse(ast.Module(body=[node], type_ignores=[])), "<m>", "exec")
+        if not annotations_run and isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            _drop_annotations(x)
+    return _globals_read(node).union(*map(loads, run_early))
+
+
+def _all_args(fn: ast.AST) -> list[ast.arg]:
+    """Every parameter of a function, *args and **kwargs included."""
+    args = fn.args
+    return [a for a in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg] if a is not None]
+
+
+def _drop_annotations(fn: ast.AST) -> None:
+    """Take the types off a function's parameters and return value."""
+    fn.returns = None
+    for a in _all_args(fn):
+        a.annotation = None
+
+
+def _globals_read(fn: ast.AST) -> set[str]:
+    """The names a function, or anything nested in it, reads from the module or from Python itself."""
+    top = symtable.symtable(ast.unparse(ast.Module(body=[fn], type_ignores=[])), "<m>", "exec")
     out: set[str] = set()
     todo = list(top.get_children())
     while todo:
-        t = todo.pop()
-        for sym in t.get_symbols():
-            if sym.is_referenced() and (sym.is_global() or (sym.is_free() and False)):
-                out.add(sym.get_name())
-        todo += t.get_children()
-    out |= set().union(*(loads(x) for x in built)) if built else set()
-    if annotations_run:
-        out |= set().union(*(loads(x) for x in anns)) if anns else set()
+        table = todo.pop()
+        out |= {sym.get_name() for sym in table.get_symbols() if sym.is_referenced() and sym.is_global()}
+        todo += table.get_children()
     return out
 
 
@@ -118,28 +126,9 @@ def self_escapes(defs: list, cls_name: str) -> list[str]:
     (or untyped): passed to a call, used in `with`, assigned, compared, put in a container..."""
     out = []
     for d in defs:
-        r = d.returns
-        returns_ok = r is None or (isinstance(r, ast.Name) and r.id in (cls_name, "Self")) or \
-            (isinstance(r, ast.Constant) and r.value == cls_name)
-        parents = {}
-        for node in ast.walk(d):
-            for ch in ast.iter_child_nodes(node):
-                parents[ch] = node
-        for x in ast.walk(d):
-            if not (isinstance(x, ast.Name) and x.id == me(d)) or isinstance(parents.get(x), ast.arguments):
-                continue
-            par = parents.get(x)
-            if isinstance(par, ast.arg):
-                continue
-            if isinstance(par, ast.Attribute) and par.value is x:
-                continue
-            if isinstance(par, ast.Subscript) and par.value is x:
-                continue
-            if isinstance(par, ast.Return) and returns_ok:
-                continue
-            if isinstance(par, ast.Call) and par.func is x and me(d) == "self" or is_cast_self(par, cls_name):
-                continue
-            out.append(f"line {x.lineno}: {type(par).__name__.lower()}")
+        parents = parents_of(d)
+        around = [(x, parents.get(x)) for x in self_places(d, cls_name)]
+        out += [f"line {x.lineno}: {type(p).__name__.lower()}" for x, p in around if not isinstance(p, (ast.arguments, ast.arg))]
     return out
 
 
