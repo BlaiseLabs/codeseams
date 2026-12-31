@@ -55,7 +55,7 @@ def run_packages(root: Path, settings: object, as_json: bool, stdout: TextIO, st
         return ExitCode.TOOL_ERROR
     suggestions = [_suggestion(item) for item in found.merges]
     known = {item.unit.name for item in found.candidates}
-    groups = [item for item in all_groups(root, settings, lambda _: None) if item.folder not in known or item.moves]
+    groups = [item for item in found.groups if item.folder not in known or item.moves]
     if as_json:
         report = {"candidates": cards, "groups": [item.as_json() for item in groups], "merge_suggestions": suggestions, "skipped": found.skipped,
                   "unusable": asked.unusable, "usage": usage.as_json()}
@@ -83,8 +83,9 @@ def _find(root: Path, settings: object, stderr: TextIO) -> PackageScan:
     for item in candidates:
         head = f"{item.unit.name}/__init__.py" if item.unit.directory else item.unit.name
         uses[item.unit.name] = written_use(index.texts[head], module_tree(index, item.unit))
+    groups = all_groups(index, found)
     return PackageScan(by_lines([*candidates, *found.candidates]), by_lines([*merges, *found.merges]),
-                  sorted([*index.skipped, *found.skipped]), texts, uses)
+                  sorted([*index.skipped, *found.skipped]), texts, uses, groups=groups)
 
 
 def run_package_map(root: Path, write: bool, as_json: bool, stdout: TextIO, stderr: TextIO) -> ExitCode:

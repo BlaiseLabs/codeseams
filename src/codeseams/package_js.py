@@ -38,6 +38,7 @@ class PackageScan:
     refs: dict[str, list[Ref]] = field(default_factory=dict)
     files: dict[str, dict[str, Any]] = field(default_factory=dict)
     builtins: frozenset[str] = frozenset()
+    groups: list[Any] = field(default_factory=list)
 
 
 def find_js_packages(root: Path, settings: object, warn: Callable[[str], None]) -> PackageScan:

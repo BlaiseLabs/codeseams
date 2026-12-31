@@ -89,10 +89,13 @@ def _run_given(root: Path, folder: str, settings: Any, as_json: bool, stdout: Te
                tests: str | None, given: str) -> ExitCode:
     """Show or make folders nobody has to be asked about, those of a file or those that could be packages."""
     from codeseams.package_groups import all_groups, as_folders
+    from codeseams.package_index import build_index
+    from codeseams.package_js import find_js_packages
 
     try:
         if given == PACKAGES:
-            found = as_folders(all_groups(root, settings, lambda message: print(message, file=stderr)))
+            scan = find_js_packages(root, settings, lambda message: print(message, file=stderr))
+            found = as_folders(all_groups(build_index(root, settings), scan))
         else:
             found = read_folders(root, given)
     except (FoldersFileError, HelperError, OSError) as error:

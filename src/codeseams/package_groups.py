@@ -11,9 +11,9 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
 
-from codeseams.package_index import STDLIB, Ref, build_index, is_test_path, references
+from codeseams.package_index import STDLIB, Ref, SourceIndex, is_test_path, references
+from codeseams.package_js import PackageScan
 from codeseams.package_text import code_lines
 from codeseams.packages import used_names
 
@@ -96,31 +96,30 @@ def find_groups(code: Code) -> list[Group]:
     return sorted((group for group in groups if group.used_by), key=lambda group: (-group.lines, group.name))
 
 
-def all_groups(root: Path, settings: object, warn: Callable[[str], None]) -> list[Group]:
-    """Return the groups of both languages. Node only starts when the project holds JS or TS files."""
-    index = build_index(root, settings)
-    refs = {path: references(index, path) for path in index.trees}
-    lines = {path: code_lines(index.texts[path], tree) for path, tree in index.trees.items() if not index.package_of(path)}
-    return [*_language_groups(lines, refs, "python", lambda path, ref: used_names(index, path, ref), STDLIB), *js_groups(root, settings, warn)]
+def language_code(source: SourceIndex | PackageScan) -> Code:
+    """Return the code files of one language, tests left out, with what each one uses."""
+    if isinstance(source, SourceIndex):
+        lines = {path: code_lines(source.texts[path], tree) for path, tree in source.trees.items() if not is_test_path(path)}
+        return Code(lines, {path: {ref.target for ref in references(source, path) if ref.target} for path in lines}, "python")
+    lines = {path: item["lines"] for path, item in source.files.items() if not is_test_path(path)}
+    return Code(lines, {path: {ref.target for ref in source.refs[path] if ref.target} for path in lines}, "javascript")
 
 
-def js_groups(root: Path, settings: object, warn: Callable[[str], None]) -> list[Group]:
-    """Return the groups of the JS and TS files."""
-    from codeseams.package_js import find_js_packages
-
-    scan = find_js_packages(root, settings, warn)
-    lines = {path: item["lines"] for path, item in scan.files.items()}
-    return _language_groups(lines, scan.refs, "javascript", lambda _, ref: set(ref.names), scan.builtins)
+def all_groups(index: SourceIndex, scan: PackageScan) -> list[Group]:
+    """Return the groups of both languages. What is in a package already is left out."""
+    python = _language_groups(language_code(index), {path: references(index, path) for path in index.trees},
+                              lambda path, ref: used_names(index, path, ref), STDLIB, index.package_of)
+    return [*python, *_language_groups(language_code(scan), scan.refs, lambda _, ref: set(ref.names), scan.builtins, lambda _: "")]
 
 
-def _language_groups(lines: dict[str, int], refs: dict[str, list[Ref]], language: str, names_of: Callable[[str, Ref], set[str]],
-                     builtin: frozenset[str]) -> list[Group]:
-    mine = {path: count for path, count in lines.items() if not is_test_path(path) and not (path.endswith("__init__.py") and count <= 1)}
-    groups = find_groups(Code(mine, {path: {ref.target for ref in refs[path] if ref.target} for path in mine}, language))
+def _language_groups(code: Code, refs: dict[str, list[Ref]], names_of: Callable[[str, Ref], set[str]], builtin: frozenset[str],
+                     package_of: Callable[[str], str]) -> list[Group]:
+    mine = {path: count for path, count in code.lines.items() if not package_of(path) and not (path.endswith("__init__.py") and count <= 1)}
+    groups = find_groups(Code(mine, code.uses, code.language))
     for group in groups:
         inside = set(group.files)
         group.third_party = sorted({ref.external for path in inside for ref in refs[path] if ref.external and ref.external not in builtin})
-        group.names = sorted({name for path in mine if path not in inside for ref in refs[path] if ref.target in inside
+        group.names = sorted({name for path in code.lines if path not in inside for ref in refs[path] if ref.target in inside
                               for name in names_of(path, ref)})
     return groups
 

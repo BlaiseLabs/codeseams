@@ -78,6 +78,8 @@ COMMAND_HELP = {
     "folders": "Suggest subfolders for a folder with too many files in it, and say which could stand alone. "
                "Moves nothing without --move.",
     "packages": "List the modules that could stand alone as packages, and the ones too thin to be worth it.",
+    "explain": "Say what a codebase is for, which parts it has, where to start reading and what could be a package. "
+               "Reads the code, and needs no model. With one, each part gets a plain sentence.",
     "models": "List providers or test a configured model on a bundled sample.",
     "usage": "Show the tokens Seams has used on this codebase, by day, command and model, and what is left of your limits.",
     "mcp": "Serve three read-only tools to an agent over stdio. find_code, list_modules and check_change.",
@@ -87,7 +89,7 @@ ALLOW_MODEL_CHANGE_HELP = {
     "mcp": "Let check_change compare with a baseline made with another model. Agents cannot ask for this.",
 }
 COMMANDS = tuple(COMMAND_HELP)
-CAPPED_COMMANDS = ("score", "baseline", "plan", "apply", "untangle", "split", "folders", "packages")  # and seams models test
+CAPPED_COMMANDS = ("score", "baseline", "plan", "apply", "untangle", "split", "folders", "packages", "explain")  # and seams models test
 MODELS_HELP = ("Models. Set [tool.seams.model] in pyproject.toml, or [model] in seams.toml. Planning, module naming "
                "and question writing use the plan table ([tool.seams.model.plan]) and guessing uses the guess table "
                "([tool.seams.model.guess]). Each takes what it leaves out from the base table. With no table, both "
@@ -242,6 +244,15 @@ def _add_folders_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--json", action="store_true", dest="as_json", help="Write the result as JSON.")
 
 
+def _add_explain_options(parser: argparse.ArgumentParser) -> None:
+    """Add the seams explain part and options."""
+    parser.add_argument("part", nargs="?", default="", metavar="PART", help="Show only this part, with every file in it.")
+    parser.add_argument("--facts", action="store_true", help="Ask no model, even when one is set.")
+    parser.add_argument("--save", nargs="?", const="", metavar="FILE",
+                        help="Keep all of it as JSON, in docs/explain.json, or explain.json when there is no docs folder.")
+    parser.add_argument("--json", action="store_true", dest="as_json", help="Write the result as JSON.")
+
+
 def _split_arguments(arguments: Sequence[str] | None) -> list[str] | None:
     """Let --force stand alone or name reasons as --force=private, which argparse can't do beside a file name."""
     if arguments is None:
@@ -315,6 +326,7 @@ _COMMAND_OPTIONS = {
     "untangle": _add_untangle_options,
     "split": _add_split_options,
     "folders": _add_folders_options,
+    "explain": _add_explain_options,
     "models": _add_models_actions,
     "usage": usage_report.add_options,
 }
@@ -403,6 +415,12 @@ def _dispatch(namespace: argparse.Namespace, settings: object, stderr: TextIO | 
         return _run_untangle(namespace, settings, stderr)
     if namespace.command == "split":
         return _run_split(namespace, settings, stderr)
+    if namespace.command == "explain":
+        from codeseams.explain import run_explain
+
+        output = stderr if stderr is not None else _stderr()
+        options = {"facts": namespace.facts, "save": namespace.save, "as_json": namespace.as_json}
+        return run_explain(_cwd(), namespace.part, settings, lambda: _optional_groups(settings, output), options, sys.stdout, output)
     if namespace.command == "folders":
         from codeseams.folders import run_folders
 
