@@ -11,3 +11,13 @@ Folder: packages/codeseams-js-files
 Entry: packages/codeseams-js-files/src/codeseams/js_files/__init__.py
 Public names: none
 Dependencies: none
+
+## codeseams-models
+
+Use: Load model providers and check JSON model answers.
+When to use: Reach for it when you need what its README describes.
+Workspace: uv
+Folder: packages/codeseams-models
+Entry: packages/codeseams-models/src/codeseams/model_rules/__init__.py
+Public names: none
+Dependencies: `tomli>=2.0; python_version < '3.11'`
