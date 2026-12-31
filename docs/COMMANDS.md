@@ -50,6 +50,8 @@ and `--json` or `--format json` gives the numbers.
 - Tokens. Seams builds the real prompts and counts their characters, so the tokens in are close from the start. The tokens
   out start as a guess from what the answer has to list. After one run they come from what your model really wrote. When a
   model gives an answer Seams can't use, Seams asks once more, and the estimate leaves that out.
+  In our tests with Gemma 4, four splits landed within 8% of the estimate. A whole `seams score` with nothing to learn
+  from yet took 77,000 tokens against an estimate of 62,000.
 - Time. This is the tokens divided by how fast your model has been on this machine, so there's no time until it has
   answered once. It covers the waiting for the model. The time your tests take is shown on its own.
 - What it learns is kept in `~/.config/seams/history.json`, shared by all your projects. `SEAMS_STATE_DIR` moves it. It
