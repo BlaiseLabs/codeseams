@@ -166,3 +166,70 @@ def test_a_long_function_comes_with_a_map_of_its_parts(tmp_path: Path, monkeypat
     assert "line    402  save, 22 lines" in capsys.readouterr().out
     assert main(["split", "job.py"]) == 0
     assert "line    402  step, 13 lines" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(os.name == "nt", reason="uses a shell command as the test")
+def test_a_token_limit_reached_half_way_keeps_the_files_already_split(project: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                                                      capsys: pytest.CaptureFixture[str]) -> None:
+    """Each file is proven and committed on its own, so what is done stays, and the exit code still says it stopped."""
+    import sys
+
+    from codeseams.spend import Meter, TokenLimitReached
+
+    (project / "src" / "cart.ts").write_text(_class("Cart", 20))
+    (project / "seams.toml").write_text(
+        f"[model]\nprovider = 'command'\nargv = [{sys.executable!r}, {_model(tmp_path)!r}]\n[proof]\ntest_command = 'true'\n")
+    _git(project, "add", "-A")
+    _git(project, "commit", "-qm", "second class")
+    monkeypatch.chdir(project)
+    hold, calls = Meter.hold, []
+
+    def only_once(self: Meter, messages: list, options: dict) -> tuple[int, dict]:
+        calls.append(1)
+        if len(calls) > 1:
+            raise TokenLimitReached("tokens_per_day", 900, 800, 500)
+        return hold(self, messages, options)
+
+    monkeypatch.setattr(Meter, "hold", only_once)
+    code = main(["split"])
+    shown = capsys.readouterr()
+    assert code == 3, shown.out
+    assert "Stopped at your token limit" in shown.out and "Split 1 of 1 files" in shown.out
+    assert "as it was at the start" not in shown.out + shown.err and "crashed" not in shown.out
+    branches = subprocess.run(["git", "branch", "--list", "seams/*"], cwd=project, capture_output=True, text=True, check=True).stdout
+    assert len(branches.splitlines()) == 1 and "failed" not in branches
+
+
+@pytest.mark.skipif(os.name == "nt", reason="uses a shell command as the test")
+def test_a_limit_reached_in_the_first_file_leaves_the_branch_and_no_other(project: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                                                          capsys: pytest.CaptureFixture[str]) -> None:
+    import sys
+
+    from codeseams.spend import Meter
+
+    (project / "seams.toml").write_text(
+        f"[model]\nprovider = 'command'\nargv = [{sys.executable!r}, {_model(tmp_path)!r}]\n[proof]\ntest_command = 'true'\n"
+        "[limits]\ntokens_per_run = 700\n")
+    _git(project, "add", "-A")
+    _git(project, "commit", "-qm", "limit")
+    monkeypatch.chdir(project)
+    monkeypatch.setattr(Meter, "refuse_job", lambda self, tokens: None)  # as if the estimate had been too low
+    assert main(["split", "src/store.ts"]) == 3
+    shown = capsys.readouterr()
+    assert "Stopped at your token limit" in shown.err and "Your branch is as it was at the start." in shown.err
+    branches = subprocess.run(["git", "branch"], cwd=project, capture_output=True, text=True, check=True).stdout
+    assert branches.split() == ["*", "main"]
+
+
+def test_estimating_a_whole_project_changes_nothing_and_needs_no_clean_tree(project: Path, monkeypatch: pytest.MonkeyPatch,
+                                                                            tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    import sys
+
+    (project / "seams.toml").write_text(f"[model]\nprovider = 'command'\nargv = [{sys.executable!r}, {_model(tmp_path)!r}]\n")
+    before = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=project, capture_output=True, text=True, check=True).stdout
+    monkeypatch.chdir(project)
+    assert main(["split", "--estimate"]) == 0
+    out = capsys.readouterr().out
+    assert "Estimate. 1 call to command/" in out and "Nothing was sent to a model." in out
+    after = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=project, capture_output=True, text=True, check=True).stdout
+    assert before == after and "seams.toml" in before

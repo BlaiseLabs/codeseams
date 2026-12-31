@@ -6,9 +6,11 @@ import json
 from pathlib import Path
 from typing import TextIO
 
+from codeseams import forecast
 from codeseams.answer_rules import ModelStopped
 from codeseams.apply import ApplyRefused
 from codeseams.exits import ExitCode
+from codeseams.forecast import Ask, OneModel
 from codeseams.js_helper import HelperError
 from codeseams.models import MissingKey, Model, ModelError, UnusableAnswer, ask_json
 from codeseams.package_cli import PROMPT_SOURCE_LIMIT, _model
@@ -106,6 +108,7 @@ def _asked(texts: dict[str, str], facts: Facts, model: Model | None, stderr: Tex
               f"Other code calls {', '.join(sorted(facts.names))}.\n"
               'Return JSON {"purpose": "the line", "who": "the line"}.\nSOURCE\n'
               + outline(source, unit.language == "python", PROMPT_SOURCE_LIMIT))
+    forecast.before([Ask(len(prompt), 70)], OneModel(model))
     try:
         answer = ask_json(model, [{"role": "user", "content": prompt}], schema={"type": "object"},
                           max_tokens=ANSWER_MAX_TOKENS, expect=ANSWER_SCHEMA, check=_one_line_each)

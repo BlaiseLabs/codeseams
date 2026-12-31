@@ -65,16 +65,19 @@ def score_project(
     root: Path, plan_model: Model | None, guess_model: Model, seed: int = 0,
     warn: Callable[[str], None] | None = None, purpose_lines: bool = True, questions: Callable[[list[SourceFile]], list[dict[str, Any]]] | None = None,
     score_planning: bool = True, include_tests: bool = False, guess_memory: dict[str, Any] | None = None,
-    guess_batch_size: int = 1,
+    guess_batch_size: int = 1, before: Callable[[list[SourceFile], list[SourceFile]], None] | None = None,
 ) -> dict[str, Any]:
     """Score the held-out questions for one project, and the planning questions apart. *warn* hears about files left out.
 
     *questions* returns the questions for the files, saved ones or new ones, and by default the plan model writes
     them. With *purpose_lines* off the guesser sees file paths alone. With *score_planning* off only the held-out
     questions are guessed. Test files are left out of the questions, the guess tree and the line totals unless
-    *include_tests* is set.
+    *include_tests* is set. *before* hears the files, and the files as the guesser sees them, before any model call.
     """
     files = source_files(root, warn, include_tests)
+    shown = files if purpose_lines else without_purposes(files)
+    if before is not None:
+        before(files, shown)
     if questions is None:
         if plan_model is None:
             raise ValueError("score_project needs a plan model or a question source")
@@ -82,7 +85,6 @@ def score_project(
     else:
         written = questions(files)
     planning, held_out = split_questions(written, seed)
-    shown = files if purpose_lines else without_purposes(files)
     memory_key = score_guesses_key(guess_model.name, shown, written, score_planning)
     saved = _saved_score_guesses(guess_memory, memory_key, held_out, planning, score_planning)
     if saved is None:
@@ -93,6 +95,14 @@ def score_project(
     else:
         results, planning_results = saved
     return _report(results, planning_results, guess_model.name, len(written))
+
+
+def scored_before(memory: dict[str, Any] | None, guess_model: Model, shown: list[SourceFile], questions: list[dict[str, Any]],
+                  seed: int, score_planning: bool) -> bool:
+    """Say whether every guess of this exact score is saved, so it needs no model."""
+    planning, held_out = split_questions(questions, seed)
+    key = score_guesses_key(guess_model.name, shown, questions, score_planning)
+    return _saved_score_guesses(memory, key, held_out, planning, score_planning) is not None
 
 
 def score_guesses_key(

@@ -28,8 +28,9 @@ def _shop(root: Path, files: dict[str, str], monkeypatch) -> dict[str, bytes]:
 
 
 def _bytes(root: Path) -> dict[str, bytes]:
-    """Return every file under the folder with its bytes."""
-    return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+    """Return every file under the folder with its bytes, apart from Seams's own record of the tokens it used."""
+    return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*")
+            if path.is_file() and ".seams/local" not in path.as_posix()}
 
 
 def test_the_proposal_says_what_it_is_for_and_who_it_is_for(tmp_path: Path, monkeypatch, capsys) -> None:

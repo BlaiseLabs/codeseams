@@ -98,8 +98,9 @@ def run_mcp(root: Path, settings: object, groups: Callable[[], Any], stdin: Text
     from codeseams.models import ModelError
     from codeseams.package_map import PackageMapError
     from codeseams.score import ScoreError
+    from codeseams.spend import SpendNotKept, TokenLimitReached
 
     tools = Tools(root, settings, groups, lambda message: print(message, file=stderr), **(gate or {}))
-    expected = (ModelError, ScoreError, ValueError, baseline.BaselineError, RefError, HelperError, PackageMapError)
+    expected = (TokenLimitReached, SpendNotKept, ModelError, ScoreError, ValueError, baseline.BaselineError, RefError, HelperError, PackageMapError)
     serve(tools, stdin, stdout, expected)
     return ExitCode.CLEAN

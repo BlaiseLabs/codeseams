@@ -9,7 +9,10 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, TextIO
 
+from codeseams import forecast, spend
 from codeseams.apply import ApplyFailed, ApplyRefused, check_start, git
+from codeseams.asks import split_asks
+from codeseams.cost_cap import CostCapReached
 from codeseams.exits import ExitCode
 from codeseams.folders import crowded_folders
 from codeseams.js_helper import HelperError
@@ -18,6 +21,7 @@ from codeseams.models import ModelError
 from codeseams.proof import Baseline, ProofConfigError
 from codeseams.settings import Settings
 from codeseams.source_files import is_js, physical_line_count, source_paths
+from codeseams.spend import TokenLimitReached
 from codeseams.split.link import fetch, read_link
 from codeseams.split.reasons import SplitRefused
 from codeseams.split.run import NO_MODEL, analyse_file, levels_for, run_split, split_file
@@ -38,6 +42,8 @@ def run_target(cwd: Path, target: str, options: dict[str, Any], settings: Any, g
             print(f"{'Copied' if new else 'Using the copy of'} {link.name} {'into' if new else 'in'} {root}. Nothing in it was run.",
                   file=stderr)
             # The project's own settings could name commands to run, so a link never reads them.
+            if (meter := spend.active()) is not None:
+                meter.move_to(root)
             settings, target, options = _only_mine(settings), link.file, {**options, "link": True}
         else:
             root = cwd
@@ -160,13 +166,16 @@ def _split_each(root: Path, rows: list[dict[str, Any]], options: dict[str, Any],
                 groups: Callable[[], CallGroups | None], results: list[dict[str, Any]], out: TextIO, stderr: TextIO) -> ExitCode:
     """Split one file after another on one branch. A file that fails its proof is left as it was and the next one goes on."""
     try:
-        check_start(root, root / "seams.plan.toml")
+        if not forecast.only():
+            check_start(root, root / "seams.plan.toml")
         models = groups()
         if models is None or not models.has("plan"):
             raise SplitRefused(NO_MODEL)
+        forecast.before([ask for row in rows for ask in _asks(root, row["file"], options)], models)
     except (ApplyRefused, SplitRefused) as error:
         print(f"\n{str(error).rstrip('.')}. Nothing was changed.", file=stderr)
         return ExitCode(getattr(error, "code", ExitCode.TOOL_ERROR))
+    stopped = False
     began, proven = git(root, "rev-parse", "--abbrev-ref", "HEAD").strip(), {}
     for number, row in enumerate(rows, 1):
         name, script = row["file"], is_js(row["file"])
@@ -176,12 +185,28 @@ def _split_each(root: Path, rows: list[dict[str, Any]], options: dict[str, Any],
             results.append({"file": name, **_one(root, name, options, ready, models, began, proven, script)})
             print(f"  {row['lines']:,} to {results[-1]['after']:,} lines, and {len(results[-1]['files'])} new files. {results[-1]['proof']}",
                   file=out, flush=True)
+        except (CostCapReached, TokenLimitReached) as error:
+            if not any("after" in item for item in results):
+                raise
+            print(f"  Left as it was. {error}", file=out, flush=True)  # what is already split stays, each file proven on its own
+            stopped = True
+            break
         except (ApplyRefused, ApplyFailed, SplitRefused, ProofConfigError, HelperError, ModelError, ValueError, SyntaxError) as error:
             kept = getattr(error, "failed_branch", "")
             results.append({"file": name, "failed": str(error), "branch": kept})
             print(f"  Left as it was. {error}{f' The attempt is on branch {kept}.' if kept else ''}", file=out, flush=True)
     print("\n".join(["", *models.lines()]), file=out)
+    if stopped:
+        return ExitCode.STOPPED_AT_CAP
     return ExitCode.CLEAN if any("after" in item for item in results) else ExitCode.PROBLEMS_FOUND
+
+
+def _asks(root: Path, name: str, options: dict[str, Any]) -> list[forecast.Ask]:
+    """The calls one file will take. A file whose methods can't be read here says so when its turn comes."""
+    try:
+        return split_asks(root, analyse_file(root, name, {}), levels_for(options.get("force"), is_js(name)))
+    except (SplitRefused, HelperError, SyntaxError, ValueError):
+        return []
 
 
 def _one(root: Path, name: str, options: dict[str, Any], settings: Any, models: CallGroups, began: str,

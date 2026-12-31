@@ -86,3 +86,9 @@ def _project_python_first_on_path(monkeypatch: pytest.MonkeyPatch) -> None:
     `python` command being installed on the machine."""
     folder = os.path.dirname(sys.executable)
     monkeypatch.setenv("PATH", folder + os.pathsep + os.environ.get("PATH", ""))
+
+
+@pytest.fixture(autouse=True)
+def _own_state(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Keep what Seams learns about model speed out of the developer's own folder, and out of the next test."""
+    monkeypatch.setenv("SEAMS_STATE_DIR", str(tmp_path_factory.mktemp("state")))

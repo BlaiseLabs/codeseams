@@ -62,14 +62,23 @@ def fetch(link: Link, into: Path) -> tuple[Path, bool]:
     if folder.exists():
         if _origin(folder) != _place(link.url):
             raise SplitRefused(f"There is already something else in {link.name} here. Run this from another folder")
-        return folder, False
+        return _own_records(folder), False
     branch = ["--branch", link.branch] if link.branch else []
     ran = subprocess.run(["git", "clone", "--quiet", *branch, "--", link.url, str(folder)], capture_output=True,
                          encoding="utf-8", errors="replace", check=False)
     if ran.returncode != 0:
         said = ran.stderr.strip().splitlines()
         raise SplitRefused(f"git could not clone {link.url}. {said[-1] if said else ''}")
-    return folder, True
+    return _own_records(folder), True
+
+
+def _own_records(folder: Path) -> Path:
+    """Refuse a copy whose .seams folder links elsewhere, since Seams writes its proof and token record in there."""
+    records = folder / ".seams"
+    if records.is_symlink() or any(path.is_symlink() for path in records.rglob("*")):
+        raise SplitRefused(f"{folder.name} has links inside its .seams folder, which could make Seams write outside the copy. "
+                           "Nothing was changed")
+    return folder
 
 
 def _origin(folder: Path) -> str:

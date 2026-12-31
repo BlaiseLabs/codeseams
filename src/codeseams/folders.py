@@ -13,6 +13,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TextIO
 
+from codeseams import forecast
+from codeseams.asks import folder_ask
 from codeseams.exits import ExitCode
 from codeseams.js_helper import HelperError
 from codeseams.js_paths import SpecifierResolver
@@ -41,7 +43,7 @@ def crowded_folders(files: list[str]) -> list[tuple[str, int]]:
 def run_folders(root: Path, folder: str, settings: Any, groups: Callable[[], CallGroups | None], as_json: bool,
                 stdout: TextIO, stderr: TextIO, move: bool = False, tests: str | None = None) -> ExitCode:
     """Suggest subfolders for one folder, or for every crowded folder when none is named, and move the files on *move*."""
-    if move and (code := _not_ready(root, stderr)):
+    if move and not forecast.only() and (code := _not_ready(root, stderr)):
         return code
     try:
         files = source_files(root, warn=lambda message: print(message, file=stderr))
@@ -59,6 +61,8 @@ def run_folders(root: Path, folder: str, settings: Any, groups: Callable[[], Cal
             print(NO_MODEL, file=stderr)
             return ExitCode.TOOL_ERROR
         uses = project_imports(root)
+        forecast.before([folder_ask(_question(name, inside[name], _numbers(inside[name]), uses), len(inside[name]))
+                         for name in chosen], models)
         found = [_folder(name, inside[name], uses, models.model("plan")) for name in chosen]
     except (HelperError, ScoreError, ModelError, OSError) as error:
         print(f"{error}", file=stderr)
@@ -131,8 +135,12 @@ def _tracked_names(root: Path) -> list[str]:
     return git(root, "ls-files", "-z").split("\0")
 
 
+def _numbers(files: list[SourceFile]) -> dict[str, int]:
+    return {file.path: number for number, file in enumerate(files, 1)}
+
+
 def _folder(name: str, files: list[SourceFile], uses: dict[str, set[str]], model: Any) -> dict[str, Any]:
-    numbers = {file.path: number for number, file in enumerate(files, 1)}
+    numbers = _numbers(files)
     answer = ask_json(model, [{"role": "user", "content": _question(name, files, numbers, uses)}], schema={"type": "object"},
                       max_tokens=ANSWER_TOKENS, check=lambda value: _problem(value, len(files)))
     paths = {number: path for path, number in numbers.items()}

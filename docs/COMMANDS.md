@@ -22,7 +22,8 @@ then on the PATH. Model providers that are not built in are Python plugins, so o
 
 ## Commands and exit codes
 
-Every command exits 0 when all is well, 1 when it found problems and 2 when the config or a tool is broken.
+Every command exits 0 when all is well, 1 when it found problems and 2 when the config or a tool is broken. A command
+stopped by a token or cost limit exits 3.
 
 | Command | 0 | 1 | 2 |
 | --- | --- | --- | --- |
@@ -37,7 +38,48 @@ Every command exits 0 when all is well, 1 when it found problems and 2 when the 
 | `seams models list` | Installed providers and configured presets were printed. | Never. | Provider discovery found duplicate names. |
 | `seams split` | The file was split on a new branch with the proof passed, or the report said why it was left alone. | The split failed its proof. Your branch is as it was, and the attempt is kept on its own branch. | The file was not found, no model or test command is set (without `--force`), or the tests already fail. Nothing changed. |
 | `seams folders` | The suggestions were printed, or no folder is crowded. With `--move`, the files that could move safely did, on a new branch. | With `--move`, the tests failed or the tree was dirty. Your branch is as it was. | No model was found or it did not answer, the folder holds no code, or `--move` found no tests to run or met Python. |
+| `seams usage` | The tokens used on this codebase were printed. | Never. | The record cannot be read. |
 | `seams untangle` | An attempt passed the budget, the tests and the output check, and the split was kept. | All 3 attempts were rejected. Every file is as it was. | The function was not found, no test or output command covers it (without `--no-tests-ok`), the tests already fail, no model was found or it did not answer. Nothing changed. |
+
+## Tokens, cost and time
+
+Every command that uses a model says what it should take before it starts, and `--estimate` stops right there without
+sending anything. It works on `score`, `baseline`, `plan`, `untangle`, `split`, `folders`, `packages` and `models test`,
+and `--json` or `--format json` gives the numbers.
+
+- Tokens. Seams builds the real prompts and counts their characters, so the tokens in are close from the start. The tokens
+  out start as a guess from what the answer has to list. After one run they come from what your model really wrote. When a
+  model gives an answer Seams can't use, Seams asks once more, and the estimate leaves that out.
+- Time. This is the tokens divided by how fast your model has been on this machine, so there's no time until it has
+  answered once. It covers the waiting for the model. The time your tests take is shown on its own.
+- What it learns is kept in `~/.config/seams/history.json`, shared by all your projects. `SEAMS_STATE_DIR` moves it. It
+  holds model names, commands, token counts and seconds.
+
+`seams usage` adds up every model call Seams made on a codebase. The record is `.seams/local/usage.jsonl`, one line for
+each call with the time, command, model, tokens, cost and seconds. It holds no code, git ignores it and it never leaves
+your machine. Delete it to start from zero.
+
+Limits count tokens in and out together, and work for local models too.
+
+```toml
+[tool.seams.limits]          # [limits] in seams.toml
+tokens_per_run = 50000
+tokens_per_day = 200000
+tokens_per_month = 2000000
+tokens_total = 10000000
+```
+
+- `--max-tokens 50k` on a command stands in for `tokens_per_run`.
+- A job whose estimate doesn't fit is refused before anything is sent. After that each call is checked before it goes out,
+  so a limit stops the call that would pass it and not the one after. When there's little room left, the model gets a
+  shorter allowance for its answer.
+- A stopped run exits 3. Your files are as they were. When `seams split` is going through a whole project, the files it had
+  already split stay split, since each one was tested and committed on its own.
+- The limits belong to one codebase, and calls from `seams mcp` count too. One MCP session is one run.
+- When a provider reports no token counts, Seams counts 1 token for every 4 characters and says so. A call that fails
+  counts as 0 tokens, though the provider may still charge for it.
+
+`--max-cost 0.50` does the same in US dollars for one run, for models with a price.
 
 ## Test your model first
 

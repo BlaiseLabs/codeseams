@@ -257,7 +257,7 @@ def test_more_than_a_fifth_unusable_stops_with_exit_2_and_lists_them(shop, monke
     assert code is ExitCode.TOOL_ERROR and out == ""
     assert f"no usable answer for {allowed + 1} of {len(ids)} questions, more than 20%" in err
     assert all(f"  Unusable {question}. {EMPTY}" in err for question in ids[:allowed + 1])
-    assert f"This run made {over.plans + 2 * (allowed + 1)} model calls" in err.splitlines()[0]
+    assert f"This run made {over.plans + 2 * (allowed + 1)} model calls" in err.splitlines()[1]
 
 
 def test_a_question_writing_timeout_stops_the_score_too(shop, monkeypatch, capsys) -> None:

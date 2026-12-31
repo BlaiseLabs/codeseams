@@ -12,6 +12,7 @@ from typing import Any
 from codeseams.model_keys import check_file_keys, check_preset_keys
 from codeseams.model_settings import check_model_tables, endpoint_keys_to_set, merge
 from codeseams.prices import check_prices
+from codeseams.spend import check_limits
 
 try:
     import tomllib
@@ -165,6 +166,10 @@ def _settings(configured: Mapping[str, Any], source: Path | None) -> Settings:
         with _as_settings_error():
             check_prices(values["prices"], "prices" if source is not None and source.name == "seams.toml"
                          else "tool.seams.prices")
+    if "limits" in values:
+        with _as_settings_error():
+            check_limits(values["limits"], "limits" if source is not None and source.name == "seams.toml"
+                         else "tool.seams.limits")
     return Settings(values=values, source=source)
 
 

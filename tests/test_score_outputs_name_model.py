@@ -148,7 +148,7 @@ def _requests(calls: list[tuple[str, dict]]) -> str:
 
 def _tree_hash(root: Path) -> str:
     digest = hashlib.sha256()
-    for path in sorted(item for item in root.rglob("*") if item.is_file()):
+    for path in sorted(item for item in root.rglob("*") if item.is_file() and ".seams/local" not in item.as_posix()):
         digest.update(path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes())
     return digest.hexdigest()
 

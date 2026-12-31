@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 from typing import TextIO
 
+from codeseams import forecast
 from codeseams.exits import ExitCode
+from codeseams.forecast import Ask, text_tokens
 from codeseams.js_helper import HelperError
 from codeseams.model_groups import CallGroups
 from codeseams.models import ModelError
@@ -35,6 +37,8 @@ def run_untangle(
             raise Refused(NO_MODEL)
         budget = Budget(int(settings.get("max_complexity", 15)), int(settings.get("max_function_lines", 40)))
         untangler = Untangler(root, target, budget, proof, groups.model("plan"))
+        forecast.before([Ask(sum(len(item["content"]) for item in untangler.messages([])),
+                             round(1.2 * text_tokens(target.source())))], groups)
         untangler.start()
         outcome = untangler.run()
     except (TargetError, ProofConfigError, Refused, HelperError) as error:

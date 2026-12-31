@@ -7,7 +7,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, TextIO
 
-from codeseams import model_names
+from codeseams import forecast, model_names
+from codeseams.asks import guess_asks
 from codeseams.exits import ExitCode
 from codeseams.key_guard import mask_config
 from codeseams.local_model import find_local_model
@@ -47,6 +48,8 @@ def run_models_test(
         model = Counted(load_model(dict(config)), usage, price_for(config, settings.get("prices")))
         model.label = model_names.label(config)
         bundled = load_sample(_language(root, sample), purpose_lines)
+        count = len(bundled.questions)
+        forecast.before([*guess_asks(bundled.better, count), *guess_asks(bundled.worse, count)], forecast.OneModel(model))
         result = summary(run_test(model, bundled), bundled, purpose_lines)
     except (ModelError, ModelTestError, ValueError, TypeError, OSError) as error:
         calls = f" {usage.line()}" if usage.calls else ""

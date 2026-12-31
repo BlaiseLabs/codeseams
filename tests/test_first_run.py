@@ -221,7 +221,8 @@ def test_a_found_ollama_scores_the_repo_and_names_the_server(tmp_path, monkeypat
     out, err = capsys.readouterr()
     assert "Median lines read:" in out and "First-file hit rate:" in out and "Model ollama/llama3.2:3b (guess)" in out.splitlines()
     assert re.fullmatch(r"Using Ollama at localhost:\d+ with the model llama3\.2:3b, found on this machine since "
-                        r"no model is set in \[tool\.seams\.model\]\.", err.strip())
+                        r"no model is set in \[tool\.seams\.model\]\.", err.splitlines()[0])
+    assert re.fullmatch(r"This should take about [\d,]+ tokens with ollama/llama3\.2:3b\.", err.splitlines()[1])
     assert set(ollama.seen) == {"GET /api/tags", "POST /api/chat"}
 
 
@@ -248,7 +249,7 @@ def test_a_configured_model_that_fails_stops_with_exit_2_and_nothing_is_probed(t
         assert run(["score"]) == 2
     assert ollama.seen == [] and studio.seen == []
     err = capsys.readouterr().err
-    assert err.startswith("Score error:") and "Using" not in err
+    assert err.splitlines()[1].startswith("Score error:") and "Using" not in err
 
 
 def test_a_cloud_model_with_its_key_missing_names_the_variable_and_asks_for_nothing(tmp_path, monkeypatch,

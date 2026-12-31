@@ -10,6 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, TextIO
 
+from codeseams import forecast
 from codeseams.apply import (
     FALLBACK_NOTE,
     TRAILER,
@@ -21,12 +22,15 @@ from codeseams.apply import (
     git,
     git_commit,
 )
+from codeseams.asks import split_asks
+from codeseams.cost_cap import CostCapReached, CostCapUnpriced
 from codeseams.exits import ExitCode
 from codeseams.js_helper import HelperError
 from codeseams.model_groups import CallGroups
 from codeseams.models import ModelError, ask_json
 from codeseams.proof import Baseline, Check, ProofConfigError, ProofSettings, Step, proof_settings, save
 from codeseams.source_files import is_js
+from codeseams.spend import SpendNotKept, TokenLimitReached
 from codeseams.split.blockers import analyse, code_root
 from codeseams.split.class_check import ClassCheckFailed, class_check
 from codeseams.split.force import force_levels
@@ -43,6 +47,7 @@ from codeseams.split.test_guard import changed_tests
 from codeseams.split.tests_guess import project_python
 
 PLAN_TOKENS = 12_000
+LIMITS = (CostCapReached, CostCapUnpriced, TokenLimitReached, SpendNotKept)
 NO_MODEL = "seams split needs a model to group the code by job. Set one in [tool.seams.model], or start Ollama or LM Studio."
 JS_NAMES = {"private": "hidden", "protected": "hidden"}
 
@@ -61,7 +66,7 @@ def run_split(root: Path, file: str, options: dict[str, Any], settings: Any, gro
         print(f"{error}", file=stderr)
         return ExitCode.TOOL_ERROR
     as_json = bool(options.get("as_json"))
-    if not as_json:
+    if not as_json and not forecast.only():
         print(show(report), file=stdout)
     stop = _stop_here(report, levels, bool(options.get("report")))
     if stop is not None:
@@ -118,11 +123,13 @@ def _split(root: Path, report: dict[str, Any], levels: set[str], settings: Any, 
            as_json: bool, stdout: TextIO, stderr: TextIO) -> ExitCode:
     """Split the file and print what was done, or say why nothing was."""
     try:
-        check_start(root, root / "seams.plan.toml")
-        _proof(root, settings, bool(levels))
+        if not forecast.only():
+            check_start(root, root / "seams.plan.toml")
+            _proof(root, settings, bool(levels))
         models = groups()
         if models is None or not models.has("plan"):
             raise SplitRefused(NO_MODEL)
+        forecast.before(split_asks(root, report, levels), models)
         done, made, tested = split_file(root, report, levels, settings, models)
     except (ApplyRefused, ApplyFailed) as error:
         return _failed(error, stderr)
@@ -142,11 +149,24 @@ def split_file(root: Path, report: dict[str, Any], levels: set[str], settings: A
     made: dict[str, Any] = {}
     config, tested = _proof(root, settings, bool(levels))
     start, ask = git(root, "rev-parse", "HEAD").strip(), _asker(models)
-    done = apply_moves(root, [], config, skip=frozenset({"cycles", "syntax trees", "old imports", *([] if tested else ["tests"])}), link=True,
-                       change=lambda work, branch, applied: _change(work, branch, applied, report, levels, ask, made),
-                       extra=_steps(report, config, start, made), proven=proven)
+    try:
+        done = apply_moves(root, [], config, skip=frozenset({"cycles", "syntax trees", "old imports", *([] if tested else ["tests"])}), link=True,
+                           change=lambda work, branch, applied: _change(work, branch, applied, report, levels, ask, made),
+                           extra=_steps(report, config, start, made), proven=proven)
+    except ApplyFailed as error:
+        if isinstance(error.__cause__, LIMITS):
+            raise _stopped(root, error, start) from None
+        raise
     save(root, done.proof, {"branch": done.branch, "rolled_back": False})
     return done, made, tested
+
+
+def _stopped(root: Path, error: ApplyFailed, start: str) -> BaseException:
+    """Return the limit that stopped the split, with the branch it had only just started taken away again."""
+    kept = error.failed_branch
+    if kept and git(root, "rev-parse", kept).strip() == start:
+        git(root, "branch", "--quiet", "-D", kept)  # it holds nothing beyond the commit the split started from
+    return error.__cause__ or error
 
 
 def _proof(root: Path, settings: Any, forced: bool) -> tuple[ProofSettings, bool]:

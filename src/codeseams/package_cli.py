@@ -6,9 +6,10 @@ import json
 from pathlib import Path
 from typing import TextIO
 
-from codeseams import model_names
+from codeseams import forecast, model_names
 from codeseams.answer_rules import ModelStopped
 from codeseams.exits import ExitCode
+from codeseams.forecast import Ask, OneModel
 from codeseams.models import MissingKey, Model, ModelError, UnusableAnswer, ask_json
 from codeseams.models import load as load_model
 from codeseams.package_js import PackageScan, find_js_packages
@@ -23,6 +24,7 @@ from codeseams.usage import Counted, Usage
 PROMPT_SOURCE_LIMIT = 6_000
 _STDLIB_LABEL = {"python": "Standard library", "javascript": "Node built-ins"}
 USE_MAX_TOKENS = 100
+USE_WORDS = 35  # tokens a one-line answer should take
 # A use answer is {"use": "one line"}.
 USE_SCHEMA: dict[str, object] = {"type": "object", "required": ["use"],
                                  "properties": {"use": {"type": "string", "minLength": 1}}}
@@ -39,6 +41,9 @@ def run_packages(root: Path, settings: object, as_json: bool, stdout: TextIO, st
     usage = Usage()
     asked = _Asked(_model(settings, stderr, usage), usage)
     try:
+        if asked.model is not None:
+            forecast.before([Ask(len(_use_prompt(found.texts, item, sorted(item.names))), USE_WORDS)
+                             for item in found.candidates if not found.uses.get(item.unit.name)], OneModel(asked.model))
         cards = [_card(found, item, asked) for item in found.candidates]
     except MissingKey as error:
         print(f"Model error: {error}.", file=stderr)
@@ -133,12 +138,7 @@ def _asked_use(texts: dict[str, str], facts: Facts, names: list[str], asked: _As
     """
     if asked.model is None:
         return None
-    name = facts.unit.name
-    source = "\n\n".join(texts[path] for path in facts.unit.files if path in texts)
-    prompt = (f"In one line of at most 120 characters, say when a developer would use the module {name}. "
-              f"Other code calls {', '.join(names)}. "
-              'Return JSON {"use": "the line"}.\nSOURCE\n'
-              + outline(source, facts.unit.language == "python", PROMPT_SOURCE_LIMIT))
+    name, prompt = facts.unit.name, _use_prompt(texts, facts, names)
     try:
         answer = ask_json(asked.model, [{"role": "user", "content": prompt}], schema={"type": "object"},
                           max_tokens=USE_MAX_TOKENS, expect=USE_SCHEMA, check=_one_line)
@@ -150,6 +150,15 @@ def _asked_use(texts: dict[str, str], facts: Facts, names: list[str], asked: _As
     except (ModelError, OSError) as error:
         raise ModelStopped("plan", asked.model, f"the request to describe {name}", error) from error
     return model_use(answer["use"])
+
+
+def _use_prompt(texts: dict[str, str], facts: Facts, names: list[str]) -> str:
+    """Write the request for one line on when to use a module."""
+    source = "\n\n".join(texts[path] for path in facts.unit.files if path in texts)
+    return (f"In one line of at most 120 characters, say when a developer would use the module {facts.unit.name}. "
+            f"Other code calls {', '.join(names)}. "
+            'Return JSON {"use": "the line"}.\nSOURCE\n'
+            + outline(source, facts.unit.language == "python", PROMPT_SOURCE_LIMIT))
 
 
 def _one_line(answer: dict[str, object]) -> str | None:

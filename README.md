@@ -215,6 +215,56 @@ The proposal ends with the command to run. The old import path keeps working, so
 seams apply --package progress --no-tests-ok
 ```
 
+## Keep an eye on tokens
+
+Seams keeps count of what it uses on each project, so a big job never comes as a surprise. This works with local models too.
+
+### 1. See what a job will take
+
+Put `--estimate` after a command. It says what the job should take and stops before anything is sent.
+
+```
+$ seams split clis/chatgpt/utils.js --estimate
+
+Estimate. 1 call to ollama/gemma4:12b-it-qat
+
+  Tokens  about 5,600, 4,000 in and 1,600 out
+  Cost    no price set for this model
+  Time    about 3 minutes of waiting for the model
+```
+
+That job then took 5,233 tokens and 2 minutes 20 seconds. The first time you use a model the numbers are rougher, and
+there's no time yet, because Seams doesn't know how fast your model is. It learns that from each run.
+
+### 2. Set a limit
+
+Put this in `seams.toml`, or under `[tool.seams.limits]` in `pyproject.toml`. Use the ones you want.
+
+```toml
+[limits]
+tokens_per_run = 50000
+tokens_per_day = 200000
+tokens_per_month = 2000000
+```
+
+A job that won't fit doesn't start. If one runs into the limit part way, it stops before the call that would go over. For
+a single run, `--max-tokens 50k` does the same.
+
+### 3. See what you've used
+
+```
+$ seams usage
+
+Tokens Seams has used on this codebase
+
+                                 tokens        cost   runs  waiting
+  Today                          18,821    no price      9  7 minutes
+
+  seams split                    10,729    no price      3  5 minutes
+  seams packages                  4,607    no price      4  50 seconds
+  seams folders                   3,485    no price      2  70 seconds
+```
+
 ## Keep it from getting messy again
 
 ### 1. Write down where you are today

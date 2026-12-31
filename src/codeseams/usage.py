@@ -8,9 +8,11 @@ from dataclasses import dataclass
 from time import perf_counter
 from typing import Any
 
+from codeseams import forecast, spend
 from codeseams.cost_cap import CostCapUnpriced, worst_case
 from codeseams.cost_cap import active as active_cap
 from codeseams.key_guard import scrub
+from codeseams.model_names import safe_name
 from codeseams.models import Message, Model, ThreadUsage
 from codeseams.models import Usage as CallUsage
 from codeseams.prices import Price
@@ -128,7 +130,8 @@ class Counted:
     """Wrap a model so every call is counted, the failed ones and the retries too.
 
     *workers* is how many calls Seams may send this model at once. Counting is safe from several threads. A model
-    wrapped while a --max-cost cap is active is held to it.
+    wrapped while a --max-cost cap is active is held to it, and one wrapped during a run is written down in that
+    run's token record and held to its token limits.
     """
 
     last_usage = ThreadUsage()
@@ -137,6 +140,7 @@ class Counted:
                  workers: int = 1) -> None:
         self.model, self.usage, self.price = model, usage, price
         self.cap = active_cap()
+        self.meter, self.forecaster = spend.active(), forecast.active()
         self.name = model.name
         self.clock = clock if clock is not None else BusyClock()
         self.workers = workers
@@ -152,20 +156,33 @@ class Counted:
     def complete(self, messages: list[Message], **options: Any) -> str:
         """Ask the wrapped model once and count the call, failed or not. A failed call counts no tokens.
 
-        Under a --max-cost cap the call is first held to it, so one that could go over the cap is never sent.
+        Under a --max-cost cap or a token limit the call is first held to it, so one that could go over is never sent.
         """
-        worst = self._hold(messages, options)
+        if self.forecaster is not None and self.forecaster.only:
+            raise RuntimeError("--estimate must never call a model")
+        held, options = self.meter.hold(messages, options) if self.meter is not None else (0, options)
+        try:
+            worst = self._hold(messages, options)
+        except Exception:
+            if self.meter is not None:
+                self.meter.release(held)
+            raise
         self.clock.start()
+        began = perf_counter()
         try:
             answer = self.model.complete(messages, **options)
         except Exception:
-            self._record(0, 0, False, worst)
+            self._record((0, 0), False, worst, held, (began, perf_counter()))
             raise
         finally:
             # Provider time stays apart from the scan, checks and report work Seams does.
             self.clock.stop()
+        ended = perf_counter()
         self.last_usage = getattr(self.model, "last_usage", None) or CallUsage()
-        self._count(messages, answer, worst)
+        tokens, estimated = self._tokens(messages, answer)
+        self._record(tokens, estimated, worst, held, (began, ended))
+        if self.forecaster is not None:
+            self.forecaster.saw(self.label or self.name, *tokens, began, ended)
         return scrub(answer) if isinstance(answer, str) else answer
 
     def _hold(self, messages: list[Message], options: dict[str, Any]) -> float:
@@ -178,20 +195,25 @@ class Counted:
         self.cap.hold(worst)
         return worst
 
-    def _count(self, messages: list[Message], answer: object, worst: float) -> None:
-        """Count the call's tokens as the provider reported them, estimating any count it left out."""
+    def _tokens(self, messages: list[Message], answer: object) -> tuple[tuple[int, int], bool]:
+        """Return the call's tokens as the provider reported them, estimating any count it left out."""
         reported_in, reported_out = self.last_usage.input_tokens, self.last_usage.output_tokens
         input_tokens = reported_in if isinstance(reported_in, int) else estimate_tokens(_prompt_text(messages))
         output_tokens = reported_out if isinstance(reported_out, int) else estimate_tokens(_text(answer))
         estimated = not (isinstance(reported_in, int) and isinstance(reported_out, int))
-        self._record(input_tokens, output_tokens, estimated, worst)
+        return (input_tokens, output_tokens), estimated
 
-    def _record(self, input_tokens: int, output_tokens: int, estimated: bool, worst: float) -> None:
-        """Count one finished call here and against the run's cap."""
+    def _record(self, tokens: tuple[int, int], estimated: bool, worst: float, held: int,
+                times: tuple[float, float]) -> None:
+        """Count one finished call here, against the run's cap and in the token record."""
         with self._counting:
-            self.usage.record(input_tokens, output_tokens, estimated, self.price)
+            self.usage.record(*tokens, estimated, self.price)
         if self.cap is not None and self.price is not None:
-            self.cap.settle(worst, (input_tokens, output_tokens), estimated, self.price)
+            self.cap.settle(worst, tokens, estimated, self.price)
+        if self.meter is not None:
+            cost = None if self.price is None else round(self.price.cost(*tokens), 8)
+            self.meter.settle(held, {"model": self.label or safe_name(self.name), "in": tokens[0], "out": tokens[1], "cost": cost,
+                                     "seconds": round(times[1] - times[0], 2), "estimated": estimated})
 
 
 def _prompt_text(messages: list[Message]) -> str:

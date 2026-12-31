@@ -7,6 +7,7 @@ import json
 import os
 import random
 import re
+import shutil
 import statistics
 import time
 from pathlib import Path
@@ -99,9 +100,12 @@ def _modules(root: Path) -> list[Module]:
 
 
 def _tree_hash(root: Path) -> str:
-    """Hash every path and file in the tree, so any added, removed or changed file shows."""
+    """Hash every path and file in the tree, so any added, removed or changed file shows. Seams's record of the
+    tokens it used is left out."""
     digest = hashlib.sha256()
     for path in sorted(root.rglob("*")):
+        if ".seams" in path.parts and (path.name == ".seams" or "local" in path.parts):
+            continue
         digest.update(path.relative_to(root).as_posix().encode())
         if path.is_file():
             digest.update(hashlib.sha256(path.read_bytes()).digest())
@@ -256,7 +260,7 @@ def test_score_command_changes_no_file(project: Path, capsys) -> None:
 
     assert report["prediction"]["planned"]["predicted"] is True
     assert _tree_hash(project) == before
-    assert not (project / ".seams").exists()
+    assert [path.name for path in (project / ".seams").iterdir()] == ["local"]  # the record of the tokens used
 
 
 def test_fresh_plan_shows_the_prediction_and_writes_only_the_plan_and_what_it_saves(project: Path, capsys) -> None:
@@ -274,6 +278,7 @@ def test_fresh_plan_shows_the_prediction_and_writes_only_the_plan_and_what_it_sa
     (project / "seams.plan.toml").unlink()
     (project / ".seams" / "questions.json").unlink()
     (project / ".seams" / "guesses.json").unlink()
+    shutil.rmtree(project / ".seams" / "local")
     (project / ".seams").rmdir()
     assert _tree_hash(project) == before
 

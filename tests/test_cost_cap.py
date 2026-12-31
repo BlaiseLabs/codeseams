@@ -295,7 +295,8 @@ def test_a_cap_stop_in_untangle_leaves_every_file_as_it_was(tmp_path, monkeypatc
     before = _hashes(root)
     code, out, err = _run(["untangle", "app.py:grade", "--json", "--max-cost", "0.02"], capsys)
     assert code is ExitCode.STOPPED_AT_CAP, err
-    assert len(prompts) == 1 and _hashes(root) == before
+    assert len(prompts) == 1
+    assert {name: made for name, made in _hashes(root).items() if not name.startswith(".seams/local/")} == before
     assert "Every file is as it was at the start." in err
     report = json.loads(out)
     assert report["stopped_reason"] == "max_cost" and report["usage"]["calls"] == 1

@@ -323,7 +323,8 @@ def test_built_in_providers_score_the_same_way_in_both_installs(
     broken = mixed_repo(tmp_path / "broken", main, _provider(provider, machine_name, stub_model.url, "broken"), 0)
     run = machine.run(broken, "score", "--seed", "1", extra={STUB_KEY: "stub-key"})
     assert run.code == 2 and "Traceback" not in run.err
-    assert len(run.err.strip().splitlines()) == 1 and run.err.startswith("Score error:")
+    ahead, stop = run.err.strip().splitlines()
+    assert ahead.startswith("This should take about ") and stop.startswith("Score error:")
 
 
 def test_a_python_plugin_named_in_the_npm_install_gives_one_line(node_machine, proxy, tmp_path) -> None:

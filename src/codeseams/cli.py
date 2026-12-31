@@ -10,8 +10,9 @@ import time
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, TextIO
 
-from codeseams import __version__, cost_cap, key_guard
+from codeseams import __version__, forecast, held, key_guard, usage_report
 from codeseams.answer_rules import ModelStopped
+from codeseams.asks import guess_asks, name_asks, score_asks
 from codeseams.exits import ExitCode
 from codeseams.js_helper import HelperError
 from codeseams.key_guard import HiddenKeys
@@ -40,7 +41,9 @@ from codeseams.score import (
     TooManyUnusable,
     mark_split,
     score_project,
+    scored_before,
     source_files,
+    without_purposes,
     write_questions,
 )
 from codeseams.screens import PATIENCE, SCREEN_LINES
@@ -76,6 +79,7 @@ COMMAND_HELP = {
                "Moves nothing without --move.",
     "packages": "List the modules that could stand alone as packages, and the ones too thin to be worth it.",
     "models": "List providers or test a configured model on a bundled sample.",
+    "usage": "Show the tokens Seams has used on this codebase, by day, command and model, and what is left of your limits.",
     "mcp": "Serve three read-only tools to an agent over stdio. find_code, list_modules and check_change.",
 }
 ALLOW_MODEL_CHANGE_HELP = {
@@ -84,11 +88,6 @@ ALLOW_MODEL_CHANGE_HELP = {
 }
 COMMANDS = tuple(COMMAND_HELP)
 CAPPED_COMMANDS = ("score", "baseline", "plan", "apply", "untangle", "split", "folders", "packages")  # and seams models test
-CAP_STOP_FILES = {
-    "split": " Your branch is as it was at the start.",
-    "untangle": " Every file is as it was at the start.",
-    "apply": " Every file is as it was at the start.",
-}
 MODELS_HELP = ("Models. Set [tool.seams.model] in pyproject.toml, or [model] in seams.toml. Planning, module naming "
                "and question writing use the plan table ([tool.seams.model.plan]) and guessing uses the guess table "
                "([tool.seams.model.guess]). Each takes what it leaves out from the base table. With no table, both "
@@ -123,6 +122,11 @@ COST_HELP = ("Cost. seams score, plan, apply, untangle, split, packages and mode
              "its prompt tokens plus its max_tokens at the model's price, would take the run over USD dollars. A "
              "stopped run exits 3, says why, and its JSON has stopped_reason max_cost. A model with no price under "
              "--max-cost exits 2 before any call.")
+TOKEN_HELP = ("Tokens. --estimate says how many tokens a command would take, what they would cost and how long the model "
+              "would need, and sends nothing. The estimate gets closer with each run, since Seams keeps what your models "
+              "took in ~/.config/seams/history.json. seams usage shows the tokens used on this codebase. To limit them, set "
+              "tokens_per_run, tokens_per_day, tokens_per_month or tokens_total in [tool.seams.limits], or give a "
+              "command --max-tokens N. A run stopped by a limit exits 3 with stopped_reason token_limit.")
 MODELS_TEST_HELP = ("Run the guessing job on a bundled sample with a better and a worse layout. Report right first "
                     "time, seconds per question, and whether the model ranks the two layouts the right way. A wrong "
                     "ranking makes seams plan warn until a test passes.")
@@ -131,7 +135,7 @@ MODELS_TEST_HELP = ("Run the guessing job on a bundled sample with a better and 
 def build_parser() -> argparse.ArgumentParser:
     """Build the small, stable command parser."""
     parser = argparse.ArgumentParser(prog="seams", description="Find the seams in a codebase.",
-                                     epilog=f"{MODELS_HELP} {QUESTIONS_HELP} {COST_HELP} {LOG_HELP}")
+                                     epilog=f"{MODELS_HELP} {QUESTIONS_HELP} {COST_HELP} {TOKEN_HELP} {LOG_HELP}")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     _add_log_options(parser, None)
     shared = argparse.ArgumentParser(add_help=False)
@@ -148,7 +152,7 @@ def build_parser() -> argparse.ArgumentParser:
         if command in ("apply", "undo"):
             command_parser.add_argument("--json", action="store_true", dest="as_json", help="Write the result as JSON.")
         if command in CAPPED_COMMANDS:
-            cost_cap.add_option(command_parser)
+            held.add_options(command_parser, estimate=command != "apply")  # apply calls no model
     return parser
 
 
@@ -266,7 +270,7 @@ def _add_models_actions(parser: argparse.ArgumentParser) -> None:
     test.add_argument("--sample", choices=("auto", "python", "typescript"), default="auto",
                       help="Which spelling of the sample to use. Auto picks TypeScript for a folder with "
                            "package.json and no Python project file.")
-    cost_cap.add_option(test)
+    held.add_options(test)
     listed = actions.add_parser("list", help="List installed providers and configured presets.")
     listed.add_argument("--format", choices=("text", "json"), default="text",
                         help="Write the list as text or as JSON alone on stdout.")
@@ -302,6 +306,7 @@ _COMMAND_OPTIONS = {
     "split": _add_split_options,
     "folders": _add_folders_options,
     "models": _add_models_actions,
+    "usage": usage_report.add_options,
 }
 
 
@@ -348,21 +353,9 @@ def _run_command(parser: argparse.ArgumentParser, namespace: argparse.Namespace,
 
 
 def _dispatch_capped(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
-    """Run the command held to its --max-cost cap. A cap stop exits 3, and an unpriced model under a cap exits 2."""
-    limit = getattr(namespace, "max_cost", None)
-    cap = cost_cap.CostCap(limit, Usage()) if limit is not None else None
-    output = stderr if stderr is not None else _stderr()
-    try:
-        with cost_cap.capped(cap):
-            return _dispatch(namespace, settings, stderr)
-    except cost_cap.CostCapReached as error:
-        print(f"{error}{CAP_STOP_FILES.get(namespace.command, '')}", file=output)
-        if getattr(namespace, "as_json", False) or getattr(namespace, "format", "text") == "json":
-            print(json.dumps(cap.stop_record(error), sort_keys=True))
-        return ExitCode.STOPPED_AT_CAP
-    except cost_cap.CostCapUnpriced as error:
-        print(f"Cost cap error. {error}", file=output)
-        return ExitCode.TOOL_ERROR
+    """Run the command held to its cost cap and token limits. A stop exits 3, and a limit that cannot hold exits 2."""
+    return held.run_held(lambda: _dispatch(namespace, settings, stderr), namespace, settings, _cwd(), sys.stdout,
+                         stderr if stderr is not None else _stderr())
 
 
 def _dispatch(namespace: argparse.Namespace, settings: object, stderr: TextIO | None) -> ExitCode:
@@ -391,6 +384,9 @@ def _dispatch(namespace: argparse.Namespace, settings: object, stderr: TextIO | 
         gate = {"current": lambda: _current_models(settings, output), "allow_model_change": namespace.allow_model_change}
         return run_mcp(_cwd(), settings, lambda: _optional_groups(settings, output), sys.stdin, sys.stdout, output,
                        gate)
+    if namespace.command == "usage":
+        return usage_report.run_usage(_cwd(), settings, namespace.as_json, sys.stdout,
+                                      stderr if stderr is not None else _stderr())
     if namespace.command == "models":
         return _run_models(namespace, settings, stderr)
     if namespace.command == "untangle":
@@ -527,7 +523,8 @@ def _baseline_score(settings: object, namespace: argparse.Namespace, output: Tex
                            warn=lambda message: print(message, file=output),
                            purpose_lines=bool(settings.get("purpose_lines", True)),
                            questions=_saved_or_new(namespace.seed, namespace.new_questions, output, groups),
-                           score_planning=False, include_tests=bool(settings.get("include_tests", False)))
+                           score_planning=False, include_tests=bool(settings.get("include_tests", False)),
+                           before=_before_score(namespace, groups, None, 1, False))
     return report, groups.with_digests(groups.entries())
 
 
@@ -562,7 +559,8 @@ def _run_score(namespace: argparse.Namespace, settings: object, stderr: TextIO |
                                purpose_lines=bool(settings.get("purpose_lines", True)),
                                questions=_saved_or_new(namespace.seed, namespace.new_questions, output, groups),
                                include_tests=bool(settings.get("include_tests", False)), guess_memory=memory,
-                               guess_batch_size=_guess_batch_size(groups))
+                               guess_batch_size=_guess_batch_size(groups),
+                               before=_before_score(namespace, groups, memory, _guess_batch_size(groups), True))
     except (ModelError, ScoreError, ValueError) as error:
         _print_stop("Score error: ", error, groups, output)
         return ExitCode.TOOL_ERROR
@@ -661,7 +659,7 @@ def _make_plan(namespace: argparse.Namespace, settings: object, stderr: TextIO |
     """Write a fresh plan, refusing to replace an existing one without --force."""
     output = stderr if stderr is not None else _stderr()
     path = _cwd() / "seams.plan.toml"
-    if path.exists() and not namespace.force:
+    if path.exists() and not namespace.force and not forecast.only():
         print("Plan error: seams.plan.toml already exists. Use --force to replace it.", file=output)
         return ExitCode.TOOL_ERROR
     groups = _call_groups(_model_configs(settings, output), settings)
@@ -672,7 +670,7 @@ def _make_plan(namespace: argparse.Namespace, settings: object, stderr: TextIO |
         except (ModelError, ValueError) as error:
             print(f"Plan model error: {error}. Modules are unnamed and have empty purposes.", file=output)
     try:
-        plan, status = build_plan(_cwd(), settings, model, namespace.seed)
+        plan, status = build_plan(_cwd(), settings, model, namespace.seed, _before_plan(namespace, settings, groups))
     except PlanError as error:
         print(f"Plan error: {error}", file=output)
         return ExitCode.TOOL_ERROR
@@ -804,6 +802,37 @@ def _predict(
     return prediction
 
 
+def _before_score(namespace: argparse.Namespace, groups: CallGroups, memory: dict | None, batch: int, planning: bool):
+    """Return what forecasts a score once its files are read. A score whose guesses are all saved makes no call."""
+
+    def before(files: list, shown: list) -> None:
+        saved = None if namespace.new_questions else load_questions(_cwd(), files, namespace.seed)
+        known = saved is not None and scored_before(memory, groups.model("guess"), shown, saved, namespace.seed, planning)
+        forecast.before([] if known else score_asks(files, shown, saved, namespace.seed, batch, planning), groups)
+
+    return before
+
+
+def _before_plan(namespace: argparse.Namespace, settings: object, groups: CallGroups):
+    """Return what forecasts a plan once its modules are drawn. It names them, then guesses on both layouts."""
+
+    def before(modules: list) -> None:
+        asks = name_asks(modules) if groups.has("plan") and modules else []
+        if groups.has("guess"):
+            asks += _prediction_asks(settings, namespace.seed, namespace.new_questions)
+        forecast.before(asks, groups)
+
+    return before
+
+
+def _prediction_asks(settings: object, seed: int, new: bool = False) -> list:
+    """List the guesses on today's layout and on the planned one, whose file list is about as long."""
+    files = source_files(_cwd(), include_tests=bool(settings.get("include_tests", False)))
+    shown = files if settings.get("purpose_lines", True) else without_purposes(files)
+    asks = score_asks(files, shown, None if new else load_questions(_cwd(), files, seed), seed, 1, False)
+    return asks + guess_asks(shown, sum(ask.group == "guess" for ask in asks))
+
+
 def _saved_or_new(seed: int, new: bool, output: TextIO, groups: CallGroups):
     """Return the question source of seams score and seams baseline. It reuses or writes the questions, and saves."""
     return lambda files: _questions(seed, True, output, groups, new, files)
@@ -857,6 +886,7 @@ def _run_plan_score(namespace: argparse.Namespace, settings: object, stderr: Tex
               file=output)
         return ExitCode.TOOL_ERROR
     try:
+        forecast.before(_prediction_asks(settings, namespace.seed), groups)
         prediction = _predict(settings, definitions, modules, namespace.seed, False, output, groups)
     except (ModelError, ScoreError, PredictError, ValueError) as error:
         _print_stop("Prediction error. ", error, groups, output)

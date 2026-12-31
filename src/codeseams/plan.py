@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -37,16 +38,18 @@ class _Source:
     nodes: tuple[tuple[str, ast.stmt], ...]
 
 
-def build_plan(root: Path, settings: object, model: Model | None, seed: int = 0) -> tuple[dict[str, Any], str]:
+def build_plan(root: Path, settings: object, model: Model | None, seed: int = 0,
+               before: Callable[[list[Any]], None] = lambda _: None) -> tuple[dict[str, Any], str]:
     """Return a deterministic plan and the one-line status for its model step.
 
     Membership comes from the graph alone. The groups are reshaped until they add no import cycle, so the plan
     passes the same check as seams apply. A vague module name gets a suggested_name, from one model call when a
-    model is set, else from its purpose line.
+    model is set, else from its purpose line. *before* hears the groups before any model is asked.
     """
     definitions = definitions_in(root, settings)
     limit = settings.get("max_module_lines")
     groups = untangle(_groups(definitions, limit), definitions, limit)
+    before(groups)
     labels, label_status = label_groups(groups, model)
     modules = []
     # Groups are deliberately enumerated independently of model output.  A
