@@ -15,7 +15,7 @@ from codeseams.split.verdict import verdict
 BIG_CLASS = 300  # a class under this is left alone
 
 
-def _test_files(path: Path) -> list[Path]:
+def test_files(path: Path) -> list[Path]:
     path = path.resolve()
     root = next((q for q in path.parents if (q / ".git").exists()), None) or \
         next((q for q in path.parents if (q / "pyproject.toml").exists()), path.parent)
@@ -31,7 +31,7 @@ def patched_names(path: Path) -> dict[str, list[str]]:
     """name -> the tests that swap it on this module, by module object, by dotted string, or through an alias."""
     leaf = path.stem if path.stem != "__init__" else path.parent.name
     out: dict[str, list[str]] = defaultdict(list)
-    for test in _test_files(path):
+    for test in test_files(path):
         for name, place in _swaps_in(test, leaf):
             out[name].append(place)
     # another module can share this file's name; keep only names this file really has
@@ -48,7 +48,8 @@ def _swaps_in(test: Path, leaf: str) -> list[tuple[str, str]]:
     alt = "|".join(map(re.escape, sorted(names)))
     pats = [rf"(?:setattr|patch\.object|delattr)\(\s*(?:[\w.]*\.)?(?:{alt})\s*,\s*[\'\"](\w+)[\'\"]",
             rf"(?:patch|setattr|delattr)\(\s*[\'\"][\w.]*\b{re.escape(leaf)}\.(\w+)[\'\"]"]
-    return [(m.group(1), f"{test.name}:{text.count(chr(10), 0, m.start()) + 1}") for p in pats for m in re.finditer(p, text)]
+    pats.append(rf"^[ \t]*(?:[\w.]*\.)?(?:{alt})\.(\w+)[ \t]*=(?!=)")
+    return [(m.group(1), f"{test.name}:{text.count(chr(10), 0, m.start()) + 1}") for p in pats for m in re.finditer(p, text, re.MULTILINE)]
 
 
 def _names_made_in(tree: ast.Module) -> set[str]:
@@ -212,7 +213,7 @@ def analyse(repo: Path, file: str, only: list[str] = (), cover: Path | None = No
     total = len(text.splitlines())
     patched = patched_names(path)
     big = [c for c in tree.body if isinstance(c, ast.ClassDef) and (c.name in only if only else span(c) >= BIG_CLASS)]
-    out = {"file": file, "lines": total, "tests_found": len(_test_files(path)), "swapped_names": patched,
+    out = {"file": file, "lines": total, "tests_found": len(test_files(path)), "swapped_names": patched,
            "classes": [_class_row(c, tree, patched, path.stem) for c in big], "long_functions": python_long(path)}
     ms = [m for c in out["classes"] for m in c["methods"]]
     free, forced = (sum(c[key] for c in out["classes"]) for key in ("free_lines", "force_lines"))
@@ -224,10 +225,19 @@ def analyse(repo: Path, file: str, only: list[str] = (), cover: Path | None = No
     out["force_edits"] = {k: sum(m["reasons"].get(k, 0) for m in ms if m["kind"] == "force") for k in FORCE}
     if cover:
         out["tests_reach_pct"] = _tests_reach(repo, file, cover)
+    if not big and (loose := _loose(repo, file)):
+        out |= {"loose": loose, "held": loose["held"], "after_free": total - loose["lines"], "after_force": total - loose["lines"]}
     signs = stands_alone(repo, path) if big else []
     out["stands_alone"] = signs if len(signs) >= 2 else []  # one sign alone isn't enough to say so
     out["verdict"], out["say"] = verdict(out)
     return out
+
+
+def _loose(repo: Path, file: str) -> dict | None:
+    """What a file with no big class could give up in loose functions and values."""
+    from codeseams.split.loose import loose_report
+
+    return loose_report(repo, file)
 
 
 def _class_row(cls: ast.ClassDef, tree: ast.Module, patched: dict[str, list[str]], orig_mod: str) -> dict:

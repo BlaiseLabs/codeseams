@@ -137,15 +137,3 @@ def test_the_command_splits_a_python_class_and_proves_it(tmp_path: Path, monkeyp
     assert run_split(tmp_path, "shop/store.py", {}, settings, Groups, out, err) == 0, err.getvalue()
     assert "class Store(StoreReading):" in (tmp_path / "shop/store.py").read_text()
     assert "pass     same code" in out.getvalue()
-
-
-def test_a_long_file_of_loose_functions_is_pointed_to_seams_plan(tmp_path: Path) -> None:
-    """seams split only takes classes apart in Python, so a file without any says where to go next."""
-    def report(functions: int) -> str:
-        source = "".join(f"def step_{index}():\n    return {index}\n\n\n" for index in range(functions))
-        repo, shown = _project(tmp_path / str(functions), source), io.StringIO()
-        run_split(repo, "pkg/core.py", {"report": True}, None, lambda: None, shown, io.StringIO())
-        return shown.getvalue()
-
-    assert "seams plan suggests smaller modules" in report(300)
-    assert "seams plan" not in report(20)

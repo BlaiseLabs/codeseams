@@ -56,7 +56,7 @@ def sibling_imports(state: SharedState, module: dict, needed: set[str]) -> list[
     for name in sorted(needed & state.move):
         if state.group[name] != module["module"]:
             siblings.setdefault(state.group[name], []).append(name)
-    return [f"from .{group} import {', '.join(sorted(names))}" for group, names in siblings.items()]
+    return [f"from {state.start}{group} import {', '.join(sorted(names))}" for group, names in siblings.items()]
 
 
 def module_text(

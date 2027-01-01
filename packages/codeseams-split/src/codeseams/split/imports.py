@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import re
+import sys
 
 from codeseams.split.style import Style
 
@@ -56,8 +57,11 @@ def merge_imports(lines: list[str]) -> list[str]:
     ]
 
 
-def marked_import(frm: str, names: list[str], comment: str = "# noqa: F401") -> str:
-    """Render an intentionally retained import in a form linters recognize."""
+def marked_import(frm: str, names: list[str], comment: str = "# noqa: F401", style: Style | None = None) -> str:
+    """Render an intentionally retained import in a form linters recognize, on one line when *style* says it fits."""
+    line = f"{frm} import {', '.join(names)}  {comment}"
+    if style is not None and len(line) <= style.width:
+        return line
     return f"{frm} import (  {comment}\n" + "".join(f"    {name},\n" for name in names) + ")"
 
 
@@ -91,3 +95,28 @@ def used_names(tree: ast.Module) -> set[str]:
                 except SyntaxError:
                     pass
     return out
+
+
+def member_order(name: str) -> tuple[int, str, str]:
+    """Where a name goes in an import. Constants first, then classes, then the rest, as isort and Ruff put them."""
+    return (0 if name.isupper() and len(name) > 1 else 1 if name[:1].isupper() else 2), name.lower(), name
+
+
+def in_order(line: str) -> str:
+    """Put the names of a one-line from-import in order."""
+    source, found, names = line.partition(" import ")
+    return f"{source} import {', '.join(sorted(names.split(', '), key=member_order))}" if found else line
+
+
+def sectioned(lines: list[str], own: str, style: Style | None = None) -> str:
+    """Write imports in the usual blocks, the standard library, then other packages, then the project's own."""
+    def block(line: str) -> int:
+        source = line.split()[1]
+        top = source.split(".")[0]
+        return 3 if not top else 2 if top == own else 0 if top in sys.stdlib_module_names else 1
+
+    renamed = sorted({line for line in lines if line.startswith("from ") and " as " in line})
+    merged = [in_order(line) for line in merge_imports([line for line in lines if line not in renamed])] + renamed
+    merged.sort(key=lambda line: (line.startswith("from "), line.split()[1]))
+    blocks = [[wrap_import(line, style) + "\n" for line in merged if block(line) == number] for number in range(4)]
+    return "\n".join("".join(item) for item in blocks if item)

@@ -23,6 +23,7 @@ It needs `codeseams-js-files`.
 - `codeseams.split.js_report` gives `js_analyse`
 - `codeseams.split.js_split` gives `check_pieces`, `js_propose`
 - `codeseams.split.link` gives `fetch`, `read_link`
+- `codeseams.split.loose` gives `loose_prompt`, `split_loose`
 - `codeseams.split.pieces` gives `move_pieces`
 - `codeseams.split.python_split` gives `import_alone`, `split_all`
 - `codeseams.split.reasons` gives `SplitRefused`

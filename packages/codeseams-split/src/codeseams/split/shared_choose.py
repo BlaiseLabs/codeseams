@@ -7,8 +7,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from codeseams.split.blockers import patched_names, tied_to_file
-from codeseams.split.imports import bound_names
+from codeseams.split.blockers import patched_names, span, tied_to_file
+from codeseams.split.imports import bound_names, used_names
 from codeseams.split.python_split import project_style
 from codeseams.split.style import Style
 
@@ -46,6 +46,9 @@ class SharedState:
     mods: list[dict] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     order: list[str] = field(default_factory=list)
+    start: str = "."
+    loose: bool = False
+    asked_again: str = ""
 
 
 def is_type_checking(stmt: ast.stmt) -> bool:
@@ -55,7 +58,7 @@ def is_type_checking(stmt: ast.stmt) -> bool:
 
 def stmt_uses(stmt: ast.stmt) -> set[str]:
     """Return names read or written anywhere in a statement."""
-    return {item.id for item in ast.walk(stmt) if isinstance(item, ast.Name)}
+    return used_names(ast.Module(body=[stmt], type_ignores=[]))
 
 
 def changed_name(stmt: ast.stmt, defined: set[str]) -> str | None:
@@ -222,12 +225,21 @@ def keep_dependencies_of_stuck_names(state: SharedState) -> None:
 
 def ask_and_group(state: SharedState) -> None:
     """Ask for job-based module groups and fill omissions deterministically."""
-    rows = definition_rows(state)
-    existing = sorted(path.stem for path in (state.repo / state.pkg_dir).glob("*.py"))
-    answer = json.loads(re.search(r"\{.*\}", state.ask(group_prompt(state, existing, rows)), re.DOTALL).group(0))
+    answer = json.loads(re.search(r"\{.*\}", state.ask(grouping_question(state)), re.DOTALL).group(0))
     for module in answer["modules"]:
-        add_model_group(state, module, existing)
+        add_model_group(state, module, names_beside(state))
     fill_omitted_groups(state)
+
+
+def grouping_question(state: SharedState) -> str:
+    """The prompt that asks for the groups."""
+    return group_prompt(state, names_beside(state), definition_rows(state))
+
+
+def names_beside(state: SharedState) -> list[str]:
+    """Module and folder names already taken next to the file."""
+    beside = list((state.repo / state.pkg_dir).iterdir())
+    return sorted({path.stem for path in beside if path.suffix == ".py" or (path.is_dir() and path.name.isidentifier())})
 
 
 def definition_rows(state: SharedState) -> list[str]:
@@ -237,7 +249,7 @@ def definition_rows(state: SharedState) -> list[str]:
         stmt = state.body[state.defined[name]]
         indices = state.stmts_of.get(name, [state.defined[name]])
         kind = type(stmt).__name__
-        size = sum(state.body[index].end_lineno - state.body[index].lineno + 1 for index in indices)
+        size = sum(span(state.body[index]) for index in indices)
         doc = first_doc_line(stmt)
         base = ",".join(ast.unparse(item) for item in stmt.bases) if isinstance(stmt, ast.ClassDef) else ""
         row = f"- {name} ({kind}{' of ' + base if base else ''}, {size} lines){': ' + doc if doc else ''}"
@@ -255,11 +267,14 @@ def first_doc_line(stmt: ast.stmt) -> str:
 def group_prompt(state: SharedState, existing: list[str], rows: list[str]) -> str:
     """Build the unchanged grouping request sent to the planning model."""
     intro = (
-        f"These definitions live in {state.orig} and are shared by several parts of the code. "
+        f"These definitions live in {state.orig}{' and are shared by several parts of the code' if not state.loose else ''}. "
         "Put them into a few new\n"
     )
+    if state.loose:
+        intro += ("Give every module one job. When its sentence would have to list different jobs, make two modules. "
+                  f"Keep each sentence under 100 characters and each module well under 1,000 lines.\n{state.asked_again}")
     return intro + (
-        "modules (two to five), grouped by what a newcomer would look for, for example the error "
+        f"modules (two to {most_groups(state)}), grouped by what a newcomer would look for, for example the error "
         "classes together. Name each\n"
         f"module in snake_case for its job; don't reuse these existing module names: {', '.join(existing)}. "
         """Write one plain
@@ -270,6 +285,12 @@ Return only JSON: {"modules":[{"module":"...","doc":"...","names":["..."]}]}
 DEFINITIONS
 """ + "\n".join(rows)
     )
+
+
+def most_groups(state: SharedState) -> int:
+    """How many modules to ask for at most. A long file of loose code gets one for about every 300 lines."""
+    lines = sum(span(state.body[state.defined[name]]) for name in state.move)
+    return max(8, lines // 300) if state.loose else 5
 
 
 def add_model_group(state: SharedState, module: dict, existing: list[str]) -> None:

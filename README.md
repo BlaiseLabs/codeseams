@@ -116,7 +116,10 @@ $ seams split clis/chatgpt/utils.js
      652  clis/chatgpt/reply-reading.js
 ```
 
-It works on a new branch, so your own branch stays as it was. Anything that imported from the old file still can. If a test
+It works on a file full of classes or one full of loose functions. In Python, anything your tests swap out stays in the old
+file, so those tests keep testing what they did before.
+
+It works on a new branch, so your own branch stays as it was. Code in your project that imported from the old file still can. If a test
 that passed before fails after, the split is thrown out.
 
 If Seams can't tell how your tests run, say so with `--tests "npm test"`.

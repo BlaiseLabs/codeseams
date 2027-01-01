@@ -87,9 +87,9 @@ def tidy_import_block(text: str, style: Style | None = None) -> str:
     return "".join(lines)
 
 
-def tidy_imports(old_text: str, new_text: str, report: dict, style: Style | None = None) -> str:
+def tidy_imports(old_text: str, new_text: str, report: dict, style: Style | None = None, keep: set[str] | None = None) -> str:
     """Imports the original file used only for the moved methods: drop plain module imports; keep from-imports, marked,
-    so `from <file> import name` still works for anyone outside."""
+    so `from <file> import name` still works for anyone outside. With *keep*, only those names are kept."""
     tree = ast.parse(new_text)
     unused = used_names(ast.parse(old_text)) - used_names(tree)
     lines = new_text.splitlines(keepends=True)
@@ -97,10 +97,19 @@ def tidy_imports(old_text: str, new_text: str, report: dict, style: Style | None
         if not isinstance(s, (ast.Import, ast.ImportFrom)):
             continue
         gone = [a for a in s.names if _name_of(a) in unused and a.asname != a.name]
+        if keep is not None and isinstance(s, ast.Import):
+            gone = _still_read(lines, s, gone, keep)
         if gone:
-            _replace_lines(lines, s, _without(s, gone, style))
+            _replace_lines(lines, s, _without(s, gone, style, keep))
             report["removed_imports" if isinstance(s, ast.Import) else "kept_imports"] += [_name_of(a) for a in gone]
     return "".join(lines)
+
+
+def _still_read(lines: list[str], stmt: ast.Import, gone: list[ast.alias], keep: set[str]) -> list[ast.alias]:
+    """Mark a plain import the file no longer uses itself but something still reads through it. Return what can go."""
+    if any(_name_of(a) in keep for a in gone) and stmt.lineno == stmt.end_lineno:
+        _replace_lines(lines, stmt, lines[stmt.lineno - 1].rstrip("\n") + "  # noqa: F401\n")
+    return [a for a in gone if _name_of(a) not in keep]
 
 
 def _name_of(alias: ast.alias) -> str:
@@ -108,14 +117,17 @@ def _name_of(alias: ast.alias) -> str:
     return alias.asname or alias.name.split(".")[0]
 
 
-def _without(stmt: ast.Import | ast.ImportFrom, gone: list[ast.alias], style: Style | None) -> str:
+def _without(stmt: ast.Import | ast.ImportFrom, gone: list[ast.alias], style: Style | None, keep: set[str] | None = None) -> str:
     """Write an import again without the names no longer used here. A from-import keeps them on a marked line."""
+    if keep is not None and isinstance(stmt, ast.ImportFrom) and any(_name_of(a) in keep for a in gone):
+        both = [_spelled(a) for a in stmt.names if a not in gone or _name_of(a) in keep]
+        return marked_import(f"from {_source(stmt)}", both, style=style) + "\n"
     stay = ", ".join(_spelled(a) for a in stmt.names if a not in gone)
     if isinstance(stmt, ast.Import):
         return f"import {stay}\n" if stay else ""
     frm = f"from {_source(stmt)}"
     new = wrap_import(f"{frm} import {stay}", style) + "\n" if stay else ""
-    return new + marked_import(frm, [_spelled(a) for a in gone]) + "\n"
+    return new + (marked_import(frm, [_spelled(a) for a in gone]) + "\n" if keep is None else "")
 
 
 def write_types(new_text: str, report: dict) -> str:

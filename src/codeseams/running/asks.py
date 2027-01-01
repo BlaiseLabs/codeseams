@@ -50,6 +50,10 @@ def _python_prompts(root: Path, report: dict[str, Any], levels: set[str]) -> lis
     from codeseams.split.propose import propose
 
     heard: list[str] = []
+    if report.get("loose"):
+        from codeseams.split.loose import loose_prompt
+
+        return [loose_prompt(root, report["file"])]
     for item in report["classes"]:
         propose(root, report["file"], item["name"], levels, lambda prompt: heard.append(prompt) or '{"parts": []}')
     loose = [node.name for node in ast.parse((root / report["file"]).read_text(encoding="utf-8")).body

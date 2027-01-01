@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from codeseams.split import js_reasons, reasons
+from codeseams.split import js_reasons, loose, reasons
 from codeseams.split.long_functions import show_long
 
 
 def show(report: dict[str, Any]) -> str:
     """Return the whole report as plain text, the recommendation first."""
     lines = [f"{report['file']} has {report['lines']:,} lines.", "", "RECOMMENDATION", f"  {report['say']}"]
-    if report["classes"] or report.get("piece_lines"):
+    if report["classes"] or report.get("piece_lines") or report.get("loose"):
         lines += ["", *_sizes(report), "", *_held(report), "", *_proof(report)]
     if report["stands_alone"]:
         lines += ["", "USED ON ITS OWN", *(f"  {why}" for why in report["stands_alone"])]
@@ -29,8 +29,8 @@ def _sizes(report: dict[str, Any]) -> list[str]:
 
 def _held(report: dict[str, Any]) -> list[str]:
     """Say what holds the rest, the biggest reason first, and whether force gets past it."""
-    table = js_reasons if report.get("language") == "js" else reasons
-    lines = ["WHAT HOLDS THE REST"]
+    table = js_reasons if report.get("language") == "js" else loose if report.get("loose") else reasons
+    lines = ["WHAT HOLDS THE REST"] if report["held"] else []
     for key, held in sorted(report["held"].items(), key=lambda item: -item[1]["lines"]):
         name, why = table.WHY[key]
         count = held["methods"]
@@ -49,6 +49,8 @@ def _swaps(names: dict[str, list[str]]) -> str:
 
 
 def _way_out(key: str, force: dict[str, str]) -> str:
+    if force is loose.FORCE:
+        return "It stays."
     if key in force:
         return f"--force would {force[key]}."
     return "It stays." if key in ("special", "default_export", "loose") else "Force can't do this one. A person would have to rework it."

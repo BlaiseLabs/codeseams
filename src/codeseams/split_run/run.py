@@ -37,6 +37,7 @@ from codeseams.split.force import force_levels
 from codeseams.split.js_reasons import FORCE as JS_FORCE
 from codeseams.split.js_report import js_analyse
 from codeseams.split.js_split import check_pieces, js_propose, js_split
+from codeseams.split.loose import split_loose
 from codeseams.split.pieces import move_pieces
 from codeseams.split.propose import propose
 from codeseams.split.python_split import import_alone, split_all
@@ -227,6 +228,10 @@ def _change_python(work: Path, report: dict[str, Any], levels: set[str], ask: Ca
     def text(question: str) -> str:
         return json.dumps(ask(question))
 
+    if report.get("loose"):
+        done = split_loose(work, report["file"], text)
+        return {"classes": [], "pieces": done["modules"], "edits": [], "files": sorted(done["files"]), "members": 0,
+                "moved": done["moved"], "gone": done["gone"]}
     plans = [propose(work, report["file"], item["name"], levels, text) for item in report["classes"]]
     plans = [plan for plan in plans if plan["parts"]]
     if not plans:
@@ -264,9 +269,12 @@ def _same_code(work: Path, report: dict[str, Any], config: ProofSettings, start:
     except ClassCheckFailed as error:
         return Check("same code", "fail", f"The classes could not be loaded to compare them. {error}")
     alone = import_alone(work, made["files"], config.python)
-    problems = found["problems"] + [f"{item} (when loaded first)" for item in alone]
+    gone = {f"{dotted}.{name} can no longer be imported from {dotted}" for name in made.get("gone", [])}
+    problems = [item for item in found["problems"] if item not in gone] + [f"{item} (when loaded first)" for item in alone]
     if problems:
         return Check("same code", "fail", f"{len(problems)} problems. {'. '.join(problems[:5])}.", problems)
+    if "moved" in made:
+        return Check("same code", "pass", f"{made['moved']} definitions moved and the rest stayed, each one the same.")
     return Check("same code", "pass", f"{found['classes']} classes and {found['attributes']:,} of their members compared, "
                  "each one the same.")
 
@@ -292,6 +300,8 @@ def _done(root: Path, report: dict[str, Any], applied: ApplyReport, made: dict[s
         counts[edit.get("why", "return type")] = counts.get(edit.get("why", "return type"), 0) + 1
     words = ", ".join(f"{count} {_EDIT_WORDS.get(why, why)}" for why, count in sorted(counts.items(), key=lambda item: -item[1]))
     lines.append(f"  Edits inside the code. {words or 'None'}.")
+    if made.get("gone"):
+        lines.append(f"  {len(made['gone'])} names nothing else here read from {Path(name).name} can no longer be imported from it. --json lists them.")
     if applied.fallback_identity:
         lines.append(f"  {FALLBACK_NOTE}")
     lines += [f"  {line.strip()}" for line in applied.proof.lines()]
