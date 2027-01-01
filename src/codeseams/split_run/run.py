@@ -46,6 +46,7 @@ from codeseams.split.report import show
 from codeseams.split.shared_pieces import lower_shared
 from codeseams.split.test_guard import changed_tests
 from codeseams.split.tests_guess import project_python
+from codeseams.split.verdict import LONG_FILE
 
 PLAN_TOKENS = 12_000
 LIMITS = (CostCapReached, CostCapUnpriced, TokenLimitReached, SpendNotKept)
@@ -300,6 +301,8 @@ def _done(root: Path, report: dict[str, Any], applied: ApplyReport, made: dict[s
         counts[edit.get("why", "return type")] = counts.get(edit.get("why", "return type"), 0) + 1
     words = ", ".join(f"{count} {_EDIT_WORDS.get(why, why)}" for why, count in sorted(counts.items(), key=lambda item: -item[1]))
     lines.append(f"  Edits inside the code. {words or 'None'}.")
+    lines += [f"  {path} is still long. seams split {path} can split it again." for path in made["files"]
+              if "moved" in made and _lines_at(root, applied.branch, path) > LONG_FILE]
     if made.get("gone"):
         lines.append(f"  {len(made['gone'])} names nothing else here read from {Path(name).name} can no longer be imported from it. --json lists them.")
     if applied.fallback_identity:
