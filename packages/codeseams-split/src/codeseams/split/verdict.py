@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 SPLIT_AT = 0.5  # recommend a split when the file would shrink by at least half
+LONG_FILE = 1000  # lines. Past this a file of loose functions is worth pointing somewhere else
 LITTLE = 0.33  # under a third smaller, the measured case read worse, not better
 
 
@@ -12,6 +13,9 @@ def _nothing(r: dict) -> str:
     if long:
         return (f"Leave it. {long['name']} is one very long function. Its parts share its values, so breaking "
                 "it up would be a rewrite and not a move. The map below lets you jump to a part.")
+    if r["lines"] > LONG_FILE and r.get("language") != "js":
+        return ("No class here is big enough to need splitting. What's left is loose functions and values, and seams split "
+                "doesn't move those in Python. seams plan suggests smaller modules for the whole project, this file included.")
     return "No class here is big enough to need splitting."
 
 
