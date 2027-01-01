@@ -1,6 +1,6 @@
 {
   "name": "codeseams-js-helper",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "description": "Reads and moves JavaScript and TypeScript for Seams.",
   "type": "module",

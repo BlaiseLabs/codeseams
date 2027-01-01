@@ -1,6 +1,6 @@
 {
   "name": "codeseams-windows-x64",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "The Seams program for Windows on x64. Install codeseams instead, which picks this for you.",
   "license": "MIT",
   "os": [
