@@ -1,1595 +1,1539 @@
 {
-  "003cf70fabd33b9981e9e3e64cb798cc1e9afc7e6a033caaa3248c986aae1746": {
-    "text": "{\"files\":[68,74,64]}",
+  "034823d3693b76ea86e5ccf8b565e1d26ebc3f81681834770e374d97b9304447": {
+    "text": "{\"question\": \"Why do some model services let a program send several requests at the same time, but make others take them one after another?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "00f957da33c656e5933b89d614212213732c0877d33648488134be1099c2bbd8": {
-    "text": "{\"files\":[4,3,5,84,14]}",
+  "0356498d31ea1c9afa1978f22aae97e2a6793e436769ec164e392af085426c40": {
+    "text": "{\"files\":[9,4,5,10]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "036f1f1a9a9bec828df2d4e1130544b9e18ee5a94d070c45a973b0a29a8b88e5": {
-    "text": "{\"files\":[82,84,83,42]}",
+  "040046df8c4e4b959795f8fd7da042dd301943cd27aad1f5f65f1b6348d4262f": {
+    "text": "{\"files\":[16,13,14,15,53]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "05244e6be630c19569c9df84bfe2cd208826531fccbef9247e66c3917a2fad99": {
-    "text": "{\"question\": \"When a piece of moved text relies on a name that is set up somewhere else, how does the tool keep that name working the same after the move?\"}",
+  "0425b00dc368ec5a31cd99672b59a463168399a58f456696ddf3a9dd9c8f73cf": {
+    "text": "{\"question\": \"Which files does the tool skip when it looks through a project's files for things to check, and what is the reason it skips them?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "069bb8042479819d8d7664edf6fed03ab615af4039267da97771e31162e5973d": {
-    "text": "{\"files\":[13,12,53,50,28,26]}",
+  "076119ae7a5cab083eff971da044421a7dcc560282e76e560531f13af747dd77": {
+    "text": "{\"question\": \"When a new project outline gets made, how does it become the separate parts that the scoring step and the forecast step use?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0750fddb8c3caa90cbe93768f4834fe135974942ee9f9504559c5fe96714076f": {
-    "text": "{\"files\":[89,88,86,84,58,53,50,51,56,57]}",
+  "084e80aa9214e5f21f388b36a70cd13d8f489a77afd83d1cf326aadfb33ce55d": {
+    "text": "{\"question\": \"How does the page show which parts of the text a newcomer would spend the longest reading, and which places they would check first when something is wrong?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "07bab28f8125a54cc6c658078363c46a5211ef47398ddf0c4c9f07000f252573": {
-    "text": "{\"files\":[78,75,76,88]}",
+  "0b12ee6804be4241d9b1830235d8d2f2f04f5399325b89e91687f4b1071fe9d1": {
+    "text": "{\"question\": \"When I use Seams on my code, how does it decide whether my code passes, and does it look at results saved from before?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0851f39a416eb40505395993bec79cd16ffdbc77f65a5382bde32b88a5043c7b": {
-    "text": "{\"question\": \"How does the tool decide which nearby set a tiny set gets joined to?\"}",
+  "0b754b2bf4523c95c7ce6c536e7d1f769e2dfb84ace7cb0d6e744e90bab475ec": {
+    "text": "{\"files\":[76,65,84,81,78]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "089df1091608704a0f50f0622a0428d4f1dedb0958d866121c5d59ff1e722bde": {
-    "text": "{\"question\": \"How does the tool check whether a name it suggests for a file or group of code is good enough to use?\"}",
+  "0e1997a3d099d64d0c3272b279ab4cd6ab2490bcbbd6af3555ad580282b3c0f0": {
+    "text": "{\"question\": \"How does the tool put together its final summary of how big each file is, which functions are too long, and which files lack a short description of what they are for?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "08d1630e1f28b1197716560528e5d4da86f98ee51f4dc100eaf92b875d769e27": {
-    "text": "From the file list alone, I can't confirm what Seams does here. I can't open the code, so this is a guess from the one-line descriptions.\n\nThe most likely place for the behavior is `codeseams/untangling/untangle_target.py`, which is described as \"Find the one function seams untangle splits.\" The word \"one\" suggests it has to resolve to a single function. If two files each define the name and no file is given, it probably stops with an ambiguity error rather than picking one. `untangle_measure.py` finds every function in a file, so it wouldn't resolve the name by itself. `untangle_cli.py` would show how the file argument gets passed in.\n\nTo settle it, read `untangle_target.py` and check which exit code the ambiguous case returns in `docs/COMMANDS.md`. Or run `seams untangle` with a duplicate name in a scratch repo. If you point me at those files, I can check the exact behavior.",
+  "0f41556afca64815a26fe8694dee9cba0fadef0b20c1f15d76aa7a4d44c50d76": {
+    "text": "{\"files\":[31,54,42,46]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0afb6ac724a4d68c3ae2b7d2d363dd54afb648ce4eb106298be9534bbfc3da07": {
-    "text": "{\"question\": \"How does it skip repeating the same guesses when the inputs stay the same?\"}",
+  "10c53eb9b2ac78e6ad97c952f6b303844321350d23f7671e6d440126df74a245": {
+    "text": "{\"files\":[1,8,40,70,78,77,72,71,76,73]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0b55fcd9b597e20f241b5eefd2adddc9659a7014f67c2c3eca16bf204dd09f1d": {
-    "text": "{\"question\": \"How does the tool stop outside settings from making it point back at the code it is checking?\"}",
+  "111eea21985acd33b9207cce93b1774817eaa64a0817a8bdc85abbfc8338954f": {
+    "text": "{\"questions\": [{\"question\": \"What happens when the model suggests a module name that another module already uses?\", \"definition\": \"valid_label\"}, {\"question\": \"Which module names does the tool accept, and which does it turn down?\", \"definition\": \"valid_name\"}, {\"question\": \"How long can a module's description be, and what kinds of text does the tool reject?\", \"definition\": \"valid_purpose\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0be2aa4051f40bf661191f34ddc885506025fc7f3cb34fcdfa6b323ff4f619ac": {
-    "text": "{\"question\": \"Why does the tool that builds packages skip some tests when a package lives inside the core project?\"}",
+  "117b71445545320cfca9638d42b42b0f61957954b265f2eaa86a89c1965bddbb": {
+    "text": "{\"files\":[50,48,45]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0bfa43a092d3a91fd73c92032e8bc8aeb2e14d95bbe1dd8441ce3a0933d0e607": {
-    "text": "{\"files\":[89,86,88,85,78,77,76,79,74,72]}",
+  "118a1758a1a2215cc7354ab76621b596fd6cc7005b77aeb13d4c5faf1e34300d": {
+    "text": "{\"questions\": [{\"question\": \"How wide is the text output laid out, and how is the space split between the two columns?\", \"definition\": \"WIDTH\"}, {\"question\": \"What happens to the text that gets placed under each heading when it is too long for its column?\", \"definition\": \"_fit\"}, {\"question\": \"How does the tool decide how many lines a planned module has?\", \"definition\": \"layout\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0ce7c59045e23a30340c24b6ffde5cb6c75a41bcf4d4b31d75f0838544eaba31": {
-    "text": "{\"questions\": [{\"question\": \"What happens to the temporary workspace used for the test run if the install fails, the tests fail, or time runs out?\", \"definition\": \"_in_fresh_environment\"}]}",
+  "11f2a8703d6842924007658774e7c0548695d372927faa868cacd2f8f92604af": {
+    "text": "I can't confirm this from code, since I only have the file list with one-line descriptions. Based on those, the size estimate most likely lives in `codeseams/running/asks.py`, which \"lists the model calls each command is about to make, so their size is known before any is sent.\" The request that picks the likely answer for each question is made in `codeseams/scoring/score.py`, which \"asks models where a newcomer would look.\" `codeseams/scoring/question_source.py` and `codeseams/scoring/saved_questions.py` feed it the questions.\n\nTo confirm the mechanism, open `asks.py` first, then the call site in `score.py`. I haven't read either file, so I can't say how it counts tokens or whether it uses a tokenizer or a character estimate.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0d8c41e76a430823537b51b9d4bc36574b7c416b8eb1c28f9bb3a5c4ec557dfa": {
-    "text": "I can't read the code from here, so this is inferred from the file list and the exit codes in `AGENTS.md`. I haven't checked it against the source.\n\nThe likely answer has three parts:\n\n- **Exit codes decide the outcome.** `exits.py` holds the shared codes. Per `AGENTS.md`, 0 means clean, 1 means problems found, 2 means broken config or tool, and 3 means the run stopped at the `--max-cost` cap.\n- **Problems are compared to a saved baseline.** `scoring/baseline.py` stores known problems in `.seams/baseline.json`, and `scoring/baseline_check.py` runs the checks and compares the result with that baseline. A check probably fails only on problems the baseline doesn't already record.\n- **Rules for guesses.** `scoring/answer_rules.py` holds the checks a model's answer must pass and the threshold for an unusable answer. An answer that fails those rules probably counts as a failed guess rather than a failed check.\n\nFor code moves, `proving/proof.py` runs five checks before and after the move, and a move passes only if all five match. The likely places to confirm this are `scoring/baseline_check.py` for `seams check` and `proving/proof.py` for proofs. If you want, I can read those two files and give you the exact conditions.",
+  "12c0a17a7094ca9c8d6b8b9e355e56a730dae0e384a9746f50b15363259c7e67": {
+    "text": "I can't tell from the file list. None of the one-line descriptions mention a lock file, so the wait time isn't visible here, and I can't open the files to check.\n\nThe likeliest places to look, in order:\n\n1. `codeseams/packaging/package_js_make.py` (34): makes npm workspace packages, so it may update `package-lock.json`.\n2. `codeseams/proving/standalone_npm.py` (62): installs npm packages offline, which could involve the lock.\n3. `codeseams/proving/standalone_env.py` (61): installs with `uv`, which could involve a Python lock.\n\nTo find the exact value, run this from the repo root:\n\n```\ngrep -rniE \"lock|timeout\" src/codeseams/packaging src/codeseams/proving\n```\n\nThen look for the timeout constant or the `subprocess` call's `timeout=` argument in the matching file.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "0dbac5a3571802a54840664f0db3d628c79c0700d194a352ea4d86239441f69e": {
-    "text": "A function over the limit (40 lines or cognitive complexity above 15, per AGENTS.md) is split by `seams untangle`. A whole file goes through `seams split`. I'm working from the one-line file descriptions, not the code, so the details below may differ from the implementation.\n\n**Functions:**\n1. `untangling/untangle_measure.py` finds every function in a file with its line range, complexity, and length.\n2. `untangling/untangle_target.py` picks the one function to split and puts a proposed rewrite in its place.\n3. `untangling/untangle.py` asks the plan model to split the function. It keeps the split only if it stays within budget, the tests pass, and the output is unchanged.\n4. `untangling/untangle_cli.py` reports the attempts, the kept functions, and the model usage.\n\n**Files:**\n- `split_run/run.py` says why a file can or can't be split, splits it on a new branch, and proves the move. It allows no test edits.\n- `proving/proof.py` runs the checks that confirm the move changed nothing.\n\nIf a split is not kept, the code is left as it was. Seams reports problems with exit code 1.",
+  "135f6ccefe21b21c7fa5ba061f1779eebbf428fb285647fb0286d9daf39e61f8": {
+    "text": "{\"files\":[50,48,44,45,43]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "1068260e6853ebdc9faa606499762b222a96a4ab3b30abcb07237a92a2667757": {
-    "text": "```json\n{\"files\":[8,2,9,10]}\n```\n\n**Starting it:** Set up the environment once with `python -m venv .venv` and `.venv/bin/pip install -e . pytest ruff`. Then run `.venv/bin/seams <command>`, or `.venv/bin/python -m codeseams <command>`. You need Python 3.10 or newer. To get oriented, run `.venv/bin/seams explain`, which describes what the codebase is for and where to start reading.\n\n**What it reports when it finishes:** Each run ends with an exit code:\n\n- `0`: clean, no problems found\n- `1`: problems found\n- `2`: broken config or tool\n- `3`: stopped at the `--max-cost` cap\n\nThe text each command prints depends on the command. `docs/COMMANDS.md` lists every command and its exit codes. I only read the notes in `AGENTS.md` for this answer, so I haven't confirmed the printed output format of any specific command.",
+  "143e2c52130b3fc6ed1526301bcd079e7633b0cb87add7ffe03a2848ea360410": {
+    "text": "{\"files\":[52,55,57,60,14,13,54,53,31,4]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "108a912d09fc8c628c3b1fc9cff3ba817c8a10e18edbdf7994dce450d07b97ad": {
-    "text": "{\"files\":[50,55,53,58,52,51,54,56,59,57]}",
+  "15cbb3ceefb70b9280aea2f96ffa7e6f70025bb2764b2fc22b1ea93f0a03a1b6": {
+    "text": "{\"questions\": [{\"question\": \"What happens when the model's answer about a piece of code cannot be used?\", \"definition\": \"_asked\"}, {\"question\": \"Does asking for a package proposal change anything in the project?\", \"definition\": \"run_proposal\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "10b5363cf8092e181b898f5f455fe1de9f130950c50ca9d58cba6e18eed76685": {
-    "text": "The file tree doesn't say. Its one-line purposes only describe `scoring/html_report.py` as writing \"one shareable HTML file,\" with no default path.\n\nThe git status at the start of this session lists an untracked `seams-report.html` in the repo root. That suggests a run without a path writes there, but it's an inference. To confirm, open `codeseams/scoring/html_report.py` and look for the default output path. The command wiring is probably in `codeseams/scoring/baseline_cli.py` or `codeseams/cli.py`.",
+  "176d9210d3736d192d3b6bab34f261503c80e479b5c7067a248b3e5cab53211a": {
+    "text": "{\"question\": \"If the tool cannot open a file, or a file fails its test, does the whole job stop, or does the rest still get done?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "10b924eb069a8bb421747cd9be55dfd08b152d14246a39efb0f2bccd041ef2a9": {
-    "text": "Probably not, but I haven't read the code, so this is based on the one-line file descriptions. Running `seams packages NAME` should only propose and describe a package:\n\n- `packaging/package_proposal.py` runs `seams packages NAME` and proposes one module as a package.\n- `packaging/packages.py` and `packaging/package_cli.py` find candidates and show their cards.\n- Changes happen only in `packaging/package_apply.py`, which runs `seams apply --package` on a new branch. `packaging/package_make.py` does the move in a scratch worktree.\n\nThe proposal might still write something, such as a usage log or a saved result, and it may call a model, which costs tokens. To confirm, run `git status` before and after `seams packages NAME`. `seams-report.html` and `tests/self/.recorded-answers.json.s_w0qq8f` were already untracked at the start of this session, so they don't count as changes from the proposal.",
+  "1934ec96a6c35bec5da566375513f3d3c5c022538ae60799df91f69fb2c28bb3": {
+    "text": "{\"files\":[71,67,78,77,10,92,4,7,66,68]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "12c89941289c3acc32f695d978139badc219347c90d738ab841d7f9b3d6860e8": {
-    "text": "{\"question\": \"After it reads the JavaScript and TypeScript files in a folder, what does the tool give back to me?\"}",
+  "194b293db831935beb446e03a89d174239ec5812b9fc607b5d5ebdefd8784469": {
+    "text": "{\"question\": \"What happens to my files if the update stops partway through?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "1360a8f9335f14f9dae43abdafaff6674cd3b9196f243cf12d610fa733ac0702": {
-    "text": "{\"question\": \"How does the program work out the 90% range that it saves?\"}",
+  "1c62a5aa54a5204057faf613ea75bae653712f77bb2512fefba6b1df1c3c7505": {
+    "text": "{\"question\": \"When I set the tool to choose automatically, how does it pick which example to check things with?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "171cff2d2e731c8d07db1fbc9b3befad96fe50f9a14c54a69e90e0f754661559": {
-    "text": "{\"question\": \"How many items are kept back for checking, and what is the least number that gets kept back?\"}",
+  "1cbf7da6749f61edbd18aca9228e301ea915c19d5e3dffddf11d4ffd717fc257": {
+    "text": "{\"question\": \"How does the tool work out how long a file is, and what does it do with files it cannot open?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "183dac61d47087601ae177a36d3aa86a782e68441261c3e943947a55a758d830": {
-    "text": "{\"question\": \"When a new piece of this project is set up, how does it decide which names other parts are allowed to pull in, and how does it keep names that exist only for type hints apart from regular ones?\"}",
+  "1cf63f633a8d1bff8bbcd62f3464dc99be1824eb2f3c82ef4c9eeb44f49c88f1": {
+    "text": "{\"questions\": [{\"question\": \"When the score finishes, how does it work out how long the run took and how much of that time was spent waiting on the model?\", \"definition\": \"finish_score\"}, {\"question\": \"Why does the code only send several requests at once to some model providers, and keep others to one at a time?\", \"definition\": \"guess_batch_size\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "186b418cc2aca46d15146ea412eb491ce59e698caf09b54095cf921ac1b657f8": {
-    "text": "From the file list alone, the check appears to run in `proving/`, but I haven't opened any of the code, so the details below are inferred from the one-line descriptions.\n\n- **Import rewriting** happens in `folder_sorting/folder_move_python.py`, which works out how every Python import must be written after a move.\n- **The proof** is in `proving/proof.py`, which runs five checks before and after the moves and uses no model. The import check is `proving/proof_imports.py`, which confirms that every name importable from a moved definition's old module still resolves to the same object. That should catch both broken imports and imports that now point at a different object.\n- **Non-code references** such as configs and scripts that name a file by path are read by `folder_sorting/other_files.py`. I can't tell from the descriptions whether the proof also checks those paths, or only rewrites them.\n- **Old paths** are kept working with shim files, written by `packaging/package_files.py` for Python and `packaging/package_js_files.py` for npm. The import check should cover these shims, but I haven't confirmed that.\n- **JavaScript and TypeScript** moves are checked by `proving/proof_js.py`, which looks at the old imports and new cycles, and `proving/proof_standalone_js.py` runs the moved package's tests in a separate install.\n\nTo confirm the exact behaviour, I'd read `proving/proof.py` for the list of the five checks and `proving/proof_imports.py` for how it resolves names. I'd also check whether `other_files.py` output is part of the proof or only a rewrite step.",
+  "1fa89c9d036de007b2a1cde0b0685a29be38efba0551328bda4a75b46c572b43": {
+    "text": "I can't open files or run git here, so this answer comes from the one-line purposes in the tree. Reading the code would confirm it.\n\n**How it finds cycles:** Two modules look like the right places. `proving/proof_cycles.py` finds import cycles between Python files. `planning/module_cycles.py` finds cycles between planned modules and holds the graph searches behind them. The descriptions don't name the algorithm, but a search over the import graph is the usual approach. `planning/plan_cycles.py` reshapes planned groups so they add no cycle before a plan is written.\n\n**Pre-existing vs. new:** `proof_cycles.py` is described as showing that \"a move added none,\" so it most likely compares the cycles before and after a move and reports only the new ones. `proving/proof.py` runs cycle checks as one of its five before-and-after checks, which fits that reading.\n\nTo confirm the details, I'd open `proving/proof_cycles.py` and `planning/module_cycles.py`. To see which cycles were already there, I'd run `git diff main -- src/codeseams/proving/proof_cycles.py` and check whether the cycle-finding code changed on `cli-split`. Separately, running `seams proof` on `main` and on `cli-split` would show the cycles each branch reports.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "1b1ab935b73ece8a7034a5cb8857ff3016d121806fe48d3719f2bb46dc05d2e7": {
-    "text": "{\"questions\": [{\"question\": \"How does the tool decide which parts of the code are big enough to split off on their own, and which ones are too small to be worth it?\", \"definition\": \"select\"}, {\"question\": \"When the tool wants to suggest where a small piece of code should be merged, how does it pick which other file to merge it into?\", \"definition\": \"merge_target\"}]}",
+  "224f51f145b4d50245aa11e6713cf651579fc8639a6c54c5cc608fcd4d143880": {
+    "text": "A job that goes past its `--max-cost` cap stops with **exit code 3**. I haven't read the code, so this comes from the project notes and the file descriptions, not the implementation.\n\n- **`AGENTS.md`** defines exit 3 as \"stopped at the `--max-cost` cap.\"\n- **`codeseams/running/held.py`** runs one command inside its limits, records what it used, and \"stops it cleanly when a limit is reached.\"\n- **`codeseams/running/asks.py`** lists the model calls a command is about to make, so their size is known before any is sent. That estimate is probably how Seams avoids overshooting, but I haven't confirmed it.\n\nI can't tell from these summaries whether the cap is checked before each model call or can interrupt one in flight, or whether partial results are kept after a stop. Reading `held.py` and `asks.py` would answer those. Should I do that?",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "1e5e5b5c2bd16050fa950ee41f066acd1f44cd375c4f760003e65b36fef50812": {
-    "text": "{\"question\": \"Does looking at a package proposal alter any of my files?\"}",
+  "23d2635040a7e78a5dab9e656d241c725858f867ae2b5df74e59cdbb8ee53d09": {
+    "text": "{\"question\": \"When it runs again and reuses the answers saved from before, which requests still have to go out?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "1f0884f5950442e0cab56cc23adfc53c5608a158676d3f75667e05a574f64cd5": {
-    "text": "{\"question\": \"How does the tool decide whether a piece of the code can be installed on its own, and what happens when it can't?\"}",
+  "24bb2c0cc2080de7248225ee0b22189e3356498ae683266776cc23ae7cfd0eb5": {
+    "text": "{\"files\":[2,1,8,9,10,67,64,66,68,17]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "21004f55eebc28e6dad7e17cb3fce09a5f530ec1d171121bd29b4f5388132ceb": {
-    "text": "{\"questions\": [{\"question\": \"What does the tool hand back after it reads a project's JavaScript and TypeScript code?\", \"definition\": \"js_definitions\"}, {\"question\": \"What happens if the computer has no Node program installed?\", \"definition\": \"_warn_once\"}, {\"question\": \"How does the tool tell apart two parts of one file that share the same name?\", \"definition\": \"_identifiers\"}]}",
+  "255432437db24b0fbcb0d8eca29f91c2c7736f44b959741e9188b8b03c846463": {
+    "text": "{\"files\":[87,81,78,85,83,70]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "2297efe1c3654fffd42dd15a3658057a3968e550e26f0b600edb51d5ef9c4bf2": {
-    "text": "{\"question\": \"What happens if I try the check before I have saved any reference point yet?\"}",
+  "26f229d5748e562bb9afbd9e11564f7048f5092af042daac1a06c47a4c2c0cfe": {
+    "text": "{\"files\":[71,78]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "22a7d6e61cca74469f658b5f033a2987efac8866f576b0a0cabe922d2e320c93": {
-    "text": "{\"files\":[62,64,66,65]}",
+  "2738dfd4a34cda540e314b4f55530367b324586e32dff1bdc3d848a92a5cb549": {
+    "text": "{\"files\":[52,4,53,90,92,60]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "2462d15becb9738fa920d0d13d33d5edf1a9f9776c5869aa1c882311893cccd5": {
-    "text": "{\"question\": \"After someone makes a new package, how do I add it to my own copy of the project?\"}",
+  "28f64b02e25e86f964ee37f558e022c95194e856b828df7a8a229b1ec9536182": {
+    "text": "{\"questions\": [{\"question\": \"What happens if a package has no tests to run?\", \"definition\": \"no_tests_outcome\"}, {\"question\": \"How does the check catch a package whose code reaches into the rest of the project?\", \"definition\": \"offending_imports\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "256400b93893feb8d115483b3956b95f9925294e7f650fa87eb2bea2b6983a49": {
-    "text": "{\"questions\": [{\"question\": \"How can the tool tell that a rearrangement left the program's behaviour unchanged?\", \"definition\": \"verify\"}, {\"question\": \"What happens if the project's own checks already fail before any changes are made?\", \"definition\": \"baseline\"}]}",
+  "290fdfc92d73c8bb0e693d1d134a5cd189a34a9957ed5fcd5dbc5d4d9aa87baa": {
+    "text": "I can't tell from the file list alone. The one-line purposes say `scoring/html_report.py` writes the score, worst questions, and structure facts to \"one shareable HTML file,\" and `scoring/score_cli.py` shows the score as text, JSON, or that HTML report. Neither line says where the file goes. I haven't opened any code, so this is unverified.\n\nTo find out, I'd check:\n\n1. **`src/codeseams/scoring/html_report.py`**: the function that writes the file. Look for a default path and how it is built, likely relative to the working directory or to a `.seams/` folder.\n2. **`src/codeseams/scoring/score_cli.py`**: how the HTML output is chosen and whether a destination is passed in.\n3. **`src/codeseams/cli_options.py`**: where every command's options are defined. An output-path option for `seams score` would be here if one exists.\n4. **`docs/COMMANDS.md`**: the project's reference for every command and option, which may already answer this.\n\nIf you want, I can open those files and give you the exact default and the option name, if there is one.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "25b8b87d08d87bdcd073879255a2f85df26f28be3a3700230edd257ced84807f": {
-    "text": "{\"files\":[25,24,35,37,28,36,29,26]}",
+  "2b0632bbc1226ce0a05c24d25b2ccf9870247d815acbd7910e0b87fbdecf3e76": {
+    "text": "{\"files\":[83,81,78,85,87]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "29bb95aaf23fc26c78a990eaefb378bfc04f5b3d4ae7cb19946fb8021ce1c947": {
-    "text": "{\"files\":[81]}",
+  "2b402ddb047d5981020e363af564f5ac2384b2c9cbf0009b5fefaf42f50db961": {
+    "text": "{\"files\":[95,94,87,83,81,84,71,77]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "2a07f178067e7c9964abe7a1277049770a22f78d5dcbccb86dfdad08ca85bd78": {
-    "text": "{\"files\":[42,44,41,50,52]}",
+  "2bb5ea5594304ccd2f5f9fe39f11b4d5930c852d5ca950a49ec6868cab91916c": {
+    "text": "I can't tell from the file tree alone. The one-line purposes don't mention a safety override, and I have no tools here to read the code.\n\nThe likeliest places to check are `src/codeseams/cli_options.py`, where every command's options are defined, and `src/codeseams/applying/apply.py`, which refuses an unsafe start. `split_run/run.py` and `untangling/untangle.py` also enforce guards. If the override is a flag, `cli_options.py` should show whether it takes a value, and the guard's code should show whether it asks for a reason.\n\nIf you point me to the file, or let me read the code, I can answer from the actual behavior.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "2a2b7b1765007a4a945676187d2070e1b8c2a3fa75ddb60b9356b8fa817ac047": {
-    "text": "{\"question\": \"What happens when a line of data is not in the right form?\"}",
+  "2db6078c5c19de1c369226bfde2592bcd8f9a5ce05c90c5cd7ee53bf4357f42a": {
+    "text": "{\"question\": \"How does the tool figure out which pieces of the code could be pulled out and used on their own?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "2a58ac5744fc9a04b3732d3c568b42f552a14fb678c068588840011c82a28b13": {
-    "text": "{\"files\":[89,86,88]}",
+  "2dc5a0421ece3c1789b35b1ed413c36eb9f624be7026dc65bb8e0566cd24e5cd": {
+    "text": "{\"questions\": [{\"question\": \"When I run a check, how does it decide whether my project passes, and does it compare against what was saved earlier?\", \"definition\": \"check_tree\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "2ab42db8049d8d1018ce10475a79a4dd5af078d57e7f59f2e0c25f703a3c9c7e": {
-    "text": "{\"files\":[44,42,41]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "2aef92c1e97fd46dead636c4436e0270d12472bee090c90d9f5e32b5dc63ab8a": {
-    "text": "{\"question\": \"How does the tool pick which public names to pass on from each file in the package's main file?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "2bdf017fcb725e93c984e052d7dbd153c1a47fc7061464d8ee9a5977d4cc22e6": {
-    "text": "{\"questions\": [{\"question\": \"Why does the install step stop with a message about the cache if the network is off, and how do I fix it?\", \"definition\": \"_offline_text\"}]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "2cd520e1c5379fadaa3caa7a8ba5b4837c947ebbc9560b68bddfef2deb9885c4": {
-    "text": "{\"files\":[89,86,85,88,84,83,14,12,13,15]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "2e95f0f3e33609fe502c39eb522b8fb78e9cc132a8fa043c179b4a1fbd733210": {
-    "text": "I can't tell from what I have. I can't open files in this session, and the tree gives only one-line purposes, not the logic. Here is where I'd look:\n\n1. **`codeseams/scoring/screens.py`** is the most likely place. Its purpose line says it counts reading \"one screen of code at a time,\" so file length is probably measured in screens rather than raw lines.\n2. **`codeseams/split_run/run.py`** decides whether a file can or should be split, so a length threshold may be checked there.\n3. **`codeseams/scoring/source_outline.py`** cuts long source files down for a model prompt, which suggests a size limit is applied there too.\n\n`AGENTS.md` sets a 40-line limit, but that applies to functions, not files. It also asks that Seams check itself against these rules, so the file-length check may be in the code that enforces them.\n\nTo confirm the actual threshold and the exact rule, I'd need to read `screens.py` and `split_run/run.py`. If you can share their contents, or let me read them, I can give you the specific answer.",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "2faa7bd25087a6e0c2402fabc414e5a9ed8633bbc4a397816193f54117a61c20": {
-    "text": "{\"files\":[8,10,42,4,50,74,38,81]}",
+  "2e04e94c155197f37e517f239199c62958b00b660e57993fdb476b6d6e2ba2c1": {
+    "text": "{\"files\":[67,24,53]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "30305ad7bac50759e936e8f3324a76d3acf6384c0bed52b6b34d3e2122720235": {
-    "text": "{\"questions\": [{\"question\": \"Why does the tool stop and ask before it splits a file, and what counts as agreeing to that?\", \"definition\": \"_untrusted\"}, {\"question\": \"What happens if the tool can't read one of the files in a big batch?\", \"definition\": \"_row\"}]}",
+    "text": "{\"questions\": [{\"question\": \"What happens when I point the tool at a whole folder of code that has a lot of big files, and which of them does it actually touch?\", \"definition\": \"_run_repo\"}, {\"question\": \"Can a file that the tool cannot read or that fails its check stop the whole run, or does the rest still get done?\", \"definition\": \"_row\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "3040627c23804f30b2560f4c0d6100fb1f3bd84e6ff8ee261265188eaac2ab90": {
-    "text": "{\"question\": \"What happens if the tool can't open one of the files in a large group?\"}",
+  "31c654550f0ccc4ca2e9ad42f507c33b19735509bad5a8ec9b3437194a8e269a": {
+    "text": "{\"files\":[76,77,78,71,72,70,65,67]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "311d94acb3a0f10f90dd6391f50cd6978e83e1faeae313ebc9347297acc8fcec": {
-    "text": "{\"files\":[30,55,53,26]}",
+  "337e6c422b1ef4fbec68d1054b28993416bca5165347e8952e87b06bcce27434": {
+    "text": "{\"question\": \"Does the rating count the tests, or only the app's own files?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "31ca8cfca572fac5e8347f48847f1f261f7bedd2c60f3ac7d90bb9bb102862f5": {
-    "text": "{\"question\": \"Why does the tool skip some setup and config files when it lists what to change?\"}",
+  "33a58ca5e6b6b26e4e64eb243676a93ea87901e046a2ec5114fa53d03b02a809": {
+    "text": "{\"question\": \"Which tools stop when they reach a spending limit that I set?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "321e4dd7d811260b0dc98fb37ab085615c26774a8cbbb40e64e901659e252d64": {
-    "text": "{\"questions\": [{\"question\": \"What does the check do when some piece of code exists but no module in the plan lists it?\", \"definition\": \"_missing\"}]}",
+  "33cc2f057259a110214e69a630daeb91a69d3e2e1c1e756820cb9a62210250c9": {
+    "text": "I can't open the code from here, so this answer is inferred from the one-line file purposes, not from the implementation. Please check it against the source.\n\nThe cycle logic looks split across a few files:\n\n- **`packaging/package_index.py`** reads every Python file once and resolves each import to a repository file or an outside dependency. This is probably where the import edges come from.\n- **`proving/proof_cycles.py`** finds import cycles between Python files, to show a move added none.\n- **`planning/module_cycles.py`** finds import cycles between planned modules, using graph searches.\n- **`planning/plan_cycles.py`** reshapes planned groups so they add no cycle before a plan is written.\n\nThe descriptions don't say how imports that only happen later are skipped. The likely options are imports inside functions, which run only when called, and imports under `TYPE_CHECKING`. The `gitStatus` snapshot lists a modified `packages/codeseams-moves/.../move_lazy.py`, which suggests lazy imports are handled there, but that file isn't in the tree listing, so treat it as a lead only.\n\nTo confirm, open `packaging/package_index.py` first to see how it builds the edges, then `proving/proof_cycles.py` to see whether it filters out lazy or type-only imports before searching for cycles. If you paste those two files, I can trace the exact rule.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "3228c9442b8cbc3a480f3b9d49206b9978f13bbf32427d7aaf1549dd629f08d2": {
-    "text": "I can't answer this with certainty from the one-line file descriptions alone. Based on them:\n\n- `untangle/untangle.py` keeps a split only if it stays within budget and \"with tests and output unchanged.\" If no test covers the function, the test check could pass without showing anything about the split. Whether the tool refuses in that case or accepts the split depends on code I haven't read.\n- `proving/proof.py` runs five checks, but the description doesn't say whether it requires test coverage. Its checks compare before and after, so an uncovered function gets less evidence.\n\nThe result is a risk, not a proven failure. A split with no test coverage could pass every check and still change behavior the checks never exercise.\n\nTo settle it, I'd read `untangling/untangle.py` first, then `untangling/untangle_target.py` and `untangling/untangle_cli.py`, and look for a coverage requirement or a refusal path. I can do that next if you want. Until then, I'd treat untangle as safe only for functions that a test covers.",
+  "3876502678d56e5ba22b911f736d181caa548605d296ee7d67d2d07da8fe1dc2": {
+    "text": "{\"files\":[90,89,88,9,52,8]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "3392608bd56e1d242df10de2ce3834f675e7f5614ecae3410d2a471aada8685b": {
-    "text": "{\"question\": \"What happens if a JavaScript or TypeScript file is made into a package, and its older CommonJS format can't hand its names on one at a time through its old route?\"}",
+  "38f61335a630855cb4a84006ad5745d9ba88eb118c17136080edcb3d1dc5e98e": {
+    "text": "{\"question\": \"Which names can I use for the parts of the code, and which names does the tool reject?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "35effc2b958d5b6d84d3fd5fe5e4d314e9bac30f16e910356ef768148db6d62a": {
-    "text": "I can't tell you how many tokens have been used or what they cost. I have no usage counter, and the only figure I have is the `<total_tokens>` line, which shows 15,000,000 tokens left, not how many were spent. I also have no pricing for Haiku 5.5 here, so I can't give a dollar amount.\n\nFor Seams' own usage on this codebase, run `seams usage` in the repo. It shows tokens by time, command, and model. Pricing still has to come from your provider's billing page or console.",
+  "3c6fdbe39ebb5af84f02c10415d096a355a9cb187ff5f42e5cb6bd51e71e3d4f": {
+    "text": "{\"question\": \"How does the tool make sure that after a file is moved, every import and every name still points to the same thing it did before?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "38a13f7d64d3a77aa70bfc4714bee0c76f959ae1f952dc40e0a00895d310f7cc": {
-    "text": "{\"files\":[18,19,21,74]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "3911b30fd64f9e8c7d0a7af4ca11a9d7d029cdaa99802538718b20e38c17708e": {
-    "text": "{\"question\": \"What happens if I start a move with unsaved changes in my work folder?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "39192a1e1f90ed3dbce23edc06223308f9a40d86b24d1c5bb876d95a14063584": {
-    "text": "{\"question\": \"After a function is moved to a new file, how does the tool check that anyone who imports it from the old spot still gets the same thing?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "39a5611a3864d59810d1cbdecdd8a3c8bbe5d45130277a116d3cab0ae76f735d": {
-    "text": "I can't open the code in this session, so this answer is based only on the one-line file purposes and the recent commit messages. I can't confirm how the calls are built.\n\n**Whether several prompts can go in one request:** The file list doesn't show a batching feature. Seams appears to make one model call per question. `running/asks.py` lists the model calls a command is about to make, so their size is known before anything is sent. Many model APIs also accept only one user prompt per request, though they allow a conversation with several turns. Batch endpoints, where separate requests are queued and returned later, are the other common option. To confirm the answer for Seams, check the request builders in `scoring/score.py` and `planning/plan_names.py`.\n\n**What happens when a model can't handle a request:**\n- `scoring/answer_rules.py` holds the checks an answer must pass and the stop rule for a model that returns no answer at all. Seams stops when a model gives no answer.\n- The commit \"Keep both answers when a model needs a second try\" (`0ba0eab`) indicates that a failed answer is retried and both attempts are kept.\n- `running/held.py` stops a command cleanly when a usage limit is reached.\n- `model_commands/models_cli.py` can mark a model as unreliable, and clear that mark later.\n\nIf you tell me which call you care about, or paste the relevant function, I can give a precise answer.",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "3a3c479caea4abf2ed6a6090474056e2593440d53ceac79a49294fe546f8aa2b": {
-    "text": "{\"question\": \"How can I see whether this repo already has a saved report of its open issues?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "3d7a142a7498724ff27e9dcb61ac8f9315afe20837c0339a631dc4d1a7e5bf9e": {
-    "text": "{\"question\": \"If I don't say where to put the shareable page, where does it end up?\"}",
+  "3d38ed4ea15ff058da58b07b0cede33018316d1d61329701824af4a3b0fb0942": {
+    "text": "I can't tell from the tree alone. The one-line descriptions don't say how function-local imports are handled, and I have no tools here to open the code.\n\nThe most likely place is `codeseams/packaging/package_index.py`, which \"reads every Python file once and resolves its imports to repository files or outside dependencies.\" Function-local imports would have to pass through that resolver, so it's the first file I'd open. Two others look related:\n\n- `codeseams/folder_sorting/folder_move_python.py` works out \"how every import of them must be written afterwards,\" so it must map imported names to the definitions they point at.\n- `codeseams/proving/proof_imports.py` checks that names importable from a moved definition's old module \"still resolve to the same object.\"\n\nTo confirm, I'd search `package_index.py` and `folder_move_python.py` for how they walk the AST. The question is whether they visit nested `Import` and `ImportFrom` nodes inside function bodies, not just module-level ones, and how they handle relative imports and name shadowing.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "3df349c57bd5b55c9d06174c20fc95a0eafc1af06bda9b197440ef498396ab2d": {
-    "text": "{\"questions\": [{\"question\": \"How does the scan decide that a file is a test file and should be left out?\", \"definition\": \"is_test_path\"}, {\"question\": \"Which source files does the scan pick up, and does it skip ones that version control ignores?\", \"definition\": \"source_paths\"}]}",
+    "text": "{\"questions\": [{\"question\": \"Which files does the tool skip when it looks for code to scan, and why?\", \"definition\": \"_SKIPPED_DIRECTORIES\"}, {\"question\": \"How does the tool decide whether a file is a test file and should be left out?\", \"definition\": \"is_test_path\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "3fe1a93af0dccd1012c52335ade74e53dbbb6fd4adf221261b03a901b26a2395": {
-    "text": "{\"files\":[72,83,88]}",
+  "3f657ac8101be6a754315f54920868b31e55b012a79f6383ff6c8812c8398c37": {
+    "text": "{\"files\":[77,76,78,71]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "41e24731facb17283f36aa7e50e475a188c858f7341c149992517aa90ef7d7aa": {
-    "text": "{\"files\":[74,68,64,63,66]}",
+  "41be71ab8d8747bb3bdaa251c5efb483e7128d18f3be74db837f2058801bedfc": {
+    "text": "{\"questions\": [{\"question\": \"When my planned groups would form a loop of imports, how does the tool fix it?\", \"definition\": \"_break_cycles\"}, {\"question\": \"What happens to a tiny module with fewer than 10 lines?\", \"definition\": \"_fold_tiny\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "44eea5ee9d89e896845d6f6de15b689cf1ea4e03d6c740df470b8aea779fe31f": {
-    "text": "I can't tell from the file list alone. The one-line purpose for `split_run/run.py` says it splits a file \"on a new branch,\" but it doesn't say whether an interrupted run cleans that branch up. I also can't open the files in this session to check.\n\nTwo things are worth checking:\n\n- **`split_run/run.py`** is the file that creates the branch, so its cleanup path (or lack of one) is the answer.\n- **`undo.py`** is described as reverting only the most recent `seams apply`. It doesn't mention `seams split`, so it may not cover a half-finished split.\n\nIf you want, I can read `split_run/run.py` and `undo.py` and tell you exactly what happens when a split is interrupted.",
+  "41de0f754b0c9f64f8662cde2afb66f04a1af63a1a6e8158445d2b6fe8bdd961": {
+    "text": "{\"questions\": [{\"question\": \"Why does a long code file get shortened before it is sent to the model, and what stays in the short version?\", \"definition\": \"outline\"}, {\"question\": \"What happens to a Python file when it is too long, and how does it keep the structure of its classes and functions?\", \"definition\": \"_python_outline\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "460edd23afcd95e5c41f343fc982e35c26b4e1750b42c13fdab0a12e64832e9e": {
-    "text": "I can't tell you the exact formula from here. I can only see the file tree and one-line descriptions, and I can't open the code in this session.\n\nThe most likely place is `codeseams/untangling/untangle_measure.py`, which \"finds every function in one Python, JavaScript or TypeScript file with its line range, complexity and length.\" The complexity number it reports probably comes from there, and the function that computes it would be the one that adds points for nesting.\n\nThe project rules in `AGENTS.md` point to cognitive complexity: \"cognitive complexity 15 or less, 40 lines or less.\" Cognitive complexity is the standard metric that adds more points for each level of nested decisions, so that's the likely model. I haven't confirmed it in the code, though. Check these in `untangle_measure.py`:\n\n- which constructs add a point (`if`, loops, `and`/`or`, `except`, and so on)\n- how much extra a construct gets for each level of nesting\n- whether JavaScript and TypeScript use the same rules or a separate counter in the Node helper\n\nIf you want, I can open that file and the Node helper and walk through the exact scoring.",
+  "4262627fb3136b17d503ca12e1a0e8e37f4be238c9afcc8315f8ccfcb0f36e30": {
+    "text": "{\"files\":[95,94,80,86,85,74,73,72,68,66]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "462094288cc52136bff2f5ace93bca48dcf14ebac8302e13b8a5931b54d9c30b": {
-    "text": "The one-line descriptions don't say. I can't open the files from here, so I can't confirm the behavior. The likeliest places to find it are:\n\n- `codeseams/source_files.py` (89 files listed): finds the Python, JavaScript and TypeScript files Seams scans. Files it can't read may be skipped here.\n- `codeseams/scoring/score_sources.py` (76): reads those source files for the guessing score and counts their lines. It may handle read errors too.\n- `codeseams/scoring/structure.py` (79) and `codeseams/scoring/structure_js.py` (80): collect structure facts from source files, and the JavaScript one goes through the Node helper, so failures there may be handled differently.\n- `codeseams/proving/proof.py` (50): a file that can't be parsed could affect whether a move is proven unchanged.\n\nStart with `source_files.py`, then `score_sources.py`.",
+  "434f68210c3b7e340aa20f04e4d18767fa8100cbc01657206f8fc9f905c0846b": {
+    "text": "{\"question\": \"How does the tool figure out which files would import each other in a loop, and skip imports that only happen later?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "448777b2c15ca2de751b1bcf2f687eb5d6ff96bff942cc1107256e0bb64ce569": {
+    "text": "{\"question\": \"What happens if I ask Seams to split a file, but no model is set up to decide which job each part does?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "45354590083baa450d34045ef4fae6fb53b09ce18b3ade07f4bdc67b8528a509": {
+    "text": "{\"question\": \"How does the tool pick the place where it puts the finished page, and is there a way for me to pick a different place myself?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "4803a019cfde9d53684bd95fb9acc0b5e97c3cf5e3d3126068e6f21ca182b3ea": {
+    "text": "{\"question\": \"After some of the files have been moved somewhere else, how does the tool make sure that every name people used still leads to the same thing?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "4951aabf696edc5d116dd0318437d25e0f5398552879edbba0a647f00604830b": {
-    "text": "{\"questions\": [{\"question\": \"Why does Seams sometimes decline to split a file even when asked?\", \"definition\": \"_stop_here\"}, {\"question\": \"If a split stops partway through, is the new branch it started left behind?\", \"definition\": \"_stopped\"}, {\"question\": \"Can a split change the test files, or does it have to leave them alone?\", \"definition\": \"_tests_unchanged\"}]}",
+    "text": "{\"questions\": [{\"question\": \"Why does the tool sometimes refuse to split a file, and what can I do to force it anyway?\", \"definition\": \"run_split\"}, {\"question\": \"What happens if I ask it to split a file but no model is set up to sort the code by job?\", \"definition\": \"NO_MODEL\"}, {\"question\": \"How does it make sure a split didn't break anything or change the tests?\", \"definition\": \"_steps\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "495762c85a759f3e4a4daedbe688684ce6f680f89508c8a4015748ba68e1571f": {
-    "text": "{\"questions\": [{\"question\": \"How does the program keep handling incoming requests one after another until the input stops?\", \"definition\": \"serve\"}, {\"question\": \"What happens when a line of input cannot be read as valid data?\", \"definition\": \"_answer\"}]}",
+  "4a042286ae754e17817c1fd67c2964c280e7fb3fdcda4caa0c2e15aff79d1e42": {
+    "text": "{\"questions\": [{\"question\": \"How long will the lock-file update wait before giving up?\", \"definition\": \"UV_LOCK_TIMEOUT\"}, {\"question\": \"What kind of error is raised when making a package stops partway, and what happens to the work already done?\", \"definition\": \"PackageError\"}, {\"question\": \"When a new package is made, does the tool upload it anywhere or contact a package registry?\", \"definition\": \"make_package\"}, {\"question\": \"How does the tool work out the old import name that each old file should still answer to?\", \"definition\": \"_old_module\"}, {\"question\": \"How does the tool move the code into the new package, and what happens if the destination already exists?\", \"definition\": \"_move_code\"}, {\"question\": \"How does the tool update the import lines inside the moved code so they point to the new package name?\", \"definition\": \"_rename_imports\"}, {\"question\": \"How does the tool decide which import names to rewrite, and what does it write in their place?\", \"definition\": \"_Renamer\"}, {\"question\": \"How does the tool set up the package's main entry point so that only the public names are listed?\", \"definition\": \"_declare\"}, {\"question\": \"How does the tool tell which lines at the top of a file, such as a description or imports, must stay first?\", \"definition\": \"_leading\"}, {\"question\": \"How does the tool spot a line that already sets the list of public names so it can replace it?\", \"definition\": \"_sets_all\"}, {\"question\": \"How does the new package get added to the project's workspace setup?\", \"definition\": \"_join_workspace\"}, {\"question\": \"How does the tool update the lock file, and does it fetch anything from the internet while doing so?\", \"definition\": \"_lock\"}, {\"question\": \"What settings does the package manager run with, and what is removed from the environment before it starts?\", \"definition\": \"_uv_environment\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "4b5fc0c04621b0ae03e7834f320d51912ce9d124a5af08fe56a123e7c8340405": {
-    "text": "I can't tell from the file list alone. The one-line purposes don't say how names are truncated or where the line count is placed. The most likely place to look is `codeseams/planning/layout.py` (file 40), which draws today's tree and the planned tree side by side in 120 columns. Opening that file would show whether it shortens long names, wraps them, or moves the count to a separate column. I haven't read any code, so this is a pointer, not an answer.",
+  "4a34e7d992bec1633bd1238d1944a1c6497b4903ee04319cb5879ff25347ea65": {
+    "text": "{\"question\": \"When the settings have no list, how does the tool decide which phrases are unclear?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "4b8d878e8a343aca212c63ec9c203dfb9d095dd0626b7b3a848b755d11b032ce": {
-    "text": "{\"question\": \"Can the tool move files around without asking an AI model, and will it stop instead of moving them if the repo has changes that haven't been saved yet?\"}",
+  "4a65ac832a0a59dab9bfaff6e3f253e26af03388d8ce62949ecaf8c0e334a170": {
+    "text": "{\"files\":[4,6,52,53]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "4f12575d13565aea8fd35e686f0c967bde312691c686bb109f39f6f8a500b7d3": {
-    "text": "From the file list alone, I can't say exactly how it works. The one-line description of `codeseams/model_commands/local_model.py` says it finds a model server already running on your machine, so a first run needs no settings. The `__init__.py` in the same folder describes the same search. To see which servers and addresses it checks, and what happens when none is found, open `codeseams/model_commands/local_model.py`.",
+  "4abb6edb8c8348b68c8fee4d14888d29230a95aa4fb6f3946445d308f91300b5": {
+    "text": "{\"question\": \"How does Seams make sure that the core package still ships every file of a part that was split off into its own package?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "4f87d61b2fe95cf0c805dd82da2c7ab9f48359cb2cd4379aecc4b493340cfffe": {
-    "text": "{\"question\": \"Do the names in the outline point to things that are brought in from another file?\"}",
+  "4b08d56b02361b9497d160e9ca659111fa196b37184382c486663c82d7c5ef42": {
+    "text": "{\"question\": \"How do I take a snapshot of my project's current state so I can check it against a later version, and what will I see when I open that snapshot again?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "50c549139597459c53b066b9cb77e3707ddfa595b9c5f4dc514bb3c29ccc1f6a": {
-    "text": "{\"question\": \"Which tools stop running when they hit a spending or token limit?\"}",
+  "4b88ac88c68b31938dfb0ff8c61ce31876d919b382e6a2709b90740f3eeb5899": {
+    "text": "{\"files\":[94,92,91,14,31,60,55,57,54,87]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "51360bc7e49d48c5c24618a5a206dbe2a5be3ffd2b64ab2256c7a408a70e21a2": {
-    "text": "{\"question\": \"What happens if I try to turn a file into a package when the new name is already taken or the file would cause trouble?\"}",
+  "4c55bbbc683f8a89767fe8949eab176099895d410a9e2a676e84822c88ecafa9": {
+    "text": "{\"files\":[78,65,84,67,81]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5149da03f15fc2b5174ce32a57e481604fb259a8cbb05aeb7f2db217651a3289": {
-    "text": "{\"question\": \"How does the tool decide which pieces of the project are large enough to become their own separate parts, and which pieces are too small to bother with?\"}",
+  "4c64272783b41a8eaf66b6610446df1b93b0293d967fec25423cfe4ec9cf04d7": {
+    "text": "{\"files\":[77,76,78,65,71]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "534e23b77b903564f27b762beda3cd00cc88286f1b08c3ebc195b644c91905ba": {
-    "text": "{\"questions\": [{\"question\": \"Why does the tool leave some setup and config files out of a plan?\", \"definition\": \"loaded_by_path\"}, {\"question\": \"How does the plan make sure the new files will not depend on each other in a circle?\", \"definition\": \"build_plan\"}, {\"question\": \"What happens to files the tool cannot read or understand?\", \"definition\": \"definitions_in\"}, {\"question\": \"What happens when one piece of code is too long to fit the size limit?\", \"definition\": \"_split\"}, {\"question\": \"Does the plan include names that only point to something imported from elsewhere?\", \"definition\": \"_is_reexport\"}]}",
+  "4d9abdb19e8947adceae9637fe91c30bfed32e852638108fa15f183e25957219": {
+    "text": "{\"questions\": [{\"question\": \"Which kinds of files are never moved, and what reason is given for each one?\", \"definition\": \"STAYS\"}, {\"question\": \"How does the tool work out why a given file has to stay where it is, looking at the file itself and at everything outside the Python code?\", \"definition\": \"_held\"}, {\"question\": \"How does the tool check that a move did not change what any import or name in the project leads to?\", \"definition\": \"differences\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5419908cbd2ea91bba5c11cfa22bd6b01ae4a346530be091cf15356d0b8fa220": {
-    "text": "{\"question\": \"How does the tool make the list of steps it will take for every directory I asked it to update?\"}",
+  "4f5d7714da44b728b15b86ee68c86a88598a95d3893f2710302c6c53825ad5fd": {
+    "text": "From the one-line file descriptions alone, I can't confirm the exact command for this, so I haven't read the code.\n\nA saved snapshot is probably one of two things under `.seams/`:\n\n- **The baseline**, written by `scoring/baseline.py` to `.seams/baseline.json`. It holds the saved problems and the models that scored them. `scoring/baseline_cli.py` handles the `seams baseline` command.\n- **Saved questions and guesses**, written by `scoring/saved_questions.py`. Its description says these are read back only \"while they still match the code,\" so stale entries may be dropped on read.\n\nTo see the contents without the tool re-reading or refreshing anything, open the saved file directly, for example `cat .seams/baseline.json`. That bypasses Seams' readers. To find out whether a `seams` subcommand can display a snapshot without re-scoring, check `docs/COMMANDS.md` or run `seams baseline --help`. I haven't verified that either.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "569b8b52c6c11170c67f83fc84991fc67be2facd05603b91433a374ed2dd2ea7": {
-    "text": "{\"files\":[14,12,13,15]}",
+  "50dec6875e22d032161232f27115f9750fc008022d106d5bd82a2c322f348e76": {
+    "text": "{\"question\": \"How does the tool figure out which outside libraries a new package needs, and what happens if one of them is not listed in the settings file?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5b2cf07719c4b5bfdfe3ee33e4dd72e6cfc49dfb8018e3f7d41996be37eb9400": {
-    "text": "{\"question\": \"If I ask for a forecast of how well a change would help, what happens to my files?\"}",
+  "54f4952599035c936152b00b46d094b1d005e3766776c23abe311efb0d42dd0d": {
+    "text": "{\"files\":[71,78,70,77,49]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5c63e11583c5e6a740607dd219065c08347bdd145a661ce7aa3a891a0d58db3b": {
-    "text": "I can't confirm this from the file list alone. I can't open files in this session, so this is inferred from the one-line descriptions and `AGENTS.md`.\n\n- **`running/held.py`** runs one command inside its limits, records what it used, and stops it cleanly when a limit is hit. So the job should end at a clean stopping point rather than crash.\n- **`exits.py`** and **`AGENTS.md`** define exit code 3 as \"stopped at the `--max-cost` cap.\" That suggests the run reports that it stopped early, not that it failed.\n- **`running/usage_report.py`** shows tokens used by time, command, and model, so spending up to the cap should still be recorded.\n- **`applying/apply.py`** and **`applying/undo.py`** suggest that code moves are committed one plan module at a time on a new branch, and `undo.py` reverts the most recent apply. If a cap stopped a move partway, the modules already committed would probably stay on the branch, and `seams undo` would revert them. That's the least certain part.\n\nTo settle it, read `codeseams/running/held.py` for what happens to partial results, and `codeseams/applying/apply.py` to see whether a model cap can interrupt an apply. I can do that next if you want.",
+  "5742872c110162bdaf8960dbe6e5674f7711d29766b05aab5e119a1e574b4743": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool catch imports that would break once a module becomes a package, and what does it tell me to change?\", \"definition\": \"check_import_forms\"}, {\"question\": \"How does the tool work out which outside libraries the new package needs, and what happens if one is not listed in the project's settings?\", \"definition\": \"dependencies\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5c78c850bd2fbdf09cfcf2c5686ff9517b45470df7cfbf17e7e4545b15726660": {
-    "text": "{\"questions\": [{\"question\": \"When a moved piece of code uses a name that is defined elsewhere, how does the tool keep that name from looking different after the move?\", \"definition\": \"Spelled\"}, {\"question\": \"If a piece of code brings in outside names partway through, how does the tool work out what each of those names really refers to?\", \"definition\": \"inner_imports\"}]}",
+  "5cc80c03d988d80932eb56a0d4df7ef6d22a9052e828c832a8c85dfa449ed034": {
+    "text": "{\"questions\": [{\"question\": \"How many of a run's questions can be unusable before the whole run is judged too unreliable?\", \"definition\": \"too_many_unusable\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5cef240367bdec488e4b5f1dcbdc415dbcef43e1c2706f57a8bab10626309532": {
-    "text": "{\"questions\": [{\"question\": \"How is the total size of each shared catch-all file worked out?\", \"definition\": \"_worse_sizes\"}]}",
+  "5ceb33cea1698fe5af846a17dfddbf12b1ee265bbcbf2b84b3eb756cb12d20e7": {
+    "text": "{\"files\":[95,94,92,83,84,85,60,61]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5d194b81716b64e2db3feb737441f749c3c7977b3823c922aea2640f8db8b1a1": {
-    "text": "{\"question\": \"When I add a new part to my code, how does Seams decide what to call it, using my folder name and the kind of part I chose?\"}",
+  "5e456739a00471cbdbfc5de1183507ecf1bf9b49cb37039fc6b4ac82bb796af9": {
+    "text": "{\"question\": \"How does the tool work out when a name is too unclear to accept?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5df23bcd97c0e00747cc063cc3719328200cf8699231458a4ec27f0f2bbfe2d7": {
-    "text": "{\"files\":[69,70,71,72]}",
+  "5e9bef25a3cadcbe53494afdff43d2fda5eaebcfa9c7df2ffd88af6807924597": {
+    "text": "{\"files\":[50,44,48,43,45]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5e768d0dbe9e20e41f4e3e823d0d6dbe1c7447f8b780f4d1d5b6ac10032f292e": {
-    "text": "{\"questions\": [{\"question\": \"When a long file name is too wide for its row, how does the tool still keep the line count visible?\", \"definition\": \"_counted\"}]}",
+  "600249c99483a8bcb67c5f626ae4d106fa69f8678dbaef713be364fe16d4335a": {
+    "text": "{\"question\": \"How does the tool work out whether a file name is too general, like a helper or utilities file?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5f6ed7861c3193469ec9d25ac3dc1b19062faa2b9fe55ee7c75c90e32187b324": {
-    "text": "{\"files\":[76,75,80,79,74]}",
+  "60758177b0c31eb1eedaa9da17cfff6d722334d59dbe736863335e58f5838575": {
+    "text": "From the file list alone, I can't see how the fix works, only what each file is for. The likely place is `codeseams/planning/plan_cycles.py` (46), which reshapes planned groups \"so they add no import cycle and hold no tiny module, before a plan is written.\" Cycles are found by `codeseams/planning/module_cycles.py` (42), which uses graph searches over the planned modules. `codeseams/proving/proof_cycles.py` (54) checks the result after a move, so it detects cycles rather than fixing them.\n\nTo confirm the actual method, open `codeseams/planning/plan_cycles.py` first, then `module_cycles.py`.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "5ff2d4c8375685b293f0c7a2c39a9ff887c00e4f618ea3885c512361daab5cde": {
-    "text": "{\"question\": \"What happens to a chunk of this project that is only a few dozen rows long?\"}",
+  "60a6d5fcdae8adbfd252b1fb30680e0f12a66a8aa2e24f585a8f6b58642fb192": {
+    "text": "{\"files\":[31,27,55,14,43,57,47]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "6179f6dd4808213c4765bfafde8168b3524840821b37f741aaafdc024d4d8335": {
-    "text": "{\"questions\": [{\"question\": \"How does the tool decide whether a part of the project can be installed by itself, and what happens when it can't?\", \"definition\": \"alone_check\"}, {\"question\": \"How does the tool build the main package and confirm that every file of a moved part is still inside it?\", \"definition\": \"whole_check\"}]}",
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide whether a piece of the project can be installed on its own?\", \"definition\": \"alone_check\"}, {\"question\": \"What does the tool do to check that the main package still includes every file of a split-off part?\", \"definition\": \"whole_check\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "61e374801e3a5389130475944d9e9c10ae3c76d46eea1897dc98fb8d2381bbf6": {
-    "text": "{\"files\":[30,13,42,79,52]}",
+  "618854076e815e9c9ee6c52308456fa23d9913a5f7a8866d1d85c32f9c0523af": {
+    "text": "{\"question\": \"What happens if a package has no tests to check?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "620f2a5726e65c206258cb5ad6f877c0d395d291366cdebe9249dccdf14f2179": {
-    "text": "{\"question\": \"When a long file is too big to send all at once, how does the tool pick which parts to keep?\"}",
+  "6311a2d703d5aa134be092d26e5f4f687b9edbe99984a828b4292815d50fe8a7": {
+    "text": "{\"files\":[68,66,67,22,82,75,79,17,74,8]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "634d3800e52251187918a2ed5f0ad3eb3324b16522a7a67608854e882fe9c28a": {
-    "text": "{\"files\":[75,80,31,45,9]}",
+  "65b28bbd3711da9d9bcbd19421cbb6737204b67745c5aa146afe3977854ee1fd": {
+    "text": "{\"question\": \"When I move a function or class to another file, how does the tool make sure it still does the same thing afterward?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "63eea317da36d91f69d19d1ad8fb7d2cd710b994181a706f7fb0f48724128324": {
-    "text": "{\"question\": \"Which file is the largest one here, and how much of the total amount of content does it make up?\"}",
+  "669224b62d4b16321ded16966220da10673471e7dab957f5a7d66c13768ed46b": {
+    "text": "{\"question\": \"How does the tool spot a part whose files reach into the rest of the repo?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "674b2c888c29dbd474625da20f6c5d6b93477ead00b56df8e135b8b301526d0b": {
-    "text": "{\"files\":[88,78,77,74,70,69,73,68,62,64]}",
+  "66d2676184329ec07142ad28b62f8b484171eba5bc119241c629389dfab0c1a7": {
+    "text": "{\"question\": \"How does this tool show a developer how to add the new part to their own code?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "67a5fa267d16d3343ae343e52fea55d59c7587e7d0404bdc5791fdf0f62f4fb5": {
-    "text": "{\"questions\": [{\"question\": \"What happens when a package the install needs is not already stored on this machine?\", \"definition\": \"_checked\"}, {\"question\": \"How does the tool stop settings from the outside environment from pointing the install back at the project being checked?\", \"definition\": \"node_environment\"}]}",
+  "680a6828828a82a98eb8b5301a71413e128cf827173b5d3c807449058314c195": {
+    "text": "{\"files\":[41,45]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "693297541f0ec226b4c718190874f45ccc872f7653e2e99424618be048c62cfd": {
-    "text": "{\"files\":[76,77,81]}",
+  "6880992fb6f4103ad1864f3b009424fafb9828efdeb250322396c2df3c973514": {
+    "text": "{\"files\":[67,66,10,65,64,9]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "693cb5459d28c0f246cf5616f4caacd615add6c9859f145973cff59b4c46f207": {
-    "text": "{\"questions\": [{\"question\": \"When a long piece of code is too big to send in one go, how does the tool decide what to keep?\", \"definition\": \"outline\"}, {\"question\": \"How does the tool shorten a Python file when it is too long?\", \"definition\": \"_python_outline\"}, {\"question\": \"How does the tool shorten a JavaScript or TypeScript file when no line numbers are given?\", \"definition\": \"_script_outline\"}]}",
+  "68adc9cfbcbe896fc1f6a3a60b7cc6c17f65279fb57183eee2f3ea7b78b6317a": {
+    "text": "{\"question\": \"How does the tool decide whether a part of the code can be installed on its own?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "6ab9d0f21a2d2f25c755f36cc2a9745f660ccab09920a770b5aeb28151f1a877": {
-    "text": "I can't tell from the folder tree and one-line purposes alone. Those descriptions don't name a \"shared catch-all\" file, and I have no tool here to open the source and check.\n\nThe two most likely places are:\n\n- **`codeseams/scoring/screens.py`**: \"Count reading the way a person does it, one screen of code at a time.\" If a catch-all file's size is measured in screens, the calculation is probably here.\n- **`codeseams/scoring/score_sources.py`**: \"Read the Python, JavaScript and TypeScript files a guessing score draws questions from and counts lines in.\" If size means line counts, the totals are probably computed here.\n\n`codeseams/running/__init__.py` (\"What every command shares\") could also be the file you mean, but its description doesn't mention size.\n\nIf you tell me which file you mean, or paste its contents or the relevant function, I can explain how its total is worked out. Or, if you can run tools in this session, I can open `screens.py` and `score_sources.py` and trace the calculation.",
+  "6a2f7ce43b9eab9bd79043c6b503166336e73a7f55a8b7c45d52ab812ea39ff9": {
+    "text": "{\"files\":[84,85,83,82,77,73]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "6af8be27a126c159adba379024007028938a9d5501414d772266e172e46e6003": {
-    "text": "{\"questions\": [{\"question\": \"After a piece of code is moved to a new place, how does the tool confirm that anyone who imports it from the old place still gets the same thing?\", \"definition\": \"compare_imports\"}]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "6baef4b3002e939d5e01ce1c9c51fdec365d463d6e26b6e51650fba9a3041d20": {
-    "text": "{\"files\":[74,67,72,69,73]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "6bb926aedfb99eca234b67bada9ba08a685630da18d074f289ac2fb1d49e52c3": {
-    "text": "{\"question\": \"What does the report show when one piece of code is used by many other pieces?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "6d81cb7cce81f1626709c707a35ce32bd4e1169c0985881b525856bf589b88c6": {
-    "text": "{\"question\": \"After the tool changes where files are, how does it confirm that every link still goes to the right place?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "6dba56bc311101bb901b398968874cfa708dece50d6a7dd0b17babca94590ef9": {
-    "text": "From the file descriptions alone, I can't see the exact fields. I haven't opened the code, so this is inferred from one-line purposes.\n\n- **Usage per run:** `running/held.py` runs one command inside its limits and \"writes down what it used.\" That record is the most likely source of per-command usage data.\n- **Usage history:** `running/usage_report.py` shows the tokens Seams has used on the codebase \"by time, command and model,\" so the saved usage includes a timestamp, the command name, and the model.\n- **Log output:** `running/run_log.py` writes the run's log to stderr or a file, with every key hidden before a line is written. So the log is kept, but secrets are redacted.\n- **Cost estimates:** `running/asks.py` lists the model calls each command will make before they're sent, so an estimate may be stored alongside the actual usage.\n\nTo confirm the exact contents and where they are stored, read `running/held.py` and `running/usage_report.py`. I can do that if you give me access to read files.",
+    "text": "{\"questions\": [{\"question\": \"After code has been moved to a new place, how does the tool check that every name people used still points to the same thing?\", \"definition\": \"compare_imports\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "6e0ad4f661e95313a930a8d4a2db2e0b955323254dc9291774242aadbbb6e9bf": {
-    "text": "{\"questions\": [{\"question\": \"After a new package is made, how do I install it into my own checkout?\", \"definition\": \"_install_hint\"}, {\"question\": \"Why does the package-making check skip some checks when the package stays inside the main one?\", \"definition\": \"_NOT_FOR_BUNDLES\"}]}",
+    "text": "{\"questions\": [{\"question\": \"Why does the tool skip some of its checks when the new part is carried inside the main package?\", \"definition\": \"_NOT_FOR_BUNDLES\"}, {\"question\": \"How does the tool tell a developer to install the new part into their own project?\", \"definition\": \"_install_hint\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "6e4f254dd57fad4219de59102e894cc2b145e21f88f2e1f5f1777e21ddd6e262": {
-    "text": "{\"files\":[14,38,29,44,12]}",
+  "6f28b501707a222ae4fa8db8ffa014a47689a42bc3a58ba2ff762b2983e474c4": {
+    "text": "{\"question\": \"Can the tool reuse the ones it made on an earlier try, or does it always make new ones?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "70860750262e791721a97cb77e556689e201813456e5346f9116d3e93eb6e536": {
-    "text": "{\"files\":[73,47,74,68]}",
+  "6fba96b4bf857d21a8ed3cbe5bcf9f3ee183f314ce8aff0dc0b40de7b80cfcc7": {
+    "text": "{\"question\": \"How does the tool find imports that will stop working when a file becomes a folder of its own, and what does it suggest I do about them?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "70c2bb1ef89d686001502de77fa5849c0d2da70994a20120b877a03e2e825283": {
-    "text": "{\"files\":[36,37,27,38,35]}",
+  "705e06ce76042d2b229e870748cba22571e9db41602bede518999f3077fa658f": {
+    "text": "{\"files\":[73,80,86,74,67]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "70ec82c1ae1a06e1d962424f50ea7eb598bca6d3a8537731983888ea5bba04fe": {
-    "text": "{\"questions\": [{\"question\": \"What happens when two groups of code end up needing each other in a loop?\", \"definition\": \"_break_cycles\"}, {\"question\": \"What happens to a group that holds fewer than ten lines of code?\", \"definition\": \"_fold_tiny\"}, {\"question\": \"How does the tool choose which neighbouring group a tiny group gets joined to?\", \"definition\": \"_closest\"}]}",
+  "707edfc4cf81d8055f2e4283f212f98fcf2bfd4b3505d50e89baab3caddc358f": {
+    "text": "{\"question\": \"When a new set of files starts importing each other in a circle, how does the tool find the one import line that set it off?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "71c21af4fa6d7ec9f87dd30d5a7aa39c174952beadb1be6cf5c9fe7ba5023c00": {
-    "text": "{\"questions\": [{\"question\": \"When a folder has too many files to read at once, does the tool just leave them alone, or does it suggest splitting them up?\", \"definition\": \"CROWDED\"}, {\"question\": \"What happens when a group of files is almost small enough to stand as its own folder?\", \"definition\": \"NEARLY\"}, {\"question\": \"Can the tool move files around without asking an AI model, and does it refuse to move them when the project has unsaved changes?\", \"definition\": \"_not_ready\"}]}",
+  "71782272d5fa1caa000079d03a82e03bbba6bbd0a1c938aa7b900fb0800a3dc6": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool spot modules that depend on each other in a loop, and which of those loops were already there before the new code?\", \"definition\": \"import_cycles\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "7222888bc1a518b82db33b32f92652c2421dc9ea56758b82705f71a0740d6734": {
-    "text": "{\"question\": \"When a program brings in outside pieces, will the tool still spot them if the bringing-in happens partway down a section, not at the top?\"}",
+  "71d5a0dca5e2a866d63ea19ead78312a7119a742df0ed19154ada81735419e9a": {
+    "text": "{\"question\": \"How does the tool figure out which parts of a project should go together in one new file?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "72c2fd243e1058212eae9261aab50d2c503b742dc458571615af92a24bf0bc0f": {
-    "text": "{\"files\":[68,74,73,78,21]}",
+  "7369d258ac123ef92bd17b1e9da59f791ef8d7c5c72c5c29dedefdcd8466e909": {
+    "text": "{\"files\":[80,86,47,32,10,66,56,59,63,35]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "73547dabd448c7e946db2417e9ac8711dae3694f48a71c73d42d8fec996f788a": {
-    "text": "{\"questions\": [{\"question\": \"What happens if I try to turn a module into a package while the new name is already in use or the file would be a problem?\", \"definition\": \"_clash\"}, {\"question\": \"How does Seams work out the name a new package gets from my project and the module I picked?\", \"definition\": \"_names\"}]}",
+  "7401d06eb024dbb77c347bfcc80b903f1ddbeecdd93192ab5a09a7c1dc6efab9": {
+    "text": "{\"question\": \"How many of the items does the tool hold back to use for the final grade?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "73690456e11eb901486ee4d1e0461e56ee8cb5b6ad7199d1b828c6b46e15eda6": {
-    "text": "I can't answer this from the code. I don't have file-reading tools in this session, and the file list only gives one-line purposes, not behavior. So I can't tell you what the tool does on an unreadable file or a syntax error without guessing.\n\nThe descriptions point to these files as the likely places to check:\n\n- `codeseams/source_files.py` finds the files Seams scans, so it may decide what happens to unreadable files first.\n- `codeseams/proving/proof_trees.py` compares syntax trees of moved definitions, so it would hit a parse error if a file doesn't parse.\n- `codeseams/untangling/untangle_measure.py` and `codeseams/scoring/structure.py` both read Python, JavaScript and TypeScript files for metrics, so they may handle parse failures too.\n- `codeseams/exits.py` defines the exit codes. The project's AGENTS.md says exit 2 means \"broken config or tool\" and exit 1 means \"problems found,\" so the answer probably depends on whether a bad file counts as a tool failure or a finding. That's an inference from the docs, not something I've verified.\n\nTo get a confirmed answer, grep `src/codeseams/` for `SyntaxError`, `OSError`, `UnicodeDecodeError` and `except` to see where failures are caught and what they return. If you give me read access, I can trace the exact paths and cite `file:line`.",
+  "750ddf5262fb7a7ef335bf327f94a09a44766d581c2889f06682fa51f5089803": {
+    "text": "From the one-line file descriptions alone, I can't confirm the exact behavior. I haven't opened the code.\n\n**What the finished page shows:** `codeseams/scoring/html_report.py` writes \"the score, the worst questions, the structure facts and the models behind them\" to one shareable HTML file. The text renderer, `score_text.py`, prints the structure facts and score, and `score_cli.py` can output the HTML report.\n\n**With no model set up:** The descriptions point to three relevant files, but none says what the page shows in that case:\n- `codeseams/model_commands/local_model.py` looks for a model server already running on the machine, so a first run can work without settings.\n- `codeseams/scoring/answer_rules.py` includes \"the stop when a model gives no answer at all,\" which suggests the scoring run halts rather than producing a score.\n- `codeseams/model_commands/models_cli.py` runs `seams models test`, which is probably where to check whether a model is usable.\n\nMy guess is that a missing model stops the scoring run before any page is written. To confirm, I'd need to read `answer_rules.py`, `score.py` and `html_report.py`. I have no file-reading tools in this session, so I can't do that myself. If you share those files, or let me read them, I can give you a checked answer.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "74107fa8f7cc93a24687e6a1cc2c0404c4d094ae192ab5ce0de7ae9d850c3e80": {
-    "text": "{\"question\": \"When the test run's temporary workspace is set up, and then the setup step errors, the tests fail, or the time limit is hit, what gets cleaned up and what gets left behind?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "75a45e2788519f4c251d24a53664b68e7b0f4390a7b46f9b7383f74f606c7e48": {
-    "text": "I can't open the code from here, so this is an inference from the one-line file purposes. Please check it against the files before relying on it.\n\n- **Saved record:** `scoring/baseline.py` saves today's problems and the models that scored them to `.seams/baseline.json`, and compares later code with that record. The new-versus-fixed decision most likely happens there.\n- **Comparison on check:** `scoring/baseline_check.py` runs the same rules as `seams check` against that saved baseline. A problem in the current tree that isn't in the baseline would count as new.\n- **Fixed findings:** a baseline problem that no longer appears in the tree is probably the \"fixed\" group. The descriptions don't say so directly.\n- **HTML report:** `scoring/html_report.py` writes the score, the worst questions, the structure facts and the models to one HTML file. It doesn't appear to do the comparison.\n\nThe descriptions don't say how a finding is matched across runs: by file path, rule, line number, or a content hash. That choice matters. If findings are keyed by line number, an unrelated edit above a problem could make it look new and the old copy look fixed. `baseline.py` should show the key and the function that diffs the two sets. `baseline_check.py` should show how it reads the saved file. `scoring/baseline_cli.py` lists the commands and exit codes.\n\nIf you paste those two files, I can trace the matching logic exactly.",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "7608b0b38147b223824faaf910e5e85c6c18b7c2428c0fae6ee97d6052b0e83b": {
-    "text": "{\"questions\": [{\"question\": \"How does the tool decide which pieces of code belong together when they use each other or start with the same word?\", \"definition\": \"_joined\"}, {\"question\": \"What happens when two groups of code each need the other one before they can work?\", \"definition\": \"_join_loops\"}]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "76cfa7fe5923f016f8c2e70569a33f1432b632ef19d6abdcb54ec3bcdcfcf86a": {
-    "text": "{\"question\": \"How does the approach make sure the new files will not depend on each other in a circle?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "785fac257645f43b94065ee54ffa2ef06289e80fea007b3beced7e497a7e4f32": {
-    "text": "{\"files\":[74,69,73,68,77,67,72]}",
+  "7741f27a3a49505927b45031110b249d44805ec524aa446790244946d2badec7": {
+    "text": "{\"question\": \"What happens if the AI model stops responding or its service breaks partway through a job?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "788216da0f7109746c4a328f49d5c102149b7d4207b164c63f7521603c7d3bf6": {
-    "text": "{\"questions\": [{\"question\": \"Does making a new package ever reach out to the internet to download anything?\", \"definition\": \"_lock\"}]}",
+    "text": "{\"questions\": [{\"question\": \"When the tool updates the project's dependency list, does it contact the internet for package data?\", \"definition\": \"_lock\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "7934d80ce05b14530f6215cff804d875d76e442888a870c7686120a6d5b8853c": {
+    "text": "{\"files\":[4,7,67,6,13,36,52,5]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "7b6d6cd7ff24f7df7c0fba595344d1dc2d89e5bb94fbf03f79fd6321beb3c51c": {
-    "text": "{\"questions\": [{\"question\": \"How does the tool decide whether a file is too long?\", \"definition\": \"_file_list\"}, {\"question\": \"How does the tool count how tangled a function is, giving extra points for each layer of nested decisions?\", \"definition\": \"cognitive_complexity\"}, {\"question\": \"How does the tool figure out which functions sit inside a class or inside another function, and what names it gives them?\", \"definition\": \"_function_nodes\"}, {\"question\": \"What does the tool report about the biggest file in the project, including its share of all the code?\", \"definition\": \"_largest\"}, {\"question\": \"How does the tool handle a file it cannot read or that has broken syntax?\", \"definition\": \"_file_fact\"}]}",
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide how many lines a file has, and what happens to files it can't read?\", \"definition\": \"_file_fact\"}, {\"question\": \"How does the tool work out how hard a function is to follow, counting its loops, branches and repeated calls to itself?\", \"definition\": \"cognitive_complexity\"}, {\"question\": \"Where does the tool find the list of functions and methods inside a file, including ones that sit inside classes?\", \"definition\": \"function_nodes\"}, {\"question\": \"How does the tool build its overall report of file sizes, long functions and files that are missing a purpose note?\", \"definition\": \"collect_facts\"}, {\"question\": \"How does the tool decide whether a file's name is too vague, like a generic helper or utils file?\", \"definition\": \"VAGUE_NAMES\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "7bfbb7b881250dd7b0fd7ed7d87b23c5b67c92efa9dcfa74dadf1bfa1bdfeb28": {
-    "text": "{\"question\": \"If I haven't picked a model yet, how does the tool find one already on my computer?\"}",
+  "7bf181bbaaf88ccf9997eb8b05ff46b091ba48aa8457d9c3ebe9938f44a64c67": {
+    "text": "{\"files\":[71,78,67,49]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "7d57523640af9dd08e6fee21b00aa167029f9934b34a16a237a3c057eab47347": {
-    "text": "{\"question\": \"What happens when two sets of files each need the other one to be finished before either can run?\"}",
+  "7c242e1a5da275c68ef8ed0a206bf89545f394fe16909be57be27ed2d45eb6b1": {
+    "text": "{\"question\": \"What happens if a repo already has a different tool for handling its install files?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "7e24d84eb997e1ee7849cf8a1aa9ae21efc0516476072aed26c55cee7233f6c4": {
-    "text": "{\"files\":[78,77,74,73,68,75,76]}",
+  "7ca10cf92100beb04522d16b7fcf15a65096067cde1383c24344ac76ff5cb13e": {
+    "text": "{\"questions\": [{\"question\": \"Before it sends any requests, how does it work out how large each question-writing request will be?\", \"definition\": \"question_asks\"}, {\"question\": \"When it reruns with questions saved from an earlier run, which requests does it still need to send?\", \"definition\": \"score_asks\"}, {\"question\": \"How does it estimate the size of the requests where a model picks the likely answer for each question?\", \"definition\": \"guess_asks\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "7e4b7e21c543577b57c6d055b5126ee372487b96dc366d13ec9b8c210b283ca8": {
-    "text": "{\"files\":[21,71,19,18,8,10]}",
+  "7d689e532e1ab84e0f16d8933b738ebf68093c00ff43104574ca816cd1ead347": {
+    "text": "{\"question\": \"What happens if a folder of JavaScript or TypeScript files is on a computer that doesn't have Node.js installed?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "814a164d071864be41acc9af425923a89b91cd75e7b633a128a9b3f889b372b6": {
-    "text": "{\"question\": \"What happens if the repo's own tests and lint already fail before I make any edits?\"}",
+  "7e57033546e673b21a2331bd8273c720d8de9af6a43b596168649bdda247ca77": {
+    "text": "{\"questions\": [{\"question\": \"Can I trust the predicted score if the guess model was tested and failed its last check?\", \"definition\": \"prediction_reliable\"}, {\"question\": \"Will a plan I wrote by hand be rejected before it gets saved if it has problems with the code?\", \"definition\": \"passes_own_check\"}, {\"question\": \"How do I see my planned layout next to today's layout along with the predicted score?\", \"definition\": \"report_plan\"}, {\"question\": \"How does a fresh plan get turned into the pieces that the check and the prediction read?\", \"definition\": \"_plan_modules\"}, {\"question\": \"What happens when a name in my plan is too vague to use?\", \"definition\": \"_plan_refusals\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "8395cb79f72d733743474e98a260fa989f85acd32e6986668ce137d4eefbd112": {
-    "text": "I can't open files in this session, so this is inferred from the one-line file purposes, not from reading the code.\n\nThe most likely mechanism is in `codeseams/scoring/saved_questions.py`. Its purpose line says it saves the written questions and today's guesses in `.seams`, and reads them back \"while they still match the code.\" So when the source hasn't changed, Seams should reuse the saved guesses instead of asking a model again. The \"still match\" check is probably a fingerprint of the source files, but the exact method is unconfirmed.\n\nTwo files likely support this:\n- `codeseams/scoring/score.py` asks the models and computes the score. It presumably checks the saved guesses before asking.\n- `codeseams/running/asks.py` lists the model calls a command is about to make, so reused guesses may be left out of that list before any call is sent.\n\nTo confirm, open `saved_questions.py` and look for the function that compares the stored fingerprint to the current files. Then check the call site in `score.py` to see whether a cache hit skips the model call entirely.",
+  "7fde037cfec5f81b764a472a4564040fe6e9865cfcf33d057d7df9a99be53fff": {
+    "text": "{\"files\":[8,10,66,67,68]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "86bda2a305ddb531c0c1df908f63c07ad02c2acc67f722d0db9c987dc0950c17": {
-    "text": "{\"questions\": [{\"question\": \"What happens when someone asks Seams to check whether its model is trustworthy, and the model picks the wrong order?\", \"definition\": \"run_models_test\"}, {\"question\": \"How can I see which AI model connections Seams can use, and which ones failed to load?\", \"definition\": \"run_models_list\"}, {\"question\": \"Why does Seams refuse to list providers when two of them share the same name?\", \"definition\": \"_duplicates\"}, {\"question\": \"How does Seams pick which model to use for guessing, if I haven't set one myself?\", \"definition\": \"_guess_config\"}, {\"question\": \"How does Seams choose between the TypeScript and Python sample when I don't specify one?\", \"definition\": \"_language\"}, {\"question\": \"What does Seams save when the model gets the order wrong, so it remembers the failed test?\", \"definition\": \"_entry\"}, {\"question\": \"What does Seams show me after a model test, in plain text or as data?\", \"definition\": \"_show\"}, {\"question\": \"What warning does Seams show when planning if the model has been marked as untrustworthy?\", \"definition\": \"plan_warning\"}]}",
+  "839cb1470249501b3fe43a21c2a82973db2b655b0c1f8d00b42de3ad92016356": {
+    "text": "I haven't opened the source, so this is inferred from the file list and `AGENTS.md`. Please check the exact call chain in `cli.py` before relying on it.\n\n**Startup**\n\n1. There are two entry points:\n   - `seams`, the console script from `pyproject.toml`, which calls into `codeseams/cli.py`.\n   - `python -m codeseams`, which runs `codeseams/__main__.py` and hands off to the same CLI.\n2. `codeseams/cli.py` is the dispatcher. It reads the command from `cli_options.py`, which defines every command, its options and its help text.\n3. The chosen command runs inside the shared limits in `running/held.py`. That module records what the run used and stops it cleanly if a limit is reached. Logs go to stderr or a file through `running/run_log.py`.\n4. The npm package bundles the Python core into one executable, so an npm user goes through the same path.\n\n**What it hands back**\n\nThe process exits with one of four codes, defined in `codeseams/exits.py` and documented in `docs/COMMANDS.md`:\n\n- `0`: clean, no problems found.\n- `1`: problems found.\n- `2`: broken config or tool.\n- `3`: stopped at the `--max-cost` cap.\n\nAlong the way, `running/usage_report.py` keeps a record of token use, which `seams usage` reports by time, command and model.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "87b6792f757d6ad3e1bf357038bffa5a30bed982bf0a334296bd487aff1920c6": {
-    "text": "I can't open the code in this turn, so this answer is inferred from the file names and one-line purposes in your listing. Please check it against the code before relying on it.\n\nMost likely, the answer depends on where the problem is caught:\n\n1. **Before anything moves:** `packaging/package_js_spec.py` works out what making the candidate a package will do. A CommonJS file that can't hand its names on one at a time is probably flagged here, and the run is refused before any file changes. The same kind of check is likely in `packaging/package_spec.py` for Python.\n\n2. **If it goes ahead anyway:** `packaging/package_js_make.py` and `packaging/package_js_files.py` write the new package's `package.json`, index file and the shim at the old path. A shim that can't re-export names one at a time would probably have to re-export the whole module object in one piece, not each name.\n\n3. **The proof:** `proving/proof_js.py` checks that old imports still resolve and that no new cycle appears. `proving/standalone_npm.py` packs the package, installs it alone in an empty project and runs its tests. If a name went missing, these steps should fail and the change should not be kept.\n\nIf you want, I can read `package_js_spec.py`, `package_js_files.py` and `proof_js.py` to confirm which of these happens and what the shim looks like.",
+  "862375fc3db667743d0215481f726fe4e58783696ad2983cb06cf2d22c2ed143": {
+    "text": "Based only on the file list, the log writer is the part that handles keys. `running/run_log.py` is described as writing the run's log \"with every key hidden before a line is written.\" So log lines should not contain your keys. `running/console.py` decides where output and errors go.\n\nThe descriptions don't say whether that hiding covers everything Seams prints. Other outputs may not be filtered: the text and JSON results from `scoring/score_text.py` and `scoring/score_cli.py`, the shareable HTML report in `scoring/html_report.py`, and the saved files in `.seams/` such as `baseline.json` and the saved questions. I also can't tell from the list how the filter finds a key.\n\nI can't read the code in this session, so this is from the one-line descriptions, not the implementation. If you want a firm answer, I can check `run_log.py` for the masking rule and search the report and output paths for any place a key could leak.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "8a0a8aab67381d8be9a8acd0ee4396096ceb8526ab98b11baffd8529175e967a": {
-    "text": "{\"questions\": [{\"question\": \"When a new package is set up, how does it decide which names other code is allowed to import, and how does it keep type-only names separate from ordinary ones?\", \"definition\": \"index_text\"}]}",
+    "text": "{\"questions\": [{\"question\": \"When the code is built, which ending does a TypeScript source file with a .ts ending get?\", \"definition\": \"_RUNTIME\"}, {\"question\": \"How does the code write the path one file uses to reach another file, in the style the project asks for?\", \"definition\": \"spell\"}, {\"question\": \"What settings text does a new package get, including its name, starting version, entry point and dependencies?\", \"definition\": \"manifest_text\"}, {\"question\": \"What does the main entry text of a new package list, and how does it mark type-only names?\", \"definition\": \"index_text\"}, {\"question\": \"What does a leftover old file contain so that imports from before the move still work?\", \"definition\": \"shim_text\"}, {\"question\": \"What message does each leftover old name carry about where it went?\", \"definition\": \"_moved_note\"}, {\"question\": \"What does the documentation text of a new package say about its purpose, when to use it and its public names?\", \"definition\": \"readme_text\"}, {\"question\": \"What sample line shows a reader how to import a new package?\", \"definition\": \"_example\"}, {\"question\": \"How does a package name such as one with a scope and dashes turn into a plain variable-style name?\", \"definition\": \"_identifier\"}, {\"question\": \"How does a list of names get joined into readable words with commas and a final \\\"and\\\"?\", \"definition\": \"_listed\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "8aa8c416db82fd979522ae95d251e73caa6122a73aba62cb10fe493364d0f75a": {
-    "text": "I can't tell from the file list alone. The one-line descriptions don't say how Seams handles duplicate names, and I can't open the files to check.\n\nThe likeliest places to look are:\n\n- `untangling/untangle_measure.py` (line 88): finds every function in one file with its line range, complexity, and length. If it records line ranges, it may tell same-named functions apart by position rather than by name.\n- `untangling/untangle_target.py` (line 89): finds the one function that `untange` splits and puts the rewrite back into the file text. It has to pick one function out of several, so it probably uses the same position-based identity.\n- `proving/proof_trees.py` (line 58): compares the syntax tree of each moved definition before and after a move. It would need a stable key per definition, which may be the name, the position, or both.\n\nTo confirm, read `untangle_measure.py` first, then `untangle_target.py`. If you want me to check, I need file access, or you can paste the relevant functions here.",
+  "8b9f32a828f23c192a7102556cb3330309a33a97d9f882c5e8af909126e4ceee": {
+    "text": "{\"question\": \"Once the check is done, how does it figure out how long the whole thing took, and how much of that time was spent waiting for the AI model to reply?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "8df5f5b41da0908ace53746c0f0079401619188a59fb660167bb44bd6dd3729f": {
-    "text": "{\"files\":[40]}",
+  "8ea39c2d2d27849f5ecce75e34a333d7cc2ee4870b20d639cedc85ebb7e59f42": {
+    "text": "{\"question\": \"When the tool sets up a new part, how does it decide which range of allowed releases to use for each outside package that part needs?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "8f16ce329326fc416b532938f94267aa8e2313a54c2604074a91b39cc09084e1": {
-    "text": "The one-line descriptions don't say what the tool returns, and I can't open the files here to check.\n\nThe closest match is `codeseams/scoring/structure_js.py`, described as \"Read JavaScript and TypeScript files into structure facts through the Node helper.\" By that description, it would give back model-free structure facts for each JavaScript and TypeScript file it reads. `codeseams/scoring/score_js.py` is the other likely candidate, since it reads those files for the guessing score, but its description doesn't say what comes back.\n\nTo confirm the exact return shape, I'd need to open `structure_js.py` and `score_js.py`. I can do that if you want.",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "90244f41afd985689dba0e737b59b485fdbfcc1308153280c8891c99af98905e": {
-    "text": "Based on the file descriptions in the tree, Seams declines a split for one of these reasons. I could only read the one-line summaries, not the code, so the exact checks and messages are unverified. `codeseams/split_run/run.py` is the place to confirm them.\n\n- **The file can't be split.** `split_run/run.py` first says why a file can or can't be split, and only then splits it.\n- **The split would change tests.** `run.py` allows no test edits, so a split that needs them is refused.\n- **The proof fails.** `proving/proof.py` runs five checks before and after the move. They compare syntax trees (`proof_trees.py`), confirm old import paths still resolve (`proof_imports.py`), look for new import cycles (`proof_cycles.py`), test a standalone install (`proof_standalone.py`), and run the developer's proof commands (`proof_commands.py`). If a check fails, the move is not kept.\n- **Only one function is changed.** For function-level splits, `untangling/untangle.py` keeps a split only if it stays within budget and the tests and output are unchanged. It also works on one function at a time, which `untangle_target.py` selects.\n- **The start is unsafe.** `applying/apply.py` refuses an unsafe starting state before it moves any code. `split_run` probably does the same, but I can't confirm that from the descriptions.\n- **The cost cap is reached.** Commands stop with exit code 3 at `--max-cost`. This is a stop partway through, not a refusal up front.\n\nExit codes 1 and 2 are also relevant. Code 1 means problems were found, and code 2 means a broken config or tool. Check `docs/COMMANDS.md` to see which one a declined split returns.",
+  "8fd748f80e31e4797a4d688a4a714610b6dd321bad62c6d01ad0ecfa073b8478": {
+    "text": "{\"question\": \"What happens to a Python file when it gets too long, and how does it keep its classes and functions in order?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "90f27b0a6ab0087a6cc6b7fb3230afef6d11601d580d9f033d726ec4d6409679": {
-    "text": "{\"questions\": [{\"question\": \"If I haven't set up a model, how does the tool find one already running on my computer?\", \"definition\": \"find_local_model\"}]}",
+    "text": "{\"questions\": [{\"question\": \"How does the tool pick an AI model when I haven't set one up myself?\", \"definition\": \"find_local_model\"}, {\"question\": \"What happens if the model server on my computer doesn't reply quickly?\", \"definition\": \"PROBE_SECONDS\"}, {\"question\": \"Which local program does the tool check first for a model, and which one second?\", \"definition\": \"OLLAMA_URL\"}, {\"question\": \"What message do I get if no model is found at all?\", \"definition\": \"NO_MODEL_HINT\"}, {\"question\": \"Does the tool skip models meant only for turning text into numbers, like search embeddings?\", \"definition\": \"_first_chat_model\"}, {\"question\": \"How does the tool name the local server it found when it tells me about it?\", \"definition\": \"_place\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "91fe0a031d5d3d458516a046d3aaad14dc81315239a151e940fef8d1dfe3caeb": {
-    "text": "{\"files\":[89,86,88,84,85,58,50,53,30,39,40]}",
+  "9142983b95a9efc83a7fd95db202b18315477ec07d014b023a19d14c1541234f": {
+    "text": "{\"files\":[78,76,77,49]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "922d312e0709cc87e92be9d6142ef6a74703e509481df070d98f7b6cdcec0b59": {
-    "text": "{\"files\":[47,8,74,68]}",
+  "93229bad3a3da3d65c0aa9094aaf028fcb1cd3bbe093325c867f543d1e2a73d8": {
+    "text": "{\"question\": \"What happens if my computer doesn't have the JavaScript runtime installed, so the helper can't start?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "93b7f17e81382eec79d2558ed3c417d08228e1f93aa836af26147b8bad1c6fa3": {
-    "text": "{\"question\": \"How does the tool pick the name for a new part, and will it halt if a part with that name is already in place?\"}",
+  "937b90b5b0ad8d1e8d0f5367a25c44e8076f330d1924507819144f4a738c6dbc": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide which file each piece of code should move into, before anything on disk changes?\", \"definition\": \"planned_layout\"}, {\"question\": \"How does the tool guess the answers for today's layout without asking the model again and again?\", \"definition\": \"current_guesses\"}, {\"question\": \"How does the tool turn the two sets of results into one trustworthy number, and how sure is it of that number?\", \"definition\": \"gap_interval\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "946f282d62fc9ba2e62fb3fe01f799a23b79baca6b45757fe92d7574d813ef46": {
-    "text": "{\"files\":[1]}",
+  "93edeb51168a6d85bf5e3c86d7b9999d400e79cfb5e76d402fe829ffb6b93af7": {
+    "text": "{\"question\": \"How long can a part's description be, and what kinds of text does the checker turn away?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "984ed1a4d0c493c47be9712f9946f73ec9656afcf1b86ffa1d83bb4dd8905b16": {
-    "text": "{\"files\":[8,89,88,4,33,85,86,87,62,64]}",
+  "944aa68c065c2980d63b218138e12dc703f3621b42d2ba63bad030d977de20c2": {
+    "text": "{\"question\": \"How does the tool figure out why a file has to stay where it is? It looks at the file itself and at everything outside the Python part of the project.\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "98e0c822af033743abcfa06023cca5ec08c6766bde3a81344ddb6144b1d3f6a8": {
-    "text": "{\"question\": \"What happens when a package this tool needs is not already stored on this machine?\"}",
+  "954c85786d51a3eecf1d45a159e673092bd380628aadf27c64c517074e8f3aa4": {
+    "text": "{\"question\": \"What happens to a file that a setup or test command runs by its path, such as a setup script?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "98f81c21e50863c5af1c5b564bca13f2b2a2058ffd31937381dc26e3d6c7a98e": {
-    "text": "{\"files\":[36,37,35,26,38]}",
+  "959d13f2a09ab11f56dc0fbe01cffa8b6ecc073ebe62c754582ae5ead66d1cfb": {
+    "text": "{\"question\": \"When the tool updates the list of dependencies, does it connect to the internet to get details about the packages?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "9bb39df1fac8abb152112e2af7166bcab19369ddb159e70d764164f92df250a8": {
-    "text": "{\"questions\": [{\"question\": \"When a file is in a folder that is moving, how does the tool decide whether it is safe to move it?\", \"definition\": \"_held\"}, {\"question\": \"How does the tool build the list of moves for all the folders it was asked to change?\", \"definition\": \"plan_folders\"}, {\"question\": \"After the tool moves files, how does it check that the result still points where it should?\", \"definition\": \"_only_paths\"}]}",
+  "95cf314de35a7ce53170cc0de9e53e09040e574c6c5b860fc3089d4cce0d9570": {
+    "text": "{\"question\": \"What happens when the suggested name for a part matches a name already taken by a different part?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "9ecb48d47e5c994651466a1fff743e828adbb1cff27df129b213133506e7f960": {
-    "text": "{\"question\": \"What happens if no test covers the function, and no other safeguard is in place to confirm that a split is safe?\"}",
+  "96c4a6a161cee40202a8c36381d9aec4995a86f6160ffe0a1a3d202161dab623": {
+    "text": "{\"question\": \"How does the tool decide that some pieces of this project belong together and should stay in the same set?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "9f9b37d07a34d51a00614ad6b350149b4245c2db5847948176bf810b01cc12be": {
-    "text": "Probably, but I can't confirm the exact flags from here. I only have the file tree and one-line purposes, not the code or `docs/COMMANDS.md`.\n\n- **Pre-run size check:** `codeseams/running/asks.py` lists the model calls a command is about to make, so their size is known before any is sent. That's the most likely place to see an estimate before a run. Check `docs/COMMANDS.md` or `seams --help` for the command that shows it.\n- **Hard cap:** `--max-cost` stops a run at a set cost and exits with code 3. It limits spending rather than predicting it, but it keeps a run from going past what you set.\n- **Past usage:** `seams usage` (`codeseams/running/usage_report.py`) shows the tokens Seams has already used on this codebase, by time, command, and model. Use it to judge how big a run is likely to be.\n\nIf you tell me which command you're planning to run, I can check the code for the pre-run estimate.",
+  "96ffe308c700aea2a0a87cf6880fded230fe29b3c16603a8c89bc41b98e116f2": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide which parts of the project could be split off on their own?\", \"definition\": \"find_packages\"}, {\"question\": \"How does it tell a part worth splitting off apart from one too thin to be worth it?\", \"definition\": \"select\"}, {\"question\": \"How does it list every chunk of code that counts as a separate unit, including folders that have an entry file?\", \"definition\": \"units\"}, {\"question\": \"How does it work out what each chunk needs and how the rest of the project uses it?\", \"definition\": \"gather\"}, {\"question\": \"Which file should be suggested as the best home for a thin chunk that is being folded into another part?\", \"definition\": \"merge_target\"}, {\"question\": \"How does it sort the results so the biggest chunks come first?\", \"definition\": \"by_lines\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "a04910cc244b4a0bfd99983c168d544e6a4720f717330914759b32a2c92416a2": {
-    "text": "{\"question\": \"How does this tool figure out whether to show a pass or a fail?\"}",
+  "975762997bd757d9d1c6699e6b73fb86338f59322e4fc0f5693f5e0391602478": {
+    "text": "{\"files\":[95,94,92,91,88,87,81,78,77,65]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "a2b9a939c469ed4dc4e8482754831c5c41714c535d4d021ee77ad3a6bf00c7a0": {
-    "text": "{\"question\": \"When a folder has too many files to open at once, does the tool just skip them, or does it suggest splitting them into smaller groups?\"}",
+  "97dc54bf0fa3fc38d351ebd8631d82164fc90081a7d0ce4c362004517ecfa270": {
+    "text": "{\"files\":[50,44,48,20]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "a2e0fa24c5c4dcc5198f405aa9576ca702c9a2850b661ad36260e4d55203350a": {
-    "text": "{\"files\":[74,68,63,64,67]}",
+  "98b62a48bb4d1eb99e5aed97fe99d43009d2632e834a11850b3293ba2bad8371": {
+    "text": "{\"files\":[46,42,43]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "a8933db67d0f691bda767da0e0fc23dc86da51087a9a6d87def29879106419e9": {
-    "text": "{\"question\": \"What happens when a set of files is almost small enough to be its own folder?\"}",
+  "9b50e0203827fd8760e0743db1f5e80dcd0979784108958aade52c97980ad9a8": {
+    "text": "I can't open the code from here, so this is inferred from the one-line file purposes, not verified.\n\nLikely path:\n\n- **`running/held.py`** runs each command inside its limits and \"stops it cleanly when a limit is reached.\" An unexpected exception probably passes through this wrapper, which would be the natural place to catch it and record what happened.\n- **`running/run_log.py`** writes the run's log to stderr or a file, with keys hidden. A bug's traceback would probably go there.\n- **`running/console.py`** says \"where its errors go and why it stopped,\" so it likely prints the final message to the user.\n- **`exits.py`** defines the shared exit codes. `AGENTS.md` lists 0 (clean), 1 (problems found), 2 (broken config or tool), and 3 (stopped at `--max-cost`). An internal bug most likely maps to 2, but I can't confirm that from here.\n\nTo settle it, read `running/held.py` and `exits.py`, looking for a broad `except` and the code that picks the exit code. Tell me if you want me to check those files in a session where I can read them.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "aa7f65361abc4a5feb26c053c5d94b85e1cf2ceac226ee24058dac32277e8350": {
-    "text": "{\"question\": \"How does the tool figure out which parts should be grouped together when they call each other or share a starting name?\"}",
+  "9bd5c1d48f213dd387db36094ef3f4d4a6eb44ec0f3f439fc82e7ce9cd02d8ab": {
+    "text": "{\"files\":[78,76,77,71,81]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "aab5ef5e88dd487e1b3a1081b6a1e0be5643c4e6e6845d26ea586600aed072ab": {
-    "text": "{\"question\": \"Which source files does the scan pick up, and does it skip the files that Git is set to ignore?\"}",
+  "9d1b81d3d42b71a5894305ae96a1725e1fd33773f724837103d11e39b8fc8007": {
+    "text": "{\"question\": \"What stops the tool from altering a program when no test confirms that it still acts the same as before?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "ac18394d33507e561e2de5909c35db08590c8a2fe840c97215bae11b4106d4ad": {
-    "text": "{\"question\": \"How does the tool that checks a package's imports notice when it pulls in files from other folders in the project?\"}",
+  "9de4d29473ef46d5854317759ce28a1fb6bf4f94e1c66769b76c618d7675dc77": {
+    "text": "{\"questions\": [{\"question\": \"When I move a function or class to another file, how does the tool check that its code still means the same thing afterward?\", \"definition\": \"compare_trees\"}, {\"question\": \"How does the tool record what each piece of code looks like before a move, so it has something to check against later?\", \"definition\": \"tree_snapshot\"}, {\"question\": \"How does the tool find every named thing a file sets up at its top level, including ones tucked inside if, try, or with blocks?\", \"definition\": \"_definitions\"}, {\"question\": \"What happens if a file has a syntax error or can't be read when the tool looks for its names?\", \"definition\": \"defined_names\"}, {\"question\": \"How does the tool get a clean, separate copy of a piece of code so that rewriting it doesn't change the original file?\", \"definition\": \"_copy\"}, {\"question\": \"When the tool reports a problem, how does it word the reason for a moved piece of code that doesn't match?\", \"definition\": \"_difference\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "ac862a70df7e65e121ebb9c63ffb0497f532b7b90dfe6318b498b3399cd83334": {
-    "text": "{\"question\": \"Where do I pick which AI model the tool runs with?\"}",
+  "9ee7dd9006e9e286a9c72528969951eceb2c541fafdca26aa6937b90f99d53d4": {
+    "text": "{\"files\":[81,83,85]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "ad2b82f1238350c1ab41f3fd3fef16c8e5dafa2a9753109f18f3eaa550dd45a7": {
-    "text": "{\"question\": \"How does the tool figure out which findings are new since the last saved report, and which older findings have been fixed?\"}",
+  "a0ab65a1f4d02e55cc4174d8560a9a98813b6b7b47c4b2e1e43c23e52f73302e": {
+    "text": "{\"files\":[39,27,31,38,35,29,67,65]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "aeda499b2231ffed845d3e51ca210433c425566c0a277095a23d803bbedb1481": {
-    "text": "{\"question\": \"How does the tool keep a question from revealing names that are taken from the source files?\"}",
+  "a0c338d9506ce031804a5135087acdd0a91a5f4cd811c2d053c54156a871f187": {
+    "text": "{\"files\":[39,38,36,27,26,25,24,29,35,30]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "af285b399d9c5e147c4f89db06310c8e945e0579a96f5aed5df60d14447fef5f": {
-    "text": "I can't tell which file is largest, or its share of the total. The listing has file names and one-line purposes, with no sizes or line counts, so any answer would be a guess.\n\nTo get the real numbers, run this from the repo root:\n\n```bash\nfind src/codeseams -name '*.py' -print0 | xargs -0 wc -l | sort -n | tail -n 11\n```\n\nThe last line is the total, so the largest file's share is its line count divided by that total. Use `wc -c` instead of `wc -l` if you want bytes. If you paste the output here, I can work out the percentage.",
+  "a40a5ddbcba187aa01fa4fbfd7ebce6f41f2b61f1d59e75bfc3db65ddec73cb0": {
+    "text": "I can't run commands or read files in this session, so this answer comes from the one-line file descriptions. I haven't checked the code, so confirm these against the source.\n\n**Why it refuses.** Three places look like they decide this:\n\n- `codeseams/split_run/run.py` is described as saying why a file can or can't be split before it splits. That suggests a pre-check that gives a reason.\n- `codeseams/proving/proof.py` runs five checks before and after the move: tests, import cycles, standalone installs, and syntax-tree comparison, plus old-import resolution. A failed check stops the split.\n- `codeseams/applying/apply.py` refuses an unsafe start. Your `cli-split` branch has many uncommitted changes, so a dirty tree could be one trigger. That is an inference, not something I read.\n\nThe run also \"allows no test edits,\" so a split that would need a test changed will be refused.\n\n**Forcing it.** I can't see the options in this session, so I can't name a flag. To find out:\n\n- Run `seams split --help`. The options are defined in `codeseams/cli_options.py`.\n- Check `docs/COMMANDS.md` for the exit codes. Exit 1 means problems were found, and exit 2 means a broken config or tool.\n- Read the reason the tool prints. It is usually the specific check that failed.\n\nI would not recommend bypassing the proof. It exists to show the move changed nothing. If a split is refused, the safer route is to fix the cause the reason names, or to do the split by hand on a branch and run the tests yourself.\n\nIf you send the refusal message, I can tell you which check produced it once I can read the code.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "afc83128cd8dc1c24746fbababbb0bff87a4d3022c68b8b907fda6fe50cfcad0": {
-    "text": "{\"files\":[88,86,89,85,79]}",
+  "a60d0ec647c1b109a130c6b7de352be61e66667bcd4e57d3ee2208019dd33dbf": {
+    "text": "{\"files\":[55,56,54,52,57,53,60,58,59,7]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b0a3686ad45b2ac934ac2c2f7d992524cb63c49a919bd842dc9751c492fd008b": {
-    "text": "{\"question\": \"Can I look at an older copy of the project without changing the files I'm working on?\"}",
+  "a6131b270fbbcc0025e27119b37a79d20b8b9455d87bec6fcb1f80c12bc836a2": {
+    "text": "{\"questions\": [{\"question\": \"What happens if the project already uses a different tool to manage its packages?\", \"definition\": \"_other_manager\"}, {\"question\": \"How does the tool choose the version range for each outside package the new part needs?\", \"definition\": \"_requirements\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b3a8eb60218805cdac88f817162801b2765d5e7921d275dabd4afdd77537f24b": {
-    "text": "{\"files\":[88,89,79,58,42]}",
+  "a64652c5eb8e37fdab46dc5a5c53ed0ff6b42353c98c816b53528b6386465f10": {
+    "text": "{\"files\":[88,90,52,53,60,55,54,58,89]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a6a2913f8d2ca99150e0c3a513aa1f8028df84b6764e1505bbcda1cd834ee75b": {
+    "text": "{\"files\":[31,27,38,36,29,55,14]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a8b6a2ba97f11092f1fd8d37a4a6b54141ee12cb6f5e9b339ccc0f90c3e8d36e": {
+    "text": "{\"question\": \"What happens when I ask the tool to change a part of my project, but I only give its short name?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "a97e5013200b0ce5dfc92fa8762c619246f2afd83659e7d12547dd9911ff3de0": {
+    "text": "```json\n{\"questions\": [{\"question\": \"Can the tool reuse questions it wrote on an earlier run, or does it always write new ones?\", \"definition\": \"load_questions\"}]}\n```",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "aaa43e1b85e8ceff778074f46284e026439bb755cb72faff8cf16d6305b9e0b3": {
+    "text": "{\"questions\": [{\"question\": \"What happens if a project has JavaScript or TypeScript code but the computer has no Node.js installed?\", \"definition\": \"find_js_packages\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "af6461b1e203ac6ebff2b83cc7b6be9ac588a786b234d2b9c91c0b26bd1bffd0": {
+    "text": "{\"files\":[50,44,48,45]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "af7c6e20ab2f9d40adbad595ae236c206509a2f7d6bbc0cbeb1ed599d47186a5": {
+    "text": "{\"files\":[50,48,44]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b1e6e304cd29235597e86cff668347e63d76ffc481f1db8240580d4016096bb9": {
+    "text": "{\"files\":[88,43,46,4,52,90]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b23829956d544b519bc35825e384290b67328b638c79fcf319647b3ce4df6f47": {
+    "text": "{\"question\": \"How can I show my future setup beside the current one, with a guess of how well it will do?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b2d287522347a3ca88149374d6e5f4fb05294ff86694308db63034bf808e37af": {
+    "text": "{\"questions\": [{\"question\": \"What happens when the computer does not have Node installed, so the helper cannot start?\", \"definition\": \"js_score_facts\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "b3b4ede4370e24c977c5fb9f6b92bd84b153fca4f071ba6501187fb990921d0f": {
-    "text": "{\"questions\": [{\"question\": \"What happens if I start a move with uncommitted changes in my project?\", \"definition\": \"check_start\"}, {\"question\": \"Can I tell which of my own changes block a move from starting?\", \"definition\": \"uncommitted\"}, {\"question\": \"What happens if the tests fail partway through a move?\", \"definition\": \"ApplyFailed\"}, {\"question\": \"Does the move touch my own checkout while it runs?\", \"definition\": \"apply_moves\"}, {\"question\": \"How does the tool roll back a failed move and keep the partial work?\", \"definition\": \"_roll_back\"}, {\"question\": \"Does Ctrl-C stop the tool from cleaning up after a failure?\", \"definition\": \"_no_interrupt\"}, {\"question\": \"What does each commit in a finished move contain?\", \"definition\": \"_commit_all\"}, {\"question\": \"What if my git setup has no name or email for commits?\", \"definition\": \"identity_arguments\"}, {\"question\": \"What if two definitions with the same name would land in different new files?\", \"definition\": \"_claim\"}, {\"question\": \"Can a single file mix Python and JavaScript code in one module?\", \"definition\": \"_one_language\"}, {\"question\": \"What if a new branch name is already taken?\", \"definition\": \"_free_branch\"}, {\"question\": \"How does the tool decide which new file a piece of code goes into?\", \"definition\": \"module_file\"}]}",
+    "text": "{\"questions\": [{\"question\": \"What happens to my code if the change fails halfway through?\", \"definition\": \"_roll_back\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b4ad116ee1ca746f71c21688a6c2dbd876ea9be588113d4c726d05229744cc6b": {
+    "text": "{\"question\": \"How does the tool find modules that import each other in a circle, and which of those circles were already present before the new changes?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "b5336f951ba1c6307fa3c6de46bebe5566d2f7dc58d5d313c030b9ac90bc288e": {
-    "text": "{\"questions\": [{\"question\": \"How do I start the program from the command line, and what does it report back when it finishes?\", \"definition\": \"main\"}]}",
+    "text": "{\"questions\": [{\"question\": \"How does the program start when someone runs it, and what does it hand back when it finishes?\", \"definition\": \"main\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b5807022cec860f39602ec9d973a96bb23a129d01c8164f478c794f3b3884887": {
-    "text": "{\"files\":[89,88,86,87,61,60,59,51,50,58]}",
+  "b5530b2e927182348118199979c12fde82864bbaeaf97d6be0e347b37f8d57e6": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide where to save the finished page, and can I choose my own spot?\", \"definition\": \"report_path\"}, {\"question\": \"Which pieces of information end up on the page, and what happens when no model was set up for the run?\", \"definition\": \"write_report\"}, {\"question\": \"How does the page show which questions took a newcomer the most reading, and which wrong places they would open first?\", \"definition\": \"_worst_section\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b5dc21aab276065ba29d422d034b0bdf20dfe9bbe0c94482c799fa8b48189578": {
+    "text": "{\"questions\": [{\"question\": \"If the same files are checked again in one run, does the tool start the outside program again each time?\", \"definition\": \"_facts\"}, {\"question\": \"When one file gets a name from another file that passes it along, how does the tool find where that name is really defined?\", \"definition\": \"_Graph\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "b62f6ac7c5bd842451c9be2c513fdf815992814ddaea952f310d581fe84c488b": {
+    "text": "{\"files\":[9,79,75]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "b630be4a91842c0921f280e1f8a9187fd0e65b6e837a65a49c6b277f44c9b0d0": {
-    "text": "{\"questions\": [{\"question\": \"What happens if nothing tests the function and no other check is set up to prove a split is safe?\", \"definition\": \"_refuse_unproven\"}]}",
+    "text": "{\"questions\": [{\"question\": \"What stops the tool from changing code when nothing checks that the change keeps the behaviour the same?\", \"definition\": \"_refuse_unproven\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b665090cca356ce2821b256691e212d374a2ef2781c84b60b71d41c8772b41c4": {
-    "text": "{\"files\":[64,9,62,63,65]}",
+  "b683b3132b75f1b24c8b9e9d4176e7d3edba999c7a69fcab2d20fc89a69e1e8a": {
+    "text": "{\"question\": \"How does the tool figure out which file each part of a project should go into before it changes anything on disk?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b67078c0514f3fc695d3cf1790b131a33a34954955833955d3396e4c3bdb4d46": {
-    "text": "{\"question\": \"What happens if the computer does not have the program that runs JavaScript installed?\"}",
+  "b694199fc0ef6160b0603cfb1517489419683a110d4ce28b2f3b30ae0610ab55": {
+    "text": "{\"files\":[75,78,76,71,20,22,79,82,21]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b6790a2fabeeb3d9f98261980ab24de52cb65a1a14834249d08c830f8ee3736e": {
-    "text": "{\"questions\": [{\"question\": \"What happens when so many answers come back unusable that the result can't be trusted?\", \"definition\": \"TooManyUnusable\"}, {\"question\": \"How many questions are set aside for checking, and what is the smallest number that gets set aside?\", \"definition\": \"held_out_count\"}, {\"question\": \"How does the tool spot two questions that are really the same, even when spacing or capital letters differ?\", \"definition\": \"normal_text\"}, {\"question\": \"Can several questions go to the model in one request, and what happens with a model that can't handle that?\", \"definition\": \"guess_batch\"}, {\"question\": \"How does the tool stop a question from giving away names that come from the code itself?\", \"definition\": \"_leaks_name\"}, {\"question\": \"How is the cost of a guess counted when the right answer is never reached?\", \"definition\": \"lines_read\"}, {\"question\": \"Which numbers come out of a finished run to show how well the guesses did?\", \"definition\": \"measures\"}]}",
+  "b69f6f02b99ddd956121d505b33a754b9c8fed33d507ffb7c036961b9104f254": {
+    "text": "{\"files\":[42,54,46,31,77]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b74f1fe5d04fb20ec95249ac2ee62a01a9d2fc3ef9c3406cfa76d26c8efd0772": {
-    "text": "{\"question\": \"What happens when the AI's answer about a part of the code arrives in the wrong shape?\"}",
+  "b6a3f9ceb857c637876b82af910e1c9db0b9548ee690817fe35d9e16609daf97": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool work out which files would load each other in a circle, and skip imports that only run later?\", \"definition\": \"import_graph\"}, {\"question\": \"When a change creates a new loop of files that import each other, how does the tool pinpoint the exact import that caused it?\", \"definition\": \"new_cycles\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b7c23115424419f184530dc4e1027d8b34b0d290c7e3e6a49c23f60f79951a17": {
-    "text": "{\"files\":[84,83,50,4]}",
+  "b799e9848f57327b8975ed65dd39009337de02cc9aa873dfc45f0d27a4bd73be": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool count the reading effort for a search when the code is split into many small pieces versus one big piece, and why is it counted that way?\", \"definition\": \"screens_read\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b7e752e09a33edf0d8a3f0937a8ce1bbcbc1614f2b4ff1ff28ada84cdd635fe8": {
-    "text": "I can't tell you the exact terminal output or the good/bad wording from what I have. I can't open or run files in this session, and the tree lists only one-line purposes, not the code.\n\nWhat the file list does say:\n\n- **`planning/predict.py` (47)** predicts a plan's guessing score on held-out questions, before any files move. This is the prediction step. The guessing score is the measure: models are asked where a newcomer would look, and the answers are scored (`scoring/score.py`, 74).\n- **Exit codes** (from `AGENTS.md`, which describes the convention that Seams follows): 0 means clean, 1 means problems found, 2 means broken config or tool, and 3 means the run stopped at the `--max-cost` cap. A prediction that finds a weak plan would most likely exit 1, but I haven't confirmed that in the code.\n- **`scoring/html_report.py` (72)** writes the score, the worst questions and the models behind them to a shareable HTML file. That is probably where a fuller view of a result lives, but the terminal summary isn't described in the tree.\n\nTo answer precisely, I'd need to read `planning/predict.py`, `scoring/score.py` and `scoring/answer_rules.py` (68), which holds the checks that decide whether an answer counts. I can read them and report the exact printed lines and the thresholds if you want that. Or you can run `seams explain` or a prediction on a small repo and paste the output.",
+  "b823374fd80ceda8b76da7024a6b87f79417f39b20cac24f366cbad0ee206b23": {
+    "text": "{\"files\":[42,54,52,31,46]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "b983abcd27665a65adbd8b7f2d4a7af6600b3a249dcddf196da5fc25db58cec9": {
-    "text": "{\"questions\": [{\"question\": \"Where do I choose which AI model the tool uses?\", \"definition\": \"MODELS_HELP\"}, {\"question\": \"Can I see what the tool sends to the model while it runs?\", \"definition\": \"LOG_HELP\"}, {\"question\": \"How much will a run cost, and will the tool tell me?\", \"definition\": \"COST_HELP\"}, {\"question\": \"Can I find out how many tokens a command will use before I run it?\", \"definition\": \"TOKEN_HELP\"}, {\"question\": \"Which commands stop when they reach a spending or token limit?\", \"definition\": \"CAPPED_COMMANDS\"}]}",
+  "bb163cd2aa42a6a8c4418f8931b162b617c4e197fe93056f48ebbbc3dffddaf7": {
+    "text": "{\"question\": \"How does the tool work out how long a planned file is expected to be?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "ba9dc361a2f2391e8ca6b8de98108d85fa46dba39183fd63e96c6b6064903873": {
-    "text": "I haven't opened any code, so this is inferred from the one-line file purposes. The exact checks and messages need confirming in the source.\n\n**Refusal comes before any change.** `packaging/package_spec.py` is described as working out what making a candidate a package will do \"and refuse before anything changes.\" `packaging/package_checks.py` covers each public name's location and the \"blocking settings\" that stop a move. So a blocker should stop the run before files move.\n\n**Work happens on a scratch copy or a new branch.**\n- `packaging/package_make.py` makes the package in a scratch worktree, so the main tree is untouched while it's built.\n- `packaging/package_apply.py` (`seams apply --package`) moves the code onto a new branch and proves it. `applying/undo.py` can revert the most recent `seams apply` commits on the current branch.\n- `applying/move_dry_run.py` lists every blocker `seams apply` would hit by running each move on a scratch copy and changing nothing. That's the closest match to \"would cause trouble\" in the list.\n\n**Proof failures.** `proving/proof.py` runs five checks before and after the move. The standalone check (`proving/proof_standalone.py`, `standalone_env.py`) installs the new package alone, offline, in a fresh environment. A failure there should show up as a failed proof, not a silent success.\n\n**Name clashes.** The descriptions don't say how an already-taken name is handled. The likely behavior is a refusal in the spec step, but I can't confirm that. Also, `packaging/package_bundle.py` and `package_files.py` write shims at the old paths, so old imports should keep working after a move.\n\n**Exit codes.** Per `AGENTS.md`, 1 means problems were found and 2 means broken config or tool. I don't know which code a refused package returns.\n\nTo confirm, read `packaging/package_spec.py` and `packaging/package_checks.py` for the name-clash and blocker logic, or run `seams packages NAME` on a scratch copy of the repo. I can do either if you want.",
+  "bc6c53f919b9199b3f049648c9e6ab9e2682cdbbd9cc1ab1212499b851b1a9bc": {
+    "text": "**Short answer:** it depends on whether your project has JavaScript or TypeScript files.\n\n- **Python-only project:** nothing changes. Seams starts Node only when the repo holds JS or TS files, so it never tries to run the helper.\n- **Project with JS or TS files:** the steps that use the Node helper can't start. From the file summaries, those are the JS scoring and structure readers (`scoring/score_js.py`, `scoring/structure_js.py`), the JS package steps (`packaging/package_js.py`, `packaging/package_js_make.py`), and the JS proof and standalone-install steps (`proving/proof_js.py`, `proving/standalone_npm.py`, `proving/standalone_runners.py`). Based on the exit codes in AGENTS.md, I'd expect a missing runtime to end with exit code 2, \"broken config or tool,\" and a message saying Node is missing. I haven't confirmed this. I can only see one-line summaries right now, not the code.\n\nTo check, run `seams` on a JS project with Node hidden from your `PATH`, then look at the message and `$?`. If it exits 2 without a clear message, that's worth reporting.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "bbbb7cd3b8e4ce870ed248bcb00fa341ff4e984e4ff75e8a84b5f2170353e247": {
-    "text": "{\"files\":[24,35,33,59,60,56]}",
+  "c29d52bb0f758b014c58723873589b0cfed6f40547a99a2608f461c789467810": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide which pieces of code belong together in one new file?\", \"definition\": \"_groups\"}, {\"question\": \"What happens when a group of code pieces is too long to fit in one file?\", \"definition\": \"_split\"}, {\"question\": \"How does the tool decide a group of related pieces of code should be kept as one group?\", \"definition\": \"_communities\"}, {\"question\": \"What does the tool do with a file that a build or test tool runs by its path, like a setup script?\", \"definition\": \"loaded_by_path\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "bd1475eb26840e29b83b39542083d06f44e1ddd5a28f4dc309e9f8e8c10a76ea": {
-    "text": "{\"question\": \"How does the tool find two lines of text that mean the same thing, even when the spacing or capital letters are different?\"}",
+  "c53fb2a691e1379274b69c770e25c2eb937745b3363518207c9a3aac3e9406ee": {
+    "text": "Based on the file descriptions, a vague name in a plan gets refused, and Seams suggests a clearer one. I haven't opened the code, so this comes from the one-line summaries:\n\n- **`codeseams/planning/vague_names.py`** refuses vague module names in a plan. It suggests a clearer name built from the module's purpose line, with no model call.\n- **`codeseams/planning/plan_names.py`** can instead ask the model to suggest clear names for vague ones.\n- **`codeseams/planning/plan_check.py`** checks a hand-edited plan against the code, with no model and no network, so that's where a draft would be checked.\n\nTo confirm the exact behavior, such as the exit code and whether the check blocks `seams apply` or only warns, read `vague_names.py` and the exit codes in `docs/COMMANDS.md`.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "bd44896884a9e751be0d050194aeb535d429f97cfa6e22f809b44b555f7be45d": {
-    "text": "{\"questions\": [{\"question\": \"If I ask for a prediction of how well a plan would help, what happens to my files?\", \"definition\": \"predict\"}, {\"question\": \"How does it avoid re-running the same guesses when nothing has changed?\", \"definition\": \"current_guesses\"}, {\"question\": \"How is the 90% range for lines saved worked out?\", \"definition\": \"gap_interval\"}, {\"question\": \"What does the terminal output look like for the prediction, and how is the verdict worded?\", \"definition\": \"render\"}]}",
+  "c59f26cda80fd467382dd569a4b68299dbbc682d232fdd74d1661389433ab726": {
+    "text": "Based on the file descriptions alone, the rating counts only the app's own files, not the tests. `source_files.py` says it finds the files Seams scans while \"leaving out tests, vendored and ignored code,\" and `score_sources.py` reads the files a guessing score draws its questions from. I haven't read the code, so this is inferred from those one-line purposes. `source_files.py` and `score_sources.py` would confirm it.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "bec90fed882fa372889ece595ff4df91211c0b5109efa887d3b39acf970b9870": {
-    "text": "I can't tell from the listing. The file that owns this is `codeseams/source_files.py` (entry 81). Its one-line purpose says it finds the Python, JavaScript and TypeScript files Seams scans, leaving out tests, vendored and ignored code. The rule itself, such as a name pattern, a folder name, or a `.gitignore` check, isn't in the listing, so I haven't verified it. I also have no tool here to open the file.\n\nTo get the answer, open `codeseams/source_files.py` and look for the test check. The related files are `codeseams/scoring/score_sources.py` (entry 76), which reads the files the scan picks, and `codeseams/explain.py` (entry 10), which may describe what counts as a test.",
+  "c842df51058b559a9fd92b201a2241f66382a49cbe27be5b91c456703a2a807f": {
+    "text": "{\"question\": \"How do you change a Python file path so it looks like a path from a TypeScript codebase?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "bf249d640905ae016145256b4423bb39d7bee99b33b101bc8f885f8fc71d07e0": {
-    "text": "{\"files\":[59,56,60,57,26,37,24,30,34,33]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "c13b4519e7a161ecc04b7804aa65a9ce43259f098dc4659d22b318a32f55b87d": {
-    "text": "From the file descriptions alone, the package is not downloaded. The standalone-install steps run offline:\n\n- `proving/standalone_env.py` makes a fresh virtual environment outside the working tree and installs the package into it with uv, offline.\n- `proving/standalone_npm.py` packs an npm package and installs the tarball into an empty project, offline.\n\nSo a missing dependency most likely makes the install step fail, and the proof reports that failure instead of fetching the package. I haven't read those files, so I can't confirm the exact error or which exit code it returns. `docs/COMMANDS.md` lists the exit codes. Based on `AGENTS.md`, a failed proof would most likely be exit 1 (problems found), or exit 2 if the missing tool is treated as a broken setup.\n\nI also can't run commands or open files in this session, so this comes from the one-line descriptions. To confirm, read `src/codeseams/proving/standalone_env.py` and `standalone_npm.py` for the install call and its failure path.",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "c2ed8eb315b1b2de1eac87e113d7f1ae6be5c02e45f1c1af70853a79cbce653d": {
-    "text": "{\"question\": \"Can I send several prompts to the model in a single request, and what happens if the model can't handle that?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "c6a0bf240353211ac1534ef9b71cd2b089ec3d37a6287eb1b1ea70d9fbde13c4": {
-    "text": "{\"question\": \"What happens when two parts of a program end up depending on each other in a circle?\"}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "c6a3322a70a490e23fb5397d0e88175bd5e0bd593cff1b68778eff5f1b8eb8ff": {
-    "text": "If Node isn't installed, Seams still works on Python-only projects. The JavaScript and TypeScript paths would fail.\n\nI couldn't check the code here because I have no tools to read or run files. This answer comes from the project's `AGENTS.md` and the file descriptions:\n\n- **Python projects don't need Node.** `AGENTS.md` says a Python repo never needs Node, and Node starts only when the repo holds JS or TS files.\n- **JS and TS projects do need Node.** Several modules call \"the Node helper,\" including `scoring/score_js.py`, `scoring/structure_js.py`, `packaging/package_js.py`, `planning/plan_js.py`, and `proving/proof_js.py`. The npm packaging and standalone-install steps (`proving/standalone_npm.py`, `proving/proof_standalone_js.py`) also depend on Node.\n- **The likely result is a failed run with exit code 2.** `AGENTS.md` defines 2 as \"broken config or tool.\" I expect a missing Node to produce that, but I haven't confirmed the exact message or where it is raised. Checking `scoring/score_js.py` and `packaging/package_js.py` for the missing-binary handling would settle it.",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "c9d4f809f42f6d49f92732cbb945ff9816839240cafa2c61592a8d244cb18d3a": {
-    "text": "I can't tell from the file list alone. Each file has only a one-line purpose, and I have no tool here to open them, so I can't see how the 90% range is calculated.\n\nThe most likely places to look, in order:\n\n1. **`codeseams/scoring/score.py`** (`scoring/score.py`): \"Ask models where a newcomer would look, then calculate the guessing score.\" If the saved range comes from the score, the calculation should be here.\n2. **`codeseams/planning/predict.py`** (`planning/predict.py`): predicts a plan's guessing score before any files move. If the range is a prediction, it may be computed here.\n3. **`codeseams/scoring/saved_questions.py`** (`scoring/saved_questions.py`): saves the questions and guesses to `.seams`. It may store the range, but it probably doesn't compute it.\n4. **`codeseams/scoring/baseline.py`** (`scoring/baseline.py`): saves problems and models to `.seams/baseline.json`. Check it only if the range is stored in the baseline.\n\nTo confirm, open `score.py` and search for `90`, `percentile`, `interval` or `quantile`. If you paste the function, I can explain the exact math.",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "cb0dbad03e64f65dd521a919e777e82f7a8d4f06105ce0cbf3a8f7a74ae2304b": {
-    "text": "{\"questions\": [{\"question\": \"If I don't say where to save the shareable page, where does it go?\", \"definition\": \"report_path\"}]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "cbd2addd8df6ee895d219fa55dd17529dd03583b530b68f93b8457b84be1a2e6": {
-    "text": "{\"questions\": [{\"question\": \"How many tokens has the tool used so far, and what does that cost?\", \"definition\": \"NOTHING\"}, {\"question\": \"What happens if I want to see the usage report as machine-readable data?\", \"definition\": \"add_options\"}, {\"question\": \"What does the usage command actually show me when I run it?\", \"definition\": \"run_usage\"}, {\"question\": \"How are the totals for a group of calls worked out?\", \"definition\": \"_sum\"}, {\"question\": \"How are the usage numbers split up by command or by model?\", \"definition\": \"_by\"}, {\"question\": \"How is the text table of usage laid out on screen?\", \"definition\": \"_lines\"}, {\"question\": \"What does one line of the usage table contain?\", \"definition\": \"_row\"}, {\"question\": \"What does the tool say when no spending limit has been set?\", \"definition\": \"SET_ONE\"}, {\"question\": \"How are the remaining spending limits shown?\", \"definition\": \"_limit_lines\"}]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "cc4ace60aa54c09e9e28a4b593948cdbfea96ca41ece3e465297e9293dbd1722": {
-    "text": "{\"files\":[36,37,28,38]}",
+  "c9449069f9ea44ac6e7392f0cbcfb512ac1e4cc64aebb9f20339d87ce644127d": {
+    "text": "{\"question\": \"If I write my own outline by hand, will the tool refuse to save it when it has errors in the source files?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "ccde1e2af2352ef6770f198dc02b31eb447e56e84a46aa9f66b9267cccbb40c0": {
-    "text": "{\"questions\": [{\"question\": \"How does the check catch a package that pulls in code from elsewhere in the repository?\", \"definition\": \"js_offending_imports\"}]}",
+    "text": "{\"questions\": [{\"question\": \"How does the check find imports that reach past a JavaScript package into the rest of the project?\", \"definition\": \"js_offending_imports\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "cd00e655d64ffef95f4bef5ff5d93f8da1bc6b347999ca146ae66b235b05122f": {
-    "text": "{\"question\": \"Which numbers come out of a finished job to show how well the guesses did?\"}",
+  "cdf9817bd8c634e1d653a7fd6842329e5c1756458c1207e1b972295e6628641e": {
+    "text": "{\"files\":[15,13,87,16,14]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "cdd603f313c4d0366fb8344cf87890e278233f94dcadf1e4ed240bf2441a2c99": {
-    "text": "{\"questions\": [{\"question\": \"If a run hits its spending or token limit partway through, what happens to the work it already did?\", \"definition\": \"CAP_STOP_FILES\"}, {\"question\": \"What does the help text say about the token limit option, and how does it relate to the project's settings?\", \"definition\": \"MAX_TOKENS_HELP\"}, {\"question\": \"How can I see how many tokens a command would use and what it would cost before anything is sent to a model?\", \"definition\": \"ESTIMATE_HELP\"}, {\"question\": \"How do I turn on the cost, token and estimate options for a command that calls a model?\", \"definition\": \"add_options\"}, {\"question\": \"How does the tool read a token amount I type, such as 50k or 50,000?\", \"definition\": \"_tokens\"}, {\"question\": \"What happens when a command runs under its spending and token limits, and how does it exit when a limit stops it?\", \"definition\": \"run_held\"}, {\"question\": \"After a run finishes, what does the tool tell me about how much of each limit I have left?\", \"definition\": \"_say_after\"}, {\"question\": \"What is the exact sentence the tool prints to tell me how many tokens remain for each limit?\", \"definition\": \"left_lines\"}]}",
+  "ce5b2d039a902d25090f12c943f1da9d3c2f078f460d875e046a8aa5ca1c4cd1": {
+    "text": "{\"files\":[95,94,92,90,91,89,88,9,8,13]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "cf664885e6d22e904e157269b5c3acf1d39fb830a557358bf87de338ec9bc307": {
-    "text": "When two parts of a program depend on each other in a circle, A imports B and B imports A, directly or through a chain. What goes wrong depends on the language and on when the code runs:\n\n- **Python:** Modules load one at a time. When A is loading and imports B, which imports A, Python hands B a half-finished A. If B uses a name from A while loading, you get `ImportError: cannot import name ... from partially initialized module`. If B only uses A's names inside functions, it usually works.\n- **JavaScript or TypeScript (ES modules):** Imports are live links, so cycles often work. Reading a `let`, `const`, or `class` before its module has finished running throws a `ReferenceError`. In CommonJS, the other side gets a partly filled `exports` object, so some values are `undefined`.\n- **Go:** Import cycles are a compile error.\n- **Any language:** Cycles make code harder to test alone, harder to move, and harder to split into separate packages, since neither side can be installed without the other. Bugs can depend on which file loads first.\n\nCommon fixes are to move the shared piece into a third module that both sides import, to pass a function or interface in so the lower-level code never imports the higher-level code, or to merge the two parts. Importing inside a function delays the problem but doesn't remove it.\n\nIn this repo, `planning/module_cycles.py` finds cycles between planned modules, `proving/proof_cycles.py` checks that a move adds none, and `planning/plan_cycles.py` reshapes groups so a plan has none. `packaging/package_index.py` maps the imports those checks read.\n\n```json\n{\"files\":[41,52,44,30]}\n```",
+  "cf2cfe1508339965d4798df462a60661429ef09aa5da695711a0be7109e75cac": {
+    "text": "{\"files\":[20,19,22,78,9]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "cfcab96a58f212e6e5ba46f3390f4d9a2d1b918adc3528142c7c263d8d72d3f0": {
-    "text": "{\"question\": \"What happens if I ask Seams to verify that its model can be relied on, but the model gives the steps in the wrong sequence?\"}",
+  "cfb930026099d9ad1264340e5b681c31f19b3b469a52aa932165f9ff28b38386": {
+    "text": "{\"question\": \"How does the tool look at a JavaScript package's code and spot the imports that go out past the package into the rest of the code?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "d1036608cddc0322b3b154eeb60274ac51ed2a1b8cf496bd1f88a15e66f17c60": {
-    "text": "I can't answer that from this listing. The one-line descriptions don't give any counts or minimums. The closest match is file 47, `codeseams/planning/predict.py`, which predicts a plan's score \"on the held-out questions.\" The count and the minimum would be constants or logic inside that file, or in `codeseams/scoring/saved_questions.py` (file 73), which saves the written questions. I can't read files in this session, so if you share the contents of predict.py (or run `grep -rn -i \"held\" codeseams/`), I can work out both numbers.",
+  "cfde8cef1e4b94cc661e28efb37d07da2411213ee80bb27fe401cb521153d57c": {
+    "text": "{\"files\":[58,95,94,91,92,83,84,85,86,80]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "d11a9c5d25ee8881f0e97817eff27c68c75c823c80f31d97aa0be911cab022da": {
-    "text": "I can't confirm the exact setting from here, because I can't read files in this session. The file list points to these places:\n\n- **`seams models`** is the command for models. `codeseams/model_commands/models_cli.py` handles `seams models test`, and the same module stores or clears the \"unreliable\" mark. Start there.\n- **`codeseams/model_commands/local_model.py`** finds a model server already running on the machine, so a first run needs no settings. That suggests the model is picked automatically when one is running, and set explicitly otherwise.\n- **`docs/COMMANDS.md`** lists every command and its options, so it should show the flag or setting that chooses the model.\n- **`seams explain`** gives a tour of the codebase.\n\nTo check, run `seams models` and read `docs/COMMANDS.md`. If you paste the output or the relevant section, I can tell you the exact flag or setting.",
+  "d00b909901ce2f3b188480f3269d026bcff3030480446084c5ff5460cf41219d": {
+    "text": "{\"questions\": [{\"question\": \"How many questions does the tool set aside for the final score?\", \"definition\": \"held_out_count\"}, {\"question\": \"What happens when a model's answer can't be used?\", \"definition\": \"guess_all\"}, {\"question\": \"How does the tool spot two questions that are really the same?\", \"definition\": \"normal_text\"}, {\"question\": \"Does the score count the tests, or only the main code?\", \"definition\": \"score_project\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "d34c833dee80bc31ee63731bc75cdbbdb72546498ebd7d8867a640c367178b90": {
-    "text": "{\"files\":[8,82,84,83]}",
+  "d07d41a2415745742e3dad6ea1a78cb58699499f59b93a9ff075341953f1cd4c": {
+    "text": "{\"question\": \"What happens if a job goes past its spending limit?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "d445cab184be32ba0ccc8ade8a8f9ff4f585dffefc5d0e6779846e6afd2fd90c": {
-    "text": "{\"files\":[71,70,69,64,65,63,62,66,8,74]}",
+  "d1f9a5fb144cd0fc903f6394b30c8d3ab1818e29facd64649d3dc7baa43f485a": {
+    "text": "{\"files\":[38,27,31,36,29]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d21cefe9d6467c4281edc8273e6a7a98c628799fa5dd58b8a1603a870fa8d45f": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool work out what a name imported inside a function really refers to?\", \"definition\": \"inner_imports\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d2a8a675729a89938c13d9eb3b290e1ef68f573bb8147f56dc030e9fb1951c8c": {
+    "text": "{\"question\": \"Why does the tool leave out some of its tests when the new piece sits inside the main package?\"}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d49b54f7bc8393536b1dd04b60ef1eb9f6141f385add3f7efe44798f55ed1bf2": {
+    "text": "{\"questions\": [{\"question\": \"How do I save the current state of the code so I can compare later, and what does it show me when I look at it again?\", \"definition\": \"run_baseline\"}, {\"question\": \"If I already saved a snapshot, how do I see what it contains without the tool picking up any newer settings?\", \"definition\": \"show_baseline\"}]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d4a947be8c32e255e5585ba792c9dfaa89068f380e2db7d53ab2379685135c86": {
+    "text": "{\"files\":[43,49,44,83,81,85]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d545427a79fa52772bf022d7d21e4fdc7ec736e744f196abd3f0d3817985a917": {
+    "text": "{\"files\":[38,37,27,36,25,29,39]}",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    }
+  },
+  "d5535dde462d29bf52032bafbdc263a28f455b82db5fcaf441ae09e982320bbb": {
+    "text": "{\"question\": \"How many of a test's answers can be bad before the whole test is called too shaky to trust?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
   "d63fd0299923e289009fb6ca4ec40498e138139f0c5e5caedeb3dd22c58fbe90": {
-    "text": "{\"questions\": [{\"question\": \"What happens when two files both have a function with the same name and no file is given?\", \"definition\": \"find_target\"}]}",
+    "text": "```json\n{\"questions\": [\n{\"question\": \"What happens when someone asks the tool to rewrite a piece of code but only gives its short name?\", \"definition\": \"find_target\"},\n{\"question\": \"What does the tool do when it cannot locate the piece of code someone asked it to rewrite?\", \"definition\": \"TargetError\"},\n{\"question\": \"What details does the tool keep about the piece of code it plans to rewrite, and how does it put a new version in its place?\", \"definition\": \"Target\"},\n{\"question\": \"How does the tool search the whole project for every place a given name appears, and skip any code it cannot read?\", \"definition\": \"_holders\"},\n{\"question\": \"How does the tool look for one named piece of code inside a single source text, and what does it report if the text cannot be read?\", \"definition\": \"_in_file\"},\n{\"question\": \"How can the tool tell whether any test in the project actually uses a given piece of code?\", \"definition\": \"tests_mention\"}\n]}\n```",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "d7eb8094ad8090788a26f592d77e9ac477646ead2c106152e138d7158b6a1ad3": {
-    "text": "{\"question\": \"What happens when a file is in the project but is not listed in the part map?\"}",
+  "d6ed2984157b2d223e667a324043a4299456d7983565239c9ad2d12d059bccf7": {
+    "text": "{\"question\": \"When the tool says a name is not good enough, how does it pick a better one?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "d8a86076b94fb89e816f20b90ae216561842a9eafe0245ccbdbd5a741775ac03": {
-    "text": "{\"questions\": [{\"question\": \"What happens if a JavaScript or TypeScript module is turned into a package and it uses the older CommonJS style, so its old path can't pass its names along one by one?\", \"definition\": \"_commonjs\"}, {\"question\": \"How does the tool choose the name for the new package, and does it stop if another package already uses that name?\", \"definition\": \"_names\"}, {\"question\": \"How does the tool decide which public names the new package's entry file should pass along from each file in the module?\", \"definition\": \"_homes\"}]}",
+  "d74cd38d882418a1beb3472a3e5163ec1a1000025d434eee3bc621554429a023": {
+    "text": "{\"question\": \"How does the tool count the reading effort for a search when the source is split into many small files versus one big file, and why is it counted that way?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "da11df179b63874aaa8cafb9a8556b7da6f513f5b7bbc68fd59dda6a13724ddf": {
-    "text": "{\"question\": \"Is there a way to see how many tokens a command will use before I start it?\"}",
+  "d7e8a7d1f5e3dc2f0c9c57b66bd55e015fce40b8f8b7ba6492ef12aa4cb3a7d7": {
+    "text": "{\"question\": \"When the build is done, what file ending does a TypeScript file that ends in .ts get?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "da164c53e35089edaaf730828ef010dc92be9ebad0e8661cfcd44a70600cd80f": {
-    "text": "{\"questions\": [{\"question\": \"What happens if I run the check before saving any reference point yet?\", \"definition\": \"NO_BASELINE\"}, {\"question\": \"Can I check an older version of the code without touching my working files?\", \"definition\": \"check_ref\"}, {\"question\": \"How does the check decide whether to report a pass or a fail?\", \"definition\": \"_finish\"}]}",
+  "d8512823f10614808c99eaa3fae982a60fefaa2ae704cb339b8576f60239aa1c": {
+    "text": "I can't answer this from the tree. The one-line purposes don't give a length limit or list the text the checker rejects, and I can't open files in this session to check.\n\nThe closest match is `50 codeseams/planning/vague_names.py`, which \"refuses vague module names in a plan and suggests a clearer name from the purpose line.\" A purpose line is a description, so that file probably holds the rules that turn text away. `37 codeseams/packaging/package_proposal.py` and `27 codeseams/packaging/package_checks.py` may also set limits on the description that a package needs. To get the exact limits and rejected patterns, I'd need to read those three files. If you can paste them, or let me read them in a session with file access, I can give you the numbers and the rules.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "dae06bb3565fb2b7036272db683c3ff9701b3cf0c86eae4765c66aac760b6db4": {
-    "text": "From the file descriptions alone, a split must keep the test files as they are. `codeseams/split_run/run.py` says it splits a file \"on a new branch, prove it and allow no test edits.\" `codeseams/untangling/untangle.py` also keeps \"tests and output unchanged.\" I haven't read the code, so the enforcement itself is unverified. I can check it in `run.py` if you want.",
+  "dd9cf7e2eff26deb6bf0d52e2d7af22231448ef1f1496f2d7719b7774c99d56c": {
+    "text": "{\"question\": \"Which pieces of information show up on the finished page, and what happens when no model is set up for the task?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "db7c38c7f019d8616c8c65b712b1ff2b0c6b248c0c3a3c089257ee43078d6405": {
-    "text": "{\"question\": \"What happens when a part of a program is longer than the allowed size?\"}",
+  "de00358389f4f0cb5b160f35b0f150aac8fd44ad5a8a2730e499a4da57b7e7d7": {
+    "text": "{\"questions\": [{\"question\": \"How does a Python file path get rewritten to look like a TypeScript project's path?\", \"definition\": \"_typescript_path\"}, {\"question\": \"How are the line totals for the combined grab-bag files worked out?\", \"definition\": \"_worse_sizes\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "dcb8b38fa8a3e6b99f457022292b1b6f82b263ef707e45f6f3c1783064405b9f": {
-    "text": "I'd expect `seams apply` to refuse to start and change nothing. Its one-line description in `codeseams/applying/apply.py` says it refuses an unsafe start before moving any code, and uncommitted work is the usual reason for that refusal. I haven't read the function, though, so I can't confirm which conditions it checks.\n\nIf you want to be sure, commit or stash your changes first, then run the move. `seams undo` reverts the commits from the most recent `seams apply` on the current branch, so a clean start also makes the move easy to back out.\n\nI can check the start check in `apply.py` and confirm the exact behavior, including whether `seams folders` and `seams split` apply the same rule.",
+  "deaf7879fe36c2e3f5638cf70152a684689b993ad8ca9dab2e6eec28de9dd449": {
+    "text": "{\"questions\": [{\"question\": \"Which commands stop once they reach a set spending limit?\", \"definition\": \"CAPPED_COMMANDS\"}, {\"question\": \"Can a safety override be given on its own, or does it have to name a reason?\", \"definition\": \"split_arguments\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "dd33e47ad6eae10996beafb75b72ba6aed9cbb9e8550bb35480cfd0b624c8383": {
-    "text": "```json\n{\"questions\": [{\"question\": \"How does the tool decide whether a suggested module name is acceptable?\", \"definition\": \"valid_name\"}]}\n```",
+  "defff3f7e54481fa2a8268cd91b9e2ae6ef11c5ff013074125ceaa522c5b0d35": {
+    "text": "{\"question\": \"How does the tool find two prompts that mean the same thing?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "dd7373ac5b207a9f247d1208738cbc33d73e9ad85ce5881f080b68edc4367203": {
-    "text": "{\"files\":[73,74,63,69,64]}",
+  "df0a7cecf97adc95a088b497692dc0feca8c7e0e098178a2f2f5c48d5f1b9107": {
+    "text": "I can't tell from this listing. It gives one-line purposes only, with no line counts, and nothing in it is labeled a \"grab-bag\" or \"combined\" file. I also can't open files in this session, so I can't read the code that does the counting.\n\nThe likeliest place to look is `codeseams/scoring/screens.py`. Its purpose line says it counts reading \"one screen of code at a time,\" which suggests the totals are screen-based rather than raw line counts. `codeseams/scoring/score_sources.py` also counts lines, and it may be the file that feeds those totals.\n\nIf you paste the file or its contents here, or point me to the file you mean, I can trace exactly how its totals are computed.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "dee884e5d95d66e56ccda5de32d5b5a28a5648243d8b35738874a5ff93c8c552": {
-    "text": "{\"question\": \"Why does the setup stop with a cache message when I am offline, and what can I do about it?\"}",
+  "df1ed02fbf9aa649cdbcd09b1e814057fba99ed05640833870a50e2a4fa0e5ab": {
+    "text": "{\"question\": \"What happens when a name in my draft is too unclear to use?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "e08938a8e0ed239a61f699abd0f46a222549b008d8dc72118272493d068834e7": {
-    "text": "{\"files\":[81,76,15,79,30,75]}",
+  "dfd1d0d1f7803bda78876404e5502d062fbdcc57e4626ed14e8d87c9a5f890b7": {
+    "text": "{\"files\":[89,79,74,45,44,87,49]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "e22224389965569cf72f503a5700be371b198fd8d4f33ce87f313ca93d6377a7": {
-    "text": "Based only on the one-line file descriptions, not the code, I don't think making a package downloads anything, but I can't confirm that from here.\n\n- **Making a package (`seams apply --package`, `package_make.py`, `package_js_make.py`):** The descriptions don't mention downloads. Making a package moves code in a scratch worktree and writes manifests and shims.\n- **Standalone proof:** `standalone_env.py` and `standalone_npm.py` describe installing \"with uv, offline\" and \"offline.\" That suggests the proof step avoids the network.\n- **Model calls:** `package_proposal.py` runs `seams packages NAME`, which says what a module is for and who it is for. That step probably calls a model provider over HTTP, so it does reach the network, even though it isn't the making step.\n- **Setup, not packaging:** `npm ci` and `pip install -e .` download dependencies, but they're part of setting up the repo, not making a package.\n\nTo confirm, search `src/codeseams/packaging/` and `src/codeseams/proving/` for `urllib`, `subprocess`, `uv`, and `npm` calls, and check whether any of them lack `--offline` or a no-network flag.",
+  "e08b8584f07d3ab47cd9f228947ff941efad5178a15373a3f8634a599cca991b": {
+    "text": "{\"questions\": [{\"question\": \"What happens to my secret model keys when Seams prints something?\", \"definition\": \"run\"}, {\"question\": \"What happens if Seams hits one of its own bugs?\", \"definition\": \"_internal_error\"}, {\"question\": \"What happens if a run goes past its spending limit?\", \"definition\": \"_dispatch_capped\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "e4c2d0a85908dd389764f3205e234577b5d6838cbfcfba0019e4f27d1e566da6": {
-    "text": "I can't tell from the file list alone. The descriptions only say what each file is for, and I can't open them here.\n\nThe most likely place is `codeseams/mcp_server.py`. It reads one JSON-RPC message per line, so a line that isn't valid JSON or doesn't match the protocol is probably rejected there. The exact response, such as an error reply or a skipped line, is in that file's code.\n\nIf the data is a model's answer rather than a protocol line, `codeseams/scoring/answer_rules.py` checks answers against its rules and sets a limit for answers that can't be used.\n\nTo confirm, open `codeseams/mcp_server.py` first, then `codeseams/scoring/answer_rules.py`. Tell me which line format you mean and I can narrow it down.",
+  "e21f6c968441a35ea1d772d7d7b7e0c2bad9e4f9fc3d2817bc044ca3c744d94e": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide that a name is too vague to accept?\", \"definition\": \"is_vague\"}, {\"question\": \"When it turns down a vague name, how does the tool come up with a clearer one?\", \"definition\": \"suggest_name\"}, {\"question\": \"Which words count as vague when the settings don't list any?\", \"definition\": \"DEFAULT_VAGUE_NAMES\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "e52d8a1b10ba0e47e11944fe16792b6f93e732fe1c8f26ac98a3577fc70d7756": {
-    "text": "{\"question\": \"What happens when the tool cannot open a file, or when a file contains syntax errors?\"}",
+  "e3160eec622ec467b4a39dc8abaeb12084cb2ff295edcabef53671f7659dce00": {
+    "text": "{\"question\": \"How can I tell that a split kept everything working and the tests still pass?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "e5a217078d0400f70e308cc7fa78392b4809d21a4523bef24c0f75a357433e6e": {
-    "text": "Probably, but I can't confirm it from here. I can't open files in this session, so I'm going by the one-line descriptions in your list:\n\n- **`seams/running/run_log.py`** writes the run's log to stderr or a file \"at the chosen level.\" If prompts are logged at a verbose level, this is where that happens. Check its code for what each level includes.\n- **`seams/running/asks.py`** lists the model calls a command is about to make \"so their size is known before any is sent.\" This shows the calls before they go out, but it may report only their size.\n- **`seams/scoring/saved_questions.py`** saves the written questions and the model's guesses in `.seams`. You can read those files after a run to see the questions and answers.\n\nTo confirm, run a command with the most verbose log level you can find, then read `docs/COMMANDS.md` for the flag name. If the log doesn't include the full prompt text, `asks.py` and `saved_questions.py` are the next places to check.",
+  "e34850437c845e788fb15ceebc0b26d65d470e430badf10e64ac3ee513f0a53f": {
+    "text": "{\"files\":[26,36,38,27,29,25,58,61]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "e8582e15f3917ed6d50d86189e934472293c08d996e6c2bc2aa5581096e22519": {
-    "text": "{\"question\": \"If a file has a line that loads in other names partway through, how does the tool figure out what each of those names really points to?\"}",
+  "e3806b0331ada219cd7518b11c34e1c46a8857328389d464350e97c2e0415a19": {
+    "text": "{\"question\": \"Can I rely on the predicted result if the guessing tool failed its most recent test?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "e98a627eabb31ce3457b262ae41feaa143aa54f821b39a6d84628762fec6ed3c": {
-    "text": "{\"files\":[16,17,71,8]}",
+  "e48c4f9fb858a047cac03e2f262192331d4fd635f1658c013375a65d3ff5e71a": {
+    "text": "{\"question\": \"When my planned sets of files would form a loop of imports, how does the tool fix it?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "eb6cee027c9caab735b11e5abc6985e82871d196d6d482b96d0b14fdbab8d109": {
-    "text": "{\"question\": \"Is a split allowed to update the test files, or must it keep them as they are?\"}",
+  "e5dd647c79aa048c1a489f89d3c3a4c4b984cfe1eb273385f93c50a2d235c31a": {
+    "text": "{\"files\":[52,60,57,55,54,90]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "eb9b0061af3cc0b37857345bd72f87cd25bd8c46beeb1ee52e3a1bde25a1bc7b": {
-    "text": "{\"question\": \"What happens to files the tool cannot open or make sense of?\"}",
+  "e77558d098dbf5d1e4cd6497de6c2845f8263f6116027208fceabaa2e07ae71d": {
+    "text": "{\"question\": \"Why do long files get cut down before they are sent to the model, and what is still kept after the cut?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "eba4fcaa888519c52aed3906557c627a9af0c359ef242b358add46d2a03c7d28": {
-    "text": "{\"files\":[89,86,85,88,87,4,3,24,33,34]}",
+  "e819b6b39700b178fefa58ddf38b8dc33f7caa0930ce822993e7de79575d43b9": {
+    "text": "{\"files\":[88,90,89,48,20,10]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "ecdf8aa1fdf26ff83d307e12c19debe31330c1e72bfa7209c8d264b742cd2b0a": {
-    "text": "{\"question\": \"If a job hits its spending or token cap partway through, what happens to the work it has already done?\"}",
+  "e85bad9b49958f9939242ddb82face05ebc1f396d2cf7141effe3b8ce22ae4ef": {
+    "text": "{\"question\": \"What happens when the answer the AI gives about a section of the program can't be used?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "ef2ef78021147dfb3c28661510adae551e06fc845c63ec465d098593fac5df2e": {
-    "text": "{\"files\":[8,62,63,64,66]}",
+  "ea150dfd78d8f668360a42939dc44b3e2e053dbe81b7584283c4967cbcdae714": {
+    "text": "{\"question\": \"If I ask for a package proposal, will it alter anything in the repo?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "ef6ca60d773d90f927401336b7db0f0ffaf415ccb4423b1cdfa250157f7140b6": {
-    "text": "{\"files\":[84,83,82]}",
+  "ec9140b6cca326af3396274bba317766d9666122c0d9b90fa2eb5ce3916adb66": {
+    "text": "I can't tell from the file list alone, and I have no tools to read the code. The one-line descriptions suggest that the JavaScript and TypeScript scoring path does not start Node once per file. `codeseams/scoring/score_js.py` is described as \"starting Node once a run.\" `codeseams/scoring/structure_js.py` and `codeseams/proving/proof_commands.py` may also start outside programs, but their descriptions don't say how often. To confirm, read the subprocess calls in `score_js.py` and `structure_js.py`, and check whether they sit inside a per-file loop.",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "efb0bc3a92015e0aa6253a6c10459dc1c235067bdc6f348162162511d72afb5a": {
-    "text": "{\"question\": \"What happens when so many answers come back broken or wrong that the result can't be relied on?\"}",
+  "ee8a06b7a00041e2ae12db0db8f1c489b615b20f12f96cc199bf8f9758dd0960": {
+    "text": "{\"files\":[41,82,79,66,8,9]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f15b20d11c8f3f1ab9d2b293f35df4527f735406b8632002e9dc50496def8f1b": {
-    "text": "{\"question\": \"How does this tool turn its code into one package that can be installed, and how can I check that every file of a part that was moved out is still included in that package?\"}",
+  "ef4f5d3d5778b969e9de1dc507b3feeba1fa948bd97365ddd766cbca844ddfb3": {
+    "text": "{\"files\":[87,81]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f23c94b4f993c8069a192d583068e509571f82a900f52c28f2edb278d22692b5": {
-    "text": "{\"files\":[30,55,53,13]}",
+  "efb63f973dab3d224a50db0e5c5c1ab2059d9a07640b62f86e130db32c4ca969": {
+    "text": "{\"questions\": [{\"question\": \"What happens if the AI model times out or its service fails during a run?\", \"definition\": \"run_packages\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f329c31716dc4fd9cd8a35a07f04094ec13f8966afd67e962cb74bfdb46582d8": {
-    "text": "The tree and one-line purposes don't include the merge rule itself, so this is an inference, not a reading of the code. I can't open files in this session.\n\nThe best candidate is `codeseams/planning/plan_cycles.py`. Its purpose line says it reshapes planned groups \"so they add no import cycle and hold no tiny module, before a plan is written.\" That suggests the tiny group is merged into a neighbor chosen so the merge adds no import cycle. The exact choice among neighbors (for example, most shared imports, or the smallest resulting group) would be in that file's code.\n\n`codeseams/planning/plan.py` is the second file to check, since it builds the module plan that `plan_cycles.py` reshapes.\n\nIf you want the exact rule, I can read those two files in a session where I have file access, or you can paste the relevant function here.",
+  "f0fa93274474c52a69802bf5d9e8ffeb185dfc44baa8e09fddab9112fc3a5368": {
+    "text": "{\"question\": \"How does the tool work out the answers for today's setup again and again, without asking the model each time?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f60556129997007548e6ef1eb5eeb494f9e66083dca911585bebd54346a7e0a5": {
-    "text": "{\"files\":[74,73,68,67,70]}",
+  "f1c248dcf395bc9dd781a06b9f4056e36de178445663558dbcdf507be253b4da": {
+    "text": "{\"question\": \"What happens when a set of parts is too big to fit in one file?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f6164fd543dda80ccdd0e82a02714f64b7c2bdc0512862c52bec48266a71ab83": {
-    "text": "{\"question\": \"When Seams makes a prediction, what does the output in the terminal look like, and how does it say whether the result is good or bad?\"}",
+  "f2918c47f806d8cffb46a949ff2c9a1d66680b2e3313cea108d6da797f192eff": {
+    "text": "{\"files\":[79,82,85,81,83,94,75,87]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f753fce2f214efdd7847cb297db731c6c231a7c491ccde45488efa837b41773d": {
-    "text": "{\"files\":[14,12,13,15,50,53]}",
+  "f6f97c83e374a24968bf63633b88585c9c722fef4eaf179af2091d296aad8d41": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide what to call the new package, and when does it refuse because that name is already in use?\", \"definition\": \"_names\"}, {\"question\": \"What happens when the tool is asked to turn a chosen piece of code into its own package, and does it stop if something is wrong first?\", \"definition\": \"python_spec\"}, {\"question\": \"How does the tool pick the one piece of code the developer agreed to, and what does it say when the name matches more than one or none?\", \"definition\": \"chosen\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f781460725542c5cb2076f07e547126c89964ed08cb00226418b3037d9d3c826": {
-    "text": "{\"question\": \"When the tool suggests where a small chunk of this project's text should be moved or joined, how does it decide which other file to put it in?\"}",
+  "fa784d2bbf7efe51c7413a06d4414d7cc2ed29e81632b3b274a7ada215753ddb": {
+    "text": "{\"question\": \"If the same files get checked again in one go, does the tool start the outside program again for each one?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f80c915fda7efb32134bf0e2a60df97200bbfcda14fb4bd05f3d02bceae53f9a": {
-    "text": "{\"files\":[82,84,83,64]}",
+  "fc22ae1844961ca526b823929dae87d2efb6e34797d8c6341765f909eb41eec8": {
+    "text": "{\"questions\": [{\"question\": \"How does the tool decide which sample to test with when the user leaves it on automatic?\", \"definition\": \"_language\"}, {\"question\": \"How does the tool catch two model providers that share the same name?\", \"definition\": \"_duplicates\"}]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "f9a58fb27281e555edc621e0117a819f0ec30c2e9ced970e8b097b996be55453": {
-    "text": "{\"questions\": [{\"question\": \"What happens when the AI's description of a module comes back in the wrong form?\", \"definition\": \"_asked\"}, {\"question\": \"Does looking at a package proposal change any of my files?\", \"definition\": \"run_proposal\"}, {\"question\": \"What does the proposal show when a module is used by many other parts of the project?\", \"definition\": \"SHOWN_CALLERS\"}, {\"question\": \"What does the proposal say about who would use the package when no AI model gives an answer?\", \"definition\": \"NO_AUDIENCE\"}]}",
+  "fd519cded63cb0345962c0eeb9b416465e4a5451e8f7d69f6156707c95bb61cb": {
+    "text": "{\"question\": \"When I run the tool on a whole folder full of large files, what does it do, and which files does it actually read?\"}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
     }
   },
-  "fa03f56fc89d46d4c698007dd8cd832bd24e8b3c9385f6c116e71c9408a95240": {
-    "text": "{\"questions\": [{\"question\": \"What information is kept about a command once it has finished?\", \"definition\": \"Ran\"}, {\"question\": \"How is a command shown to the person reading the results?\", \"definition\": \"describe\"}, {\"question\": \"How does the tool start a command and wait for it to finish?\", \"definition\": \"run_command\"}, {\"question\": \"How are a command's helper programs grouped so they can be stopped together?\", \"definition\": \"_own_group\"}, {\"question\": \"How is a command that runs too long shut down along with everything it started?\", \"definition\": \"_stop\"}, {\"question\": \"Where do two sets of results first stop matching?\", \"definition\": \"first_difference\"}, {\"question\": \"How does the tool tell whether a change altered a command's results?\", \"definition\": \"compare_output\"}, {\"question\": \"What snippet of results is shown around the point where two sets diverge?\", \"definition\": \"_excerpt\"}, {\"question\": \"How is the end of a command's printed text condensed into a single line?\", \"definition\": \"tail\"}]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "fd3b62ea01bf3513a5112983c1641d142d048e4a732c0b96535e961be26a5492": {
-    "text": "{\"questions\": [{\"question\": \"When a program pulls in code from somewhere else, does the tool still find it if the pull happens deep inside a block of code rather than at the top?\", \"definition\": \"_references\"}, {\"question\": \"If someone brings in everything a program offers at once, which names does the tool count as available to them?\", \"definition\": \"public_top_names\"}]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "fd83d6b62fd70cfc5079634feb82bc339c2489f7c6711b81b755bce51af966fd": {
-    "text": "{\"questions\": [{\"question\": \"How can I check whether this project already has a saved record of its current problems?\", \"definition\": \"exists\"}, {\"question\": \"How does the tool tell which problems are new since the last saved record, and which old ones have been fixed?\", \"definition\": \"compare\"}]}",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    }
-  },
-  "feb0d07f2c1d4d00c541e26c931a015f23711446d6c867870de717e5c1b73af4": {
-    "text": "{\"question\": \"How much will a single check cost, and will the tool tell me before or after it charges me?\"}",
+  "ffe1a1dd29fd130f8aed111676b11109b8bbb756ad6b788b576c77edbc7cff07": {
+    "text": "{\"files\":[72,74,73,79,9]}",
     "usage": {
       "input_tokens": null,
       "output_tokens": null
