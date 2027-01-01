@@ -1,24 +1,24 @@
 {
  "about": "What codeseams is made of, read from its code by seams explain. Anything under model_written was put into words by a model.",
  "version": 6,
- "seams": "0.1.5",
- "commit": "8ecad4a",
+ "seams": "0.1.6",
+ "commit": "a2938b4",
  "name": "codeseams",
  "purpose": {
   "description": "Split the files that got too big, sort crowded folders, and check with your own tests that nothing broke.",
   "readme": "I build a lot of my own self-hosted tools, and some of the files in them had grown to thousands of lines. Finding one thing in a file like that means a lot of scrolling, and it only gets worse as the project grows.",
   "model_written": {
-   "one_line": "Seams helps you split files that got too big and sort crowded folders, then uses your own tests to check that nothing broke.",
-   "who": "Developers use it when a project has grown and some files are so long that finding one thing takes a lot of scrolling."
+   "one_line": "Split files that got too big, sort crowded folders, and check with your own tests that nothing broke.",
+   "who": "Developers use it when files in their project have grown so long that finding one thing means a lot of scrolling."
   }
  },
  "size": {
-  "files": 193,
-  "lines": 21714,
+  "files": 199,
+  "lines": 21787,
   "main_folder": "src/codeseams",
   "largest_file": {
-   "file": "src/codeseams/cli.py",
-   "lines": 863
+   "file": "js/move.mjs",
+   "lines": 637
   },
   "fullest_folder": {
    "folder": "packages/codeseams-split/src/codeseams/split",
@@ -79,16 +79,16 @@
    "files_count": 27,
    "lines": 2181,
    "start_here": "packages/codeseams-models/src/codeseams/models/__init__.py",
-   "start_here_why": "16 files in other parts use it",
+   "start_here_why": "17 files in other parts use it",
    "uses": {},
    "used_by": {
-    "scoring": 17,
-    "codeseams": 14,
+    "scoring": 22,
+    "codeseams": 12,
     "split_run": 11,
     "model_commands": 10,
+    "running": 9,
     "packaging": 9,
-    "running": 8,
-    "planning": 6,
+    "planning": 9,
     "untangling": 5,
     "applying": 4,
     "folder_sorting": 3,
@@ -100,7 +100,7 @@
      "file": "packages/codeseams-models/src/codeseams/model_rules/forecast.py",
      "lines": 237,
      "says": "Say what a job will take before it starts, in tokens, money and time, and learn from every run how to say it better.",
-     "imported_by": 13
+     "imported_by": 15
     },
     {
      "file": "packages/codeseams-models/src/codeseams/model_rules/settings.py",
@@ -136,7 +136,7 @@
      "file": "packages/codeseams-models/src/codeseams/model_rules/model_groups.py",
      "lines": 102,
      "says": "Pick the model each call group uses, and count each group's calls apart so a run says which model served which.",
-     "imported_by": 7
+     "imported_by": 11
     },
     {
      "file": "packages/codeseams-models/src/codeseams/model_rules/cost_cap.py",
@@ -172,7 +172,7 @@
      "file": "packages/codeseams-models/src/codeseams/models/__init__.py",
      "lines": 66,
      "says": "Load model providers and check JSON model answers.",
-     "imported_by": 18
+     "imported_by": 19
     },
     {
      "file": "packages/codeseams-models/src/codeseams/model_rules/model_change.py",
@@ -260,55 +260,61 @@
     }
    ],
    "model_written": {
-    "does": "Handles everything around a call to an AI model, including settings, prices, limits, hidden keys, token counts and forecasts.",
-    "how": "It talks to several model services or runs a command you set up, and it can replay recorded answers. It checks each answer and can stop a run before it passes a spending limit."
+    "does": "Handles everything around a call to an AI model, including settings, cost, limits and hidden keys.",
+    "how": "It talks to several kinds of model servers, or replays recorded answers. It checks each answer, counts the tokens used and stops a call that would pass a limit."
    }
   },
   {
    "name": "codeseams",
    "folder": "src/codeseams",
    "says": "",
-   "files_count": 8,
-   "lines": 1440,
+   "files_count": 9,
+   "lines": 1105,
    "start_here": "src/codeseams/source_files.py",
    "start_here_why": "24 files in other parts use it",
    "uses": {
-    "codeseams-models": 14,
-    "scoring": 10,
+    "codeseams-models": 12,
+    "scoring": 11,
+    "running": 7,
     "packaging": 6,
-    "planning": 5,
-    "running": 4,
     "codeseams-package-map": 4,
-    "applying": 4,
+    "applying": 3,
     "codeseams-js-files": 2,
+    "planning": 2,
     "model_commands": 2,
-    "folder_sorting": 1,
     "untangling": 1,
-    "split_run": 1
+    "split_run": 1,
+    "folder_sorting": 1
    },
    "used_by": {
-    "scoring": 8,
+    "scoring": 9,
     "packaging": 6,
     "applying": 5,
     "split_run": 4,
     "folder_sorting": 4,
     "running": 3,
+    "planning": 3,
     "untangling": 3,
     "proving": 3,
-    "planning": 2,
     "model_commands": 1
    },
    "files": [
     {
+     "file": "src/codeseams/explain.py",
+     "lines": 334,
+     "says": "Run seams explain: say what a codebase is for, which parts it has, where to start reading and what could be a package.",
+     "imported_by": 1
+    },
+    {
      "file": "src/codeseams/cli.py",
-     "lines": 863,
+     "lines": 309,
      "says": "Provide the command-line interface for Seams.",
      "imported_by": 1
     },
     {
-     "file": "src/codeseams/explain.py",
-     "lines": 334,
-     "says": "Run seams explain: say what a codebase is for, which parts it has, where to start reading and what could be a package.",
+     "file": "src/codeseams/cli_options.py",
+     "lines": 219,
+     "says": "Define every seams command, its options and its help text.",
      "imported_by": 1
     },
     {
@@ -333,7 +339,7 @@
      "file": "src/codeseams/exits.py",
      "lines": 10,
      "says": "Exit codes shared by every Seams command.",
-     "imported_by": 15
+     "imported_by": 17
     },
     {
      "file": "src/codeseams/__main__.py",
@@ -345,12 +351,12 @@
      "file": "src/codeseams/__init__.py",
      "lines": 3,
      "says": "Public package information for Seams.",
-     "imported_by": 3
+     "imported_by": 4
     }
    ],
    "model_written": {
-    "does": "Gives you the ways to run Seams, from the command line or through a server that offers three read-only tools.",
-    "how": "It finds the Python, JavaScript and TypeScript files to scan and leaves out tests, outside code and ignored code. It can also explain what a codebase is for and where to start reading."
+    "does": "Gives you the seams command and ties the other parts together.",
+    "how": "It reads your command and finds the Python, JavaScript and TypeScript files to scan. It can explain a codebase, or offer three read-only tools to other programs through seams mcp."
    }
   },
   {
@@ -360,20 +366,20 @@
    "files_count": 3,
    "lines": 132,
    "start_here": "packages/codeseams-js-files/src/codeseams/js_files/js_helper.py",
-   "start_here_why": "26 files in other parts use it",
+   "start_here_why": "28 files in other parts use it",
    "uses": {},
    "used_by": {
     "packaging": 8,
-    "folder_sorting": 4,
+    "scoring": 5,
     "codeseams-split": 4,
-    "scoring": 4,
     "proving": 4,
-    "untangling": 2,
+    "folder_sorting": 4,
+    "planning": 3,
     "codeseams": 2,
+    "codeseams-moves": 2,
     "split_run": 2,
     "applying": 2,
-    "planning": 2,
-    "codeseams-moves": 2
+    "untangling": 2
    },
    "files": [
     {
@@ -386,7 +392,7 @@
      "file": "packages/codeseams-js-files/src/codeseams/js_files/js_helper.py",
      "lines": 54,
      "says": "Start the Node helper only when JS or TS files need it, and talk to it with JSON over stdin and stdout.",
-     "imported_by": 26
+     "imported_by": 28
     },
     {
      "file": "packages/codeseams-js-files/src/codeseams/js_files/__init__.py",
@@ -396,8 +402,8 @@
     }
    ],
    "model_written": {
-    "does": "Reads JavaScript and TypeScript files and finds which project file an import points to.",
-    "how": "It starts a Node helper only when those files need it and passes JSON back and forth. It follows relative paths and the path shortcuts in tsconfig or jsconfig."
+    "does": "Reads JavaScript and TypeScript files and finds which file an import points to.",
+    "how": "It starts a Node helper only when these files need it. It follows relative paths and the short path names set in tsconfig or jsconfig."
    }
   },
   {
@@ -471,8 +477,141 @@
     }
    ],
    "model_written": {
-    "does": "Keeps PACKAGES.md, a written list of a project's packages, matching the code.",
-    "how": "It reads each package's public names and what it depends on, then writes the list and keeps the lines you edited by hand. It can also say which entries are out of date or do not say what the package is for."
+    "does": "Keeps PACKAGES.md, the written list of your project's packages, matching the code.",
+    "how": "It reads each package's use, public names and dependencies from the code. It points out old entries or missing use lines, and keeps the use lines you edited by hand."
+   }
+  },
+  {
+   "name": "scoring",
+   "folder": "src/codeseams/scoring",
+   "says": "Score how well a newcomer could guess where code lives, and save baselines and reports of that score.",
+   "files_count": 17,
+   "lines": 1464,
+   "start_here": "src/codeseams/scoring/answer_rules.py",
+   "start_here_why": "6 files in other parts use it",
+   "uses": {
+    "codeseams-models": 22,
+    "codeseams": 9,
+    "codeseams-package-map": 5,
+    "codeseams-js-files": 5,
+    "running": 3
+   },
+   "used_by": {
+    "codeseams": 11,
+    "planning": 7,
+    "packaging": 5,
+    "running": 1,
+    "folder_sorting": 1,
+    "model_commands": 1,
+    "untangling": 1
+   },
+   "files": [
+    {
+     "file": "src/codeseams/scoring/score.py",
+     "lines": 409,
+     "says": "Ask models where a newcomer would look, then calculate the guessing score.",
+     "imported_by": 8
+    },
+    {
+     "file": "src/codeseams/scoring/structure.py",
+     "lines": 187,
+     "says": "Collect model-free structure facts from Python, JavaScript and TypeScript source files.",
+     "imported_by": 4
+    },
+    {
+     "file": "src/codeseams/scoring/html_report.py",
+     "lines": 91,
+     "says": "Write the score, the worst questions, the structure facts and the models behind them to one shareable HTML file.",
+     "imported_by": 1
+    },
+    {
+     "file": "src/codeseams/scoring/score_sources.py",
+     "lines": 81,
+     "says": "Read the Python, JavaScript and TypeScript files a guessing score draws questions from and counts lines in.",
+     "imported_by": 4
+    },
+    {
+     "file": "src/codeseams/scoring/saved_questions.py",
+     "lines": 74,
+     "says": "Save the written questions and today's guesses in .seams, and read them back while they still match the code.",
+     "imported_by": 3
+    },
+    {
+     "file": "src/codeseams/scoring/baseline_cli.py",
+     "lines": 73,
+     "says": "Run seams baseline, seams check against the baseline, and seams mcp, with the models each result names.",
+     "imported_by": 1
+    },
+    {
+     "file": "src/codeseams/scoring/score_cli.py",
+     "lines": 73,
+     "says": "Show what seams score found as text, JSON or the HTML report.",
+     "imported_by": 1
+    },
+    {
+     "file": "src/codeseams/scoring/baseline_check.py",
+     "lines": 72,
+     "says": "Run the rules seams check runs on a tree, against the saved baseline, for the command and the MCP check tool.",
+     "imported_by": 2
+    },
+    {
+     "file": "src/codeseams/scoring/baseline.py",
+     "lines": 68,
+     "says": "Save today's problems and the models that scored them in .seams/baseline.json, and compare later code with them.",
+     "imported_by": 2
+    },
+    {
+     "file": "src/codeseams/scoring/source_outline.py",
+     "lines": 61,
+     "says": "Cut a long source file down to its definitions and their docstrings, so it fits in one model prompt.",
+     "imported_by": 3
+    },
+    {
+     "file": "src/codeseams/scoring/score_text.py",
+     "lines": 60,
+     "says": "Print the structure facts and the score as plain text in the terminal.",
+     "imported_by": 2
+    },
+    {
+     "file": "src/codeseams/scoring/answer_rules.py",
+     "lines": 50,
+     "says": "The checks a guess answer must pass, the unusable limit, and the stop when a model gives no answer at all.",
+     "imported_by": 7
+    },
+    {
+     "file": "src/codeseams/scoring/question_source.py",
+     "lines": 48,
+     "says": "Reuse the saved questions for a score, or have the plan model write new ones.",
+     "imported_by": 2
+    },
+    {
+     "file": "src/codeseams/scoring/screens.py",
+     "lines": 46,
+     "says": "Count reading the way a person does it, one screen of code at a time, so few big files and many small ones compare fa...",
+     "imported_by": 3
+    },
+    {
+     "file": "src/codeseams/scoring/structure_js.py",
+     "lines": 43,
+     "says": "Read JavaScript and TypeScript files into structure facts through the Node helper.",
+     "imported_by": 4
+    },
+    {
+     "file": "src/codeseams/scoring/score_js.py",
+     "lines": 28,
+     "says": "Read JavaScript and TypeScript files for the guessing score through the Node helper, starting Node once a run.",
+     "imported_by": 1
+    },
+    {
+     "file": "src/codeseams/scoring/__init__.py",
+     "lines": 0,
+     "says": "Score how well a newcomer could guess where code lives, and save baselines and reports of that score.",
+     "imported_by": 0
+    }
+   ],
+   "model_written": {
+    "does": "Scores how well a newcomer could guess where things are in your code.",
+    "how": "It asks AI models where they would look and turns their guesses into a score. It can save today's problems as a baseline, compare later code with it and write a report."
    }
   },
   {
@@ -561,122 +700,8 @@
     }
    ],
    "model_written": {
-    "does": "Moves Python and JavaScript or TypeScript definitions into other files and fixes the imports.",
-    "how": "It uses LibCST for Python, which keeps comments and layout, and the Node helper for JavaScript and TypeScript. It also looks for references it cannot rewrite, such as names written inside strings."
-   }
-  },
-  {
-   "name": "scoring",
-   "folder": "src/codeseams/scoring",
-   "says": "Score how well a newcomer could guess where code lives, and save baselines and reports of that score.",
-   "files_count": 14,
-   "lines": 1283,
-   "start_here": "src/codeseams/scoring/answer_rules.py",
-   "start_here_why": "5 files in other parts use it",
-   "uses": {
-    "codeseams-models": 17,
-    "codeseams": 8,
-    "codeseams-package-map": 5,
-    "codeseams-js-files": 4
-   },
-   "used_by": {
-    "codeseams": 10,
-    "packaging": 5,
-    "planning": 3,
-    "running": 1,
-    "folder_sorting": 1,
-    "model_commands": 1,
-    "untangling": 1
-   },
-   "files": [
-    {
-     "file": "src/codeseams/scoring/score.py",
-     "lines": 409,
-     "says": "Ask models where a newcomer would look, then calculate the guessing score.",
-     "imported_by": 6
-    },
-    {
-     "file": "src/codeseams/scoring/structure.py",
-     "lines": 187,
-     "says": "Collect model-free structure facts from Python, JavaScript and TypeScript source files.",
-     "imported_by": 3
-    },
-    {
-     "file": "src/codeseams/scoring/html_report.py",
-     "lines": 91,
-     "says": "Write the score, the worst questions, the structure facts and the models behind them to one shareable HTML file.",
-     "imported_by": 1
-    },
-    {
-     "file": "src/codeseams/scoring/score_sources.py",
-     "lines": 81,
-     "says": "Read the Python, JavaScript and TypeScript files a guessing score draws questions from and counts lines in.",
-     "imported_by": 4
-    },
-    {
-     "file": "src/codeseams/scoring/saved_questions.py",
-     "lines": 74,
-     "says": "Save the written questions and today's guesses in .seams, and read them back while they still match the code.",
-     "imported_by": 1
-    },
-    {
-     "file": "src/codeseams/scoring/baseline_cli.py",
-     "lines": 73,
-     "says": "Run seams baseline, seams check against the baseline, and seams mcp, with the models each result names.",
-     "imported_by": 1
-    },
-    {
-     "file": "src/codeseams/scoring/baseline_check.py",
-     "lines": 72,
-     "says": "Run the rules seams check runs on a tree, against the saved baseline, for the command and the MCP check tool.",
-     "imported_by": 2
-    },
-    {
-     "file": "src/codeseams/scoring/baseline.py",
-     "lines": 68,
-     "says": "Save today's problems and the models that scored them in .seams/baseline.json, and compare later code with them.",
-     "imported_by": 2
-    },
-    {
-     "file": "src/codeseams/scoring/source_outline.py",
-     "lines": 61,
-     "says": "Cut a long source file down to its definitions and their docstrings, so it fits in one model prompt.",
-     "imported_by": 3
-    },
-    {
-     "file": "src/codeseams/scoring/answer_rules.py",
-     "lines": 50,
-     "says": "The checks a guess answer must pass, the unusable limit, and the stop when a model gives no answer at all.",
-     "imported_by": 6
-    },
-    {
-     "file": "src/codeseams/scoring/screens.py",
-     "lines": 46,
-     "says": "Count reading the way a person does it, one screen of code at a time, so few big files and many small ones compare fa...",
-     "imported_by": 3
-    },
-    {
-     "file": "src/codeseams/scoring/structure_js.py",
-     "lines": 43,
-     "says": "Read JavaScript and TypeScript files into structure facts through the Node helper.",
-     "imported_by": 4
-    },
-    {
-     "file": "src/codeseams/scoring/score_js.py",
-     "lines": 28,
-     "says": "Read JavaScript and TypeScript files for the guessing score through the Node helper, starting Node once a run.",
-     "imported_by": 1
-    },
-    {
-     "file": "src/codeseams/scoring/__init__.py",
-     "lines": 0,
-     "says": "Score how well a newcomer could guess where code lives, and save baselines and reports of that score.",
-     "imported_by": 0
-    }
-   ],
-   "model_written": {
-    "does": "Scores how well a newcomer could guess where code lives.",
-    "how": "It asks models where they would look and also collects facts about the code's structure without a model. It can save today's result as a baseline, compare later code with it and write an HTML report."
+    "does": "Moves Python and JavaScript definitions to other files and fixes the imports.",
+    "how": "It moves the code and rewrites every import to point to the new place. It also looks for references it can't rewrite, such as names written inside strings."
    }
   },
   {
@@ -684,7 +709,7 @@
    "folder": "packages/codeseams-split",
    "says": "Split one big file into smaller ones, saying first why it can or cannot be done.",
    "files_count": 30,
-   "lines": 2581,
+   "lines": 2592,
    "start_here": "packages/codeseams-split/src/codeseams/split/reasons.py",
    "start_here_why": "3 files in other parts use it",
    "uses": {
@@ -733,7 +758,7 @@
     },
     {
      "file": "packages/codeseams-split/src/codeseams/split/js_report.py",
-     "lines": 116,
+     "lines": 123,
      "says": "Work out, with no model, what holds the code of a big JavaScript or TypeScript file in place.",
      "imported_by": 2
     },
@@ -840,6 +865,12 @@
      "imported_by": 1
     },
     {
+     "file": "packages/codeseams-split/src/codeseams/split/verdict.py",
+     "lines": 36,
+     "says": "Recommend splitting a file, leaving it, or asking its owner, from how small it could get.",
+     "imported_by": 2
+    },
+    {
      "file": "packages/codeseams-split/src/codeseams/split/long_functions.py",
      "lines": 34,
      "says": "Map what is inside a very long function, so a reader can jump to a part instead of scrolling.",
@@ -850,12 +881,6 @@
      "lines": 34,
      "says": "Lower definitions shared by split helpers into modules below the original.",
      "imported_by": 1
-    },
-    {
-     "file": "packages/codeseams-split/src/codeseams/split/verdict.py",
-     "lines": 32,
-     "says": "Recommend splitting a file, leaving it, or asking its owner, from how small it could get.",
-     "imported_by": 2
     },
     {
      "file": "packages/codeseams-split/src/codeseams/split/tests_guess.py",
@@ -877,8 +902,8 @@
     }
    ],
    "model_written": {
-    "does": "Splits one big file into smaller ones, and first says why it can or cannot be done.",
-    "how": "It works out without a model what holds code in place, while a model can suggest how to group a big class's methods. It then moves the code into new files, fixes the imports and checks that classes kept their methods."
+    "does": "Splits one big file into smaller ones and says first why it can or cannot be done.",
+    "how": "It works out what holds code in place, then moves methods or groups of code into new files and tidies the imports. A model can suggest how to group a big class, and plain checks then fix that plan."
    }
   },
   {
@@ -901,8 +926,8 @@
     "packaging": 7,
     "folder_sorting": 4,
     "untangling": 3,
-    "applying": 2,
-    "split_run": 2
+    "split_run": 2,
+    "applying": 2
    },
    "files": [
     {
@@ -985,8 +1010,73 @@
     }
    ],
    "model_written": {
-    "does": "Checks that moving code to a new place changed nothing.",
-    "how": "It uses no model. It compares the code from before and after the move, runs your commands and tests, looks for new import loops, and can install a new package on its own to try it."
+    "does": "Checks that moving code changed nothing.",
+    "how": "It compares the code before and after, checks that old imports still work and that no new import loops appeared, and runs the developer's own commands. It can also install a new package on its own and run its tests, and none of these checks use a model."
+   }
+  },
+  {
+   "name": "running",
+   "folder": "src/codeseams/running",
+   "says": "What every command shares. Logs, limits, estimates and the usage report.",
+   "files_count": 6,
+   "lines": 272,
+   "start_here": "src/codeseams/running/asks.py",
+   "start_here_why": "6 files in other parts use it",
+   "uses": {
+    "codeseams-models": 9,
+    "codeseams-split": 4,
+    "codeseams": 3,
+    "scoring": 1
+   },
+   "used_by": {
+    "codeseams": 7,
+    "scoring": 3,
+    "split_run": 2,
+    "planning": 2,
+    "model_commands": 2,
+    "folder_sorting": 1
+   },
+   "files": [
+    {
+     "file": "src/codeseams/running/usage_report.py",
+     "lines": 76,
+     "says": "Run seams usage and show the tokens Seams has used on this codebase, by time, command and model.",
+     "imported_by": 2
+    },
+    {
+     "file": "src/codeseams/running/asks.py",
+     "lines": 70,
+     "says": "List the model calls each command is about to make, so their size is known before any is sent.",
+     "imported_by": 6
+    },
+    {
+     "file": "src/codeseams/running/held.py",
+     "lines": 65,
+     "says": "Run one command inside its limits, write down what it used, and stop it cleanly when a limit is reached.",
+     "imported_by": 2
+    },
+    {
+     "file": "src/codeseams/running/run_log.py",
+     "lines": 46,
+     "says": "Write the run's log to stderr or a file at the chosen level, with every key hidden before a line is written.",
+     "imported_by": 3
+    },
+    {
+     "file": "src/codeseams/running/console.py",
+     "lines": 15,
+     "says": "Say where a command runs, where its errors go and why it stopped.",
+     "imported_by": 4
+    },
+    {
+     "file": "src/codeseams/running/__init__.py",
+     "lines": 0,
+     "says": "What every command shares. Logs, limits, estimates and the usage report.",
+     "imported_by": 0
+    }
+   ],
+   "model_written": {
+    "does": "Handles what every command shares, such as logs, limits, size estimates and usage reports.",
+    "how": "It lists model calls before they are sent and stops a command cleanly when it reaches a limit. It records what was used and hides keys before writing any log line."
    }
   },
   {
@@ -1007,9 +1097,10 @@
    },
    "used_by": {
     "packaging": 7,
-    "codeseams": 4,
+    "codeseams": 3,
     "folder_sorting": 3,
-    "split_run": 2
+    "split_run": 2,
+    "planning": 1
    },
    "files": [
     {
@@ -1044,8 +1135,8 @@
     }
    ],
    "model_written": {
-    "does": "Carries out the moves in a plan on a new branch, and can undo them.",
-    "how": "It refuses to start if that is unsafe and makes one commit for each module in the plan. A dry run on a scratch copy lists what would block the moves."
+    "does": "Carries out a planned code move on a new branch, and can undo it.",
+    "how": "It refuses an unsafe start, makes one commit for each module in the plan, then prints and saves the proof. A dry run can list what would block the moves without changing anything."
    }
   },
   {
@@ -1059,10 +1150,10 @@
    "uses": {
     "codeseams-package-map": 18,
     "codeseams-models": 9,
-    "codeseams-js-files": 8,
     "codeseams-moves": 8,
-    "applying": 7,
+    "codeseams-js-files": 8,
     "proving": 7,
+    "applying": 7,
     "codeseams": 6,
     "scoring": 5
    },
@@ -1176,40 +1267,49 @@
     }
    ],
    "model_written": {
-    "does": "Finds parts of a project that could stand alone as packages, and turns an agreed one into a package.",
-    "how": "It reads the files and what they depend on, then proposes a package and says what making it will do. It makes the change on a scratch copy or new branch and leaves small files at the old paths so old imports still work."
+    "does": "Finds the parts of a project that could stand alone as packages, and makes them.",
+    "how": "It reads the files and what they depend on, then shows or proposes candidates. For an agreed one, it moves the code into a Python or npm package on a new branch and leaves shims so old paths keep working."
    }
   },
   {
    "name": "planning",
    "folder": "src/codeseams/planning",
    "says": "Build, check and predict the module plan that says how code should be grouped.",
-   "files_count": 10,
-   "lines": 1341,
+   "files_count": 11,
+   "lines": 1545,
    "start_here": "src/codeseams/planning/plan_check.py",
-   "start_here_why": "4 files in other parts use it",
+   "start_here_why": "3 files in other parts use it",
    "uses": {
-    "codeseams-models": 6,
-    "scoring": 3,
-    "codeseams": 2,
-    "codeseams-js-files": 2
+    "codeseams-models": 9,
+    "scoring": 7,
+    "codeseams": 3,
+    "codeseams-js-files": 3,
+    "running": 2,
+    "applying": 1,
+    "model_commands": 1
    },
    "used_by": {
-    "codeseams": 5,
     "applying": 3,
-    "proving": 2
+    "proving": 2,
+    "codeseams": 2
    },
    "files": [
     {
      "file": "src/codeseams/planning/plan.py",
-     "lines": 299,
+     "lines": 309,
      "says": "Build an editable module plan from the dependencies between Python, JavaScript and TypeScript definitions.",
-     "imported_by": 6
+     "imported_by": 7
     },
     {
      "file": "src/codeseams/planning/predict.py",
      "lines": 214,
      "says": "Predict a plan's guessing score on the held-out questions, before any file moves.",
+     "imported_by": 1
+    },
+    {
+     "file": "src/codeseams/planning/plan_cli.py",
+     "lines": 194,
+     "says": "Check a plan, predict its score and show it, for seams plan and seams apply.",
      "imported_by": 1
     },
     {
@@ -1262,65 +1362,57 @@
     }
    ],
    "model_written": {
-    "does": "Builds and checks a plan that says how your code should be grouped into modules.",
-    "how": "It reads which definitions use each other and groups them into a plan you can edit, avoiding import loops. A model names and describes the groups, and you can predict the plan's guessing score before any file moves."
+    "does": "Builds and checks a plan for how code should be grouped into modules, before any file moves.",
+    "how": "It reads which definitions use each other and groups them into an editable plan. It can check the plan for import cycles and vague names, predict its score and show it beside today's files."
    }
   },
   {
-   "name": "running",
-   "folder": "src/codeseams/running",
-   "says": "What every command shares. Logs, limits, estimates and the usage report.",
-   "files_count": 5,
-   "lines": 257,
-   "start_here": "src/codeseams/running/asks.py",
-   "start_here_why": "5 files in other parts use it",
+   "name": "model_commands",
+   "folder": "src/codeseams/model_commands",
+   "says": "Run seams models, and find a model running on this machine.",
+   "files_count": 4,
+   "lines": 281,
+   "start_here": "src/codeseams/model_commands/models_cli.py",
+   "start_here_why": "2 files in other parts use it",
    "uses": {
-    "codeseams-models": 8,
-    "codeseams-split": 4,
-    "codeseams": 3,
-    "scoring": 1
+    "codeseams-models": 10,
+    "running": 2,
+    "scoring": 1,
+    "codeseams": 1
    },
    "used_by": {
-    "codeseams": 4,
-    "split_run": 2,
-    "model_commands": 2,
-    "folder_sorting": 1
+    "codeseams": 2,
+    "planning": 1
    },
    "files": [
     {
-     "file": "src/codeseams/running/usage_report.py",
-     "lines": 76,
-     "says": "Run seams usage and show the tokens Seams has used on this codebase, by time, command and model.",
-     "imported_by": 1
-    },
-    {
-     "file": "src/codeseams/running/asks.py",
-     "lines": 70,
-     "says": "List the model calls each command is about to make, so their size is known before any is sent.",
-     "imported_by": 5
-    },
-    {
-     "file": "src/codeseams/running/held.py",
-     "lines": 65,
-     "says": "Run one command inside its limits, write down what it used, and stop it cleanly when a limit is reached.",
-     "imported_by": 1
-    },
-    {
-     "file": "src/codeseams/running/run_log.py",
-     "lines": 46,
-     "says": "Write the run's log to stderr or a file at the chosen level, with every key hidden before a line is written.",
+     "file": "src/codeseams/model_commands/models_cli.py",
+     "lines": 112,
+     "says": "Run seams models test, store or clear the unreliable mark, and print the result.",
      "imported_by": 2
     },
     {
-     "file": "src/codeseams/running/__init__.py",
+     "file": "src/codeseams/model_commands/model_sample.py",
+     "lines": 111,
+     "says": "Hold the bundled sample `seams models test` guesses on, one small app in a better and a worse layout.",
+     "imported_by": 1
+    },
+    {
+     "file": "src/codeseams/model_commands/local_model.py",
+     "lines": 58,
+     "says": "Find a model server already running on this machine, so a first run needs no settings.",
+     "imported_by": 2
+    },
+    {
+     "file": "src/codeseams/model_commands/__init__.py",
      "lines": 0,
-     "says": "What every command shares. Logs, limits, estimates and the usage report.",
+     "says": "Run seams models, and find a model running on this machine.",
      "imported_by": 0
     }
    ],
    "model_written": {
-    "does": "Gives every command its logs, limits, size estimates and report of tokens used.",
-    "how": "It lists model calls before they are sent and stops a command cleanly when it reaches a limit. It records what was used and hides every key before writing a log line."
+    "does": "Helps you try out a model and find one already running on your machine.",
+    "how": "`seams models test` asks the model to guess on a small sample app in a better and a worse layout. A first run can use a local model server without any settings."
    }
   },
   {
@@ -1336,12 +1428,12 @@
     "proving": 4,
     "codeseams": 4,
     "applying": 3,
-    "packaging": 3,
     "codeseams-models": 3,
+    "packaging": 3,
     "codeseams-moves": 1,
+    "split_run": 1,
     "scoring": 1,
-    "running": 1,
-    "split_run": 1
+    "running": 1
    },
    "used_by": {
     "split_run": 1,
@@ -1378,51 +1470,11 @@
      "says": "Run seams folders, which sorts a crowded folder into subfolders.",
      "imported_by": 0
     }
-   ]
-  },
-  {
-   "name": "model_commands",
-   "folder": "src/codeseams/model_commands",
-   "says": "Run seams models, and find a model running on this machine.",
-   "files_count": 4,
-   "lines": 281,
-   "start_here": "src/codeseams/model_commands/models_cli.py",
-   "start_here_why": "1 file in other parts uses it",
-   "uses": {
-    "codeseams-models": 10,
-    "running": 2,
-    "scoring": 1,
-    "codeseams": 1
-   },
-   "used_by": {
-    "codeseams": 2
-   },
-   "files": [
-    {
-     "file": "src/codeseams/model_commands/models_cli.py",
-     "lines": 112,
-     "says": "Run seams models test, store or clear the unreliable mark, and print the result.",
-     "imported_by": 1
-    },
-    {
-     "file": "src/codeseams/model_commands/model_sample.py",
-     "lines": 111,
-     "says": "Hold the bundled sample `seams models test` guesses on, one small app in a better and a worse layout.",
-     "imported_by": 1
-    },
-    {
-     "file": "src/codeseams/model_commands/local_model.py",
-     "lines": 58,
-     "says": "Find a model server already running on this machine, so a first run needs no settings.",
-     "imported_by": 2
-    },
-    {
-     "file": "src/codeseams/model_commands/__init__.py",
-     "lines": 0,
-     "says": "Run seams models, and find a model running on this machine.",
-     "imported_by": 0
-    }
-   ]
+   ],
+   "model_written": {
+    "does": "Sorts a folder that holds too many files into smaller subfolders.",
+    "how": "`seams folders` suggests the subfolders and moves the files when asked. It changes import paths and nothing else."
+   }
   },
   {
    "name": "split_run",
@@ -1465,7 +1517,11 @@
      "says": "Run seams split, from the command to the proof.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Splits files that have grown too big and checks that the split is safe.",
+    "how": "`seams split` works on a file, a folder, a whole project or a link to one. For a file, it says why it can or can't be split, then splits it on a new branch, proves it and allows no test edits."
+   }
   },
   {
    "name": "untangling",
@@ -1516,7 +1572,11 @@
      "says": "Split one long function into smaller ones and keep the split only if the output stays the same.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Breaks one long function into smaller ones.",
+    "how": "`seams untangle` asks a model for the rewrite and puts it in place of the old function. It keeps the change only if it fits the budget and the tests and output stay the same."
+   }
   },
   {
    "name": "docs",
@@ -1543,7 +1603,11 @@
      "says": "The sample Seams provider package.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Shows a sample model provider that checks Seams's public plug-in interface.",
+    "how": "It is a small package that works without a network."
+   }
   },
   {
    "name": "js",
@@ -1664,7 +1728,11 @@
      "says": "Answer one Seams request read as JSON on standard input, writing JSON to standard output.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Reads and changes JavaScript and TypeScript files for the rest of Seams.",
+    "how": "Its scripts find definitions and imports, score code, move or split it and check the results. A helper takes a request as JSON and answers in JSON."
+   }
   },
   {
    "name": "npm",
@@ -1683,14 +1751,18 @@
      "says": "Start the Seams program for this platform, with the Node running this file to read JS and TS.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Starts Seams when it is installed through npm.",
+    "how": "It runs the Seams program built for your platform. It passes along the Node it is running on, so that Node can read JavaScript and TypeScript."
+   }
   },
   {
    "name": "scripts",
    "folder": "scripts",
    "says": "",
    "files_count": 3,
-   "lines": 290,
+   "lines": 287,
    "start_here": "scripts/build_npm.py",
    "start_here_why": "the program starts here",
    "uses": {},
@@ -1699,12 +1771,12 @@
     {
      "file": "scripts/build_npm.py",
      "lines": 140,
-     "says": "Build the npm packages. Each platform package holds a small ready-made Python with the Seams core beside it.",
+     "says": "Build the npm packages.",
      "imported_by": 0
     },
     {
      "file": "scripts/check_vendor_sdks.py",
-     "lines": 102,
+     "lines": 99,
      "says": "Reject model vendor SDK imports from the Seams core.",
      "imported_by": 0
     },
@@ -1714,7 +1786,11 @@
      "says": "Time seams plan --score on a generated 50,000-line repo with a real local model, for the reference laptops.",
      "imported_by": 0
     }
-   ]
+   ],
+   "model_written": {
+    "does": "Helps the people who work on Seams build, check and time it.",
+    "how": "One script builds the npm packages and one rejects model vendor SDK imports in the core. Another times plan scoring on a large generated project with a real local model."
+   }
   }
  ],
  "packages": {
@@ -1791,9 +1867,9 @@
     ],
     "third_party": [],
     "used_by": [
-     "src/codeseams/cli.py",
      "src/codeseams/planning/plan.py",
      "src/codeseams/planning/plan_check.py",
+     "src/codeseams/planning/plan_cli.py",
      "src/codeseams/planning/plan_names.py"
     ]
    },
@@ -1913,30 +1989,37 @@
      "src/codeseams/exits.py",
      "src/codeseams/mcp_server.py",
      "src/codeseams/mcp_tools.py",
+     "src/codeseams/running/asks.py",
+     "src/codeseams/running/console.py",
      "src/codeseams/scoring/answer_rules.py",
      "src/codeseams/scoring/baseline.py",
      "src/codeseams/scoring/baseline_check.py",
      "src/codeseams/scoring/baseline_cli.py",
      "src/codeseams/scoring/html_report.py",
+     "src/codeseams/scoring/question_source.py",
      "src/codeseams/scoring/saved_questions.py",
      "src/codeseams/scoring/score.py",
+     "src/codeseams/scoring/score_cli.py",
      "src/codeseams/scoring/score_js.py",
      "src/codeseams/scoring/score_sources.py",
+     "src/codeseams/scoring/score_text.py",
      "src/codeseams/scoring/screens.py",
      "src/codeseams/scoring/source_outline.py",
      "src/codeseams/scoring/structure.py",
      "src/codeseams/scoring/structure_js.py"
     ],
-    "lines": 1414,
+    "lines": 1680,
     "moves": {
      "src/codeseams/scoring": [
       "src/codeseams/__init__.py",
       "src/codeseams/exits.py",
       "src/codeseams/mcp_server.py",
-      "src/codeseams/mcp_tools.py"
+      "src/codeseams/mcp_tools.py",
+      "src/codeseams/running/asks.py",
+      "src/codeseams/running/console.py"
      ]
     },
-    "used_by": 21,
+    "used_by": 22,
     "needs_groups": [
      "source"
     ],
@@ -1944,46 +2027,45 @@
     "public_names": [
      "ExitCode",
      "ModelStopped",
-     "PATIENCE",
-     "QUESTIONS_FILE",
-     "SCREEN_LINES",
      "ScoreError",
      "SourceFile",
      "TooManyUnusable",
      "__version__",
-     "_pick_files",
+     "before_score",
      "check_baseline",
      "cognitive_complexity",
      "collect_facts",
+     "finish_score",
+     "folder_ask",
      "function_nodes",
      "guess_all",
-     "guess_prompt",
-     "held_out_count",
+     "guess_asks",
+     "guess_batch_size",
      "load_guesses",
-     "load_questions",
-     "mark_split",
      "measures",
+     "name_asks",
      "normal_text",
      "outline",
-     "plan_prompt",
-     "questions_model",
+     "prediction_asks",
+     "print_score",
+     "print_stop",
+     "project_root",
+     "questions_for",
      "readable_text",
-     "report_path",
      "run_baseline",
+     "run_facts",
      "run_mcp",
      "save_guesses",
-     "save_questions",
-     "saved_in_tests",
+     "saved_or_new",
      "score_project",
      "scored",
-     "scored_before",
      "show_baseline",
-     "shown_path",
      "source_files",
+     "split_asks",
      "split_questions",
+     "stderr_now",
      "without_purposes",
-     "write_questions",
-     "write_report"
+     "write_questions"
     ]
    },
    {
@@ -2000,13 +2082,14 @@
      "src/codeseams/planning/plan_names.py",
      "src/codeseams/planning/vague_names.py"
     ],
-    "lines": 1127,
+    "lines": 1137,
     "moves": {
      "src/codeseams/planning_rest": [
+      "src/codeseams/planning/plan_cli.py",
       "src/codeseams/planning/predict.py"
      ]
     },
-    "used_by": 7,
+    "used_by": 8,
     "needs_groups": [
      "scoring",
      "source"
