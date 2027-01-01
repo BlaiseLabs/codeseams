@@ -158,6 +158,14 @@ def test_a_small_file_with_one_class_is_left_alone(tmp_path: Path) -> None:
     assert js_analyse(root, "src/queue.ts")["verdict"] == "nothing_to_do"
 
 
+def test_a_folder_without_git_still_gets_a_report(tmp_path: Path) -> None:
+    """It used to stop with an internal error, because the list of test files came from git alone."""
+    for name in ("src/queue.ts", "src/queue.test.ts", "node_modules/other/other.test.ts"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("export class Queue {\n" + "  // x\n" * 200 + "}\n", encoding="utf-8")
+    assert js_analyse(tmp_path, "src/queue.ts")["tests_found"] == 1
+
+
 def test_force_stands_alone_or_names_reasons() -> None:
     assert _split_arguments(["split", "a.ts", "--force"]) == ["split", "a.ts", "--force"]
     assert _split_arguments(["split", "a.ts", "--force=private"]) == ["split", "a.ts", "--force-only=private"]

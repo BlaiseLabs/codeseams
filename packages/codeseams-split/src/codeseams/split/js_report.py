@@ -49,8 +49,19 @@ def used_in_part(root: Path, file: str) -> bool:
 
 
 def _tracked(root: Path, endings: tuple[str, ...]) -> list[str]:
-    listed = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout.decode("utf-8")
-    return [path for path in listed.split("\0") if path.endswith(endings)]
+    """List the files git tracks with these endings, or every one in the folder when it isn't a git repository."""
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=False)
+    found = listed.stdout.decode("utf-8").split("\0") if listed.returncode == 0 else _in_folder(root)
+    return [path for path in found if path.endswith(endings)]
+
+
+def _in_folder(root: Path) -> list[str]:
+    """List the files under a folder, leaving out installed packages and hidden folders."""
+    found = []
+    for folder, inside, names in os.walk(root):
+        inside[:] = sorted(name for name in inside if name != "node_modules" and not name.startswith("."))
+        found += [(Path(folder) / name).relative_to(root).as_posix() for name in sorted(names)]
+    return found
 
 
 def test_files(root: Path) -> list[str]:
