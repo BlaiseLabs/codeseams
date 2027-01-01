@@ -1,6 +1,6 @@
 {
   "name": "codeseams-darwin-arm64",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "The Seams program for darwin-arm64. Install codeseams instead, which picks this for you.",
   "license": "MIT",
   "os": [

@@ -1,6 +1,6 @@
 """Public package information for Seams."""
 
-__version__ = "0.1.6"
+__version__ = "0.1.7"
 
 from pkgutil import extend_path
 
