@@ -7,7 +7,7 @@ import tomllib
 from codeseams.cli import run
 from codeseams.exits import ExitCode
 from codeseams.model_rules.settings import load_settings
-from codeseams.planning.plan import build_plan, definitions_in
+from codeseams.planning.plan import _communities, build_plan, definitions_in
 
 
 def _project(root: Path) -> None:
@@ -196,3 +196,18 @@ def test_files_tools_load_by_path_stay_out_of_the_plan(tmp_path: Path) -> None:
     found = [item.identifier for item in definitions_in(tmp_path, load_settings(tmp_path))]
 
     assert found == ["app/jobs.py::job"]
+
+
+def test_two_tied_merges_start_with_the_first_definitions() -> None:
+    """In a chain of four every first merge but the middle one ties, and the earliest pair goes first."""
+    assert _communities([{1}, {0, 2}, {1, 3}, {2}]) == [[0, 1], [2, 3]]
+    assert _communities([set(), {2}, {1}]) == [[0], [1, 2]]
+
+
+def test_a_project_with_thousands_of_definitions_is_grouped() -> None:
+    """Every merge used to look at every pair of groups again, which took most of an hour on a project this size."""
+    clusters, size = 400, 5
+    neighbours = [{other for other in range(start, start + size) if other != index}
+                  for start in range(0, clusters * size, size) for index in range(start, start + size)]
+
+    assert _communities(neighbours) == [list(range(start, start + size)) for start in range(0, clusters * size, size)]

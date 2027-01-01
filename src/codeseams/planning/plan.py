@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 from collections.abc import Callable
 from dataclasses import dataclass
+from heapq import heappop, heappush
 from pathlib import Path
 from typing import Any
 
@@ -345,31 +346,50 @@ def _groups(definitions: list[Definition], limit: int) -> list[list[Definition]]
 
 
 def _communities(neighbours: list[set[int]]) -> list[list[int]]:
-    """Greedily merge graph communities when that raises modularity."""
+    """Greedily merge graph communities when that raises modularity, the biggest gain first.
+
+    A merge changes only the gains of the merged community, so only those are worked out again. A community keeps the
+    number of its first definition, and of equal gains the lowest numbers win.
+    """
     edges = sum(map(len, neighbours)) // 2
-    communities = [{index} for index in range(len(neighbours))]
-    while edges:
-        pair = _best_merge(communities, neighbours, edges)
-        if pair is None:
-            break
-        first, second = pair
-        communities[first].update(communities.pop(second))
-    return [sorted(community) for community in communities]
+    members = {index: [index] for index in range(len(neighbours))}
+    links = {index: dict.fromkeys(others, 1) for index, others in enumerate(neighbours)}
+    degrees = [len(others) for others in neighbours]
+    waiting: list[tuple[int, int, int]] = []
+
+    def offer(one: int, other: int) -> None:
+        """Queue a merge of two linked communities when it would raise modularity."""
+        gain = _gain(links, degrees, edges, one, other)
+        if gain > 0:
+            heappush(waiting, (-gain, min(one, other), max(one, other)))
+
+    for one, others in links.items():
+        for other in others:
+            if one < other:
+                offer(one, other)
+    while waiting:
+        lost, first, second = heappop(waiting)
+        if first not in members or second not in members or -lost != _gain(links, degrees, edges, first, second):
+            continue  # one of the two has merged since this was queued
+        members[first] += members.pop(second)
+        degrees[first] += degrees[second]
+        _relink(links, first, second)
+        for other in links[first]:
+            offer(first, other)
+    return [sorted(community) for community in members.values()]
 
 
-def _best_merge(
-    communities: list[set[int]], neighbours: list[set[int]], edges: int,
-) -> tuple[int, int] | None:
-    """Choose the stable positive-modularity merge, if one exists."""
-    best = None
-    for first, left in enumerate(communities):
-        for second, right in enumerate(communities[first + 1:], first + 1):
-            between = sum(target in right for source in left for target in neighbours[source])
-            degrees = sum(len(neighbours[item]) for item in left), sum(len(neighbours[item]) for item in right)
-            gain = 2 * between * edges - degrees[0] * degrees[1]
-            if gain > 0 and (best is None or gain > best[0]):
-                best = gain, first, second
-    return None if best is None else best[1:]
+def _gain(links: dict[int, dict[int, int]], degrees: list[int], edges: int, one: int, other: int) -> int:
+    """Return how much merging two communities would raise modularity, scaled to a whole number."""
+    return 2 * links[one].get(other, 0) * edges - degrees[one] * degrees[other]
+
+
+def _relink(links: dict[int, dict[int, int]], first: int, second: int) -> None:
+    """Give the first community every link the second one had."""
+    for other, count in links.pop(second).items():
+        del links[other][second]
+        if other != first:
+            links[first][other] = links[other][first] = links[first].get(other, 0) + count
 
 
 def _split(component: list[int], definitions: list[Definition], limit: int) -> list[list[Definition]]:
