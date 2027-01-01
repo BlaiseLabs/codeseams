@@ -54,13 +54,12 @@ def _dynamic_import_names(tree: ast.AST) -> dict[str, str]:
     names: dict[str, str] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name in {"importlib", "builtins"}:
-                    names[alias.asname or alias.name] = alias.name
+            wanted = {"importlib", "builtins"}
         elif isinstance(node, ast.ImportFrom) and node.module in {"importlib", "builtins"}:
-            for alias in node.names:
-                if alias.name in {"import_module", "__import__"}:
-                    names[alias.asname or alias.name] = alias.name
+            wanted = {"import_module", "__import__"}
+        else:
+            continue
+        names.update({alias.asname or alias.name: alias.name for alias in node.names if alias.name in wanted})
     return names
 
 
@@ -106,16 +105,17 @@ def findings(root: Path, denylist: dict[str, list[str]]) -> list[str]:
         if not directory.is_dir():
             continue
         for path in sorted(directory.rglob("*")):
-            if path.suffix == ".py":
-                imports, language = python_imports(path), "python"
-            elif path.suffix in JS_SUFFIXES:
-                imports, language = javascript_imports(path), "javascript"
-            else:
-                continue
-            for line, name in imports:
-                if denied(name, denylist[language], language):
-                    problems.append(f"{path.relative_to(root)}:{line}: forbidden vendor SDK import {name!r}")
+            imports, language = _imports(path)
+            problems.extend(f"{path.relative_to(root)}:{line}: forbidden vendor SDK import {name!r}"
+                            for line, name in imports if denied(name, denylist[language], language))
     return problems
+
+
+def _imports(path: Path) -> tuple[list[tuple[int, str]], str]:
+    """Return a file's imports and its language. A file in neither language has none."""
+    if path.suffix == ".py":
+        return python_imports(path), "python"
+    return (javascript_imports(path) if path.suffix in JS_SUFFIXES else []), "javascript"
 
 
 def main(arguments: list[str] | None = None) -> int:

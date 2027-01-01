@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 import pytest
-from codeseams.models import ModelError, Recorded
 
+from codeseams.models import ModelError, Recorded
 from codeseams.scoring.score import ScoreError, score_project
 
 ROOT = Path(__file__).parents[2]

@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 import libcst as cst
 import libcst.metadata as md
+
 from codeseams.moves.move_files import Blocker, Files, MoveError, PyFile, blocked, dotted, write_file
 from codeseams.moves.move_guard import Moved
 from codeseams.moves.move_paths import from_spelling, path_parts, relative_spelling, renamed, resolve

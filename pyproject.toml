@@ -86,3 +86,7 @@ target-version = "py310"
 exclude = ["reference"]
 # Fixture trees are inputs and expected outputs of the mover, which must not reformat code.
 extend-exclude = ["tests/fixtures/py_move/before", "tests/fixtures/py_move/expected"]
+
+# The packages in packages/ are Seams' own code too, so their imports sort with the rest.
+[tool.ruff.lint.isort]
+known-first-party = ["codeseams"]

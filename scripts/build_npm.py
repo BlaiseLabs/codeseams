@@ -1,7 +1,8 @@
-"""Build the npm packages. Each platform package holds a small ready-made Python with the Seams core beside it.
+"""Build the npm packages.
 
-`npx -y codeseams` then needs only Node. The Pythons are the python-build-standalone ones uv installs, pinned by
-checksum, so one machine builds every platform. The parts Seams never uses, such as tkinter and pip, are left out.
+Each platform package holds a small ready-made Python with the Seams core beside it. `npx -y codeseams` then needs
+only Node. The Pythons are the python-build-standalone ones uv installs, pinned by checksum, so one machine builds
+every platform. The parts Seams never uses, such as tkinter and pip, are left out.
 Usage: python scripts/build_npm.py [--target linux-x64] [--force]. It needs uv, and it never publishes anything.
 """
 
